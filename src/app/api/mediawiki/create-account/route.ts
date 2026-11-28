@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
+import {
+  LockNotAcquiredError,
+  withAccountLease,
+} from "@/app/lib/mediawiki/lock-lease";
 import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/account-services/account-service";
 
 export async function POST() {
@@ -7,11 +11,21 @@ export async function POST() {
     // Se não houver sessão válida, verifySession() já redireciona para /login ou / conforme sua DAL
     const { userId } = await verifySession();
 
-    const result = await createMediaWikiAccountForUser(userId);
+    const result = await withAccountLease(userId, (lease) =>
+      createMediaWikiAccountForUser(userId, lease),
+    );
+
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {
     if (typeof err === "object" && err !== null && "digest" in err) {
       throw err;
+    }
+
+    if (err instanceof LockNotAcquiredError) {
+      return NextResponse.json(
+        { ok: false, error: err.message },
+        { status: 409 },
+      );
     }
 
     if (err instanceof Error) {

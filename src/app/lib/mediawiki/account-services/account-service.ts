@@ -7,11 +7,6 @@ import {
   mediawikiAccountPending,
   mediawikiAccounts,
 } from "@/app/lib/database/schema";
-import { decryptMwPassword } from "@/app/lib/mediawiki/pw-crypto";
-import {
-  createMediaWikiAccount,
-  preparePendingMediaWikiAccount,
-} from "./account-creation";
 import {
   verifyExistingMediaWikiAccount,
   verifyNewlyCreatedMediaWikiAccount,
@@ -20,137 +15,333 @@ import {
   clearPendingMediaWikiAccount,
   persistAccountAndSyncRole,
 } from "./account-persistence";
+import {
+  preparePendingMediaWikiAccount,
+  setPendingStatus,
+} from "../pending-account";
+import { executeMediaWikiAccountCreation } from "./account-creation";
+import {
+  DistributedLockLostError,
+  type LeaseGuard,
+} from "@/app/lib/mediawiki/lock-lease";
+import {
+  fetchMediaWikiUserIdBestEffort,
+  hasCompleteLocalCredentialsSnapshot,
+  isCreatingStaleWithLease,
+  normalizePositiveMwUserId,
+  parseMediawikiCreationStatus,
+  recoverAlreadyCreatedPendingAccount,
+  runWithLease,
+} from "./helpers/account-service-helper";
 
 export type FlowResult = {
   status: number;
   body: Record<string, unknown>;
 };
 
-const inFlightAccountCreations = new Map<string, Promise<FlowResult>>();
+type InFlightEntry = {
+  fencingToken: bigint;
+  promise: Promise<FlowResult>;
+};
 
-async function recoverPendingMediaWikiAccount(
-  userId: string,
-  pendingAccount: {
-    mwUsername: string;
-    mwPasswordEncrypted: string;
-  },
-): Promise<FlowResult> {
-  console.info(
-    "[MediaWiki] Conta pendente encontrada. Iniciando recuperação:",
-    {
-      userId,
-      mwUsername: pendingAccount.mwUsername,
-    },
-  );
-
-  let decryptedPassword: string;
-
-  try {
-    decryptedPassword = decryptMwPassword(pendingAccount.mwPasswordEncrypted);
-  } catch (err) {
-    console.error(
-      "[MediaWiki] Falha ao descriptografar senha pendente no recovery:",
-      err,
-    );
-
-    return {
-      status: 500,
-      body: {
-        ok: false,
-        error:
-          "Não foi possível recuperar a credencial pendente da conta MediaWiki.",
-        authenticated: false,
-      },
-    };
-  }
-
-  const verification = await verifyNewlyCreatedMediaWikiAccount(
-    pendingAccount.mwUsername,
-    decryptedPassword,
-  );
-
-  if (verification.ok === false) {
-    decryptedPassword = "";
-    return {
-      status: verification.status,
-      body: {
-        ok: false,
-        error: verification.error,
-        authenticated: false,
-      },
-    };
-  }
-
-  const persisted = await persistAccountAndSyncRole({
-    userId,
-    mwUsername: pendingAccount.mwUsername,
-    plainPassword: decryptedPassword,
-  });
-
-  decryptedPassword = "";
-
-  if (persisted.ok === false) {
-    return {
-      status: persisted.status,
-      body: {
-        ok: false,
-        error: persisted.error,
-      },
-    };
-  }
-
-  console.info(
-    "[MediaWiki] Conta pendente recuperada e vinculada com sucesso.",
-  );
-
-  return {
-    status: 201,
-    body: {
-      ok: true,
-      alreadyExists: false,
-      recovered: true,
-      authenticated: true,
-      username: pendingAccount.mwUsername,
-      mwUsername: pendingAccount.mwUsername,
-      role: persisted.role,
-      message: "Conta pendente recuperada e vinculada com sucesso.",
-    },
-  };
-}
+const inFlightAccountFlows = new Map<string, InFlightEntry>();
 
 export async function executeCreateAccountFlow(
   userId: string,
+  lease: LeaseGuard,
 ): Promise<FlowResult> {
-  const existingAccount = await db.query.mediawikiAccounts.findFirst({
-    where: eq(mediawikiAccounts.userId, userId),
-  });
+  try {
+    await runWithLease(lease, async () => undefined, { confirmDbBefore: true });
 
-  if (existingAccount) {
-    console.info("[MediaWiki] Conta existente encontrada:", {
-      userId,
-      mwUsername: existingAccount.mwUsername,
-    });
-
-    const verification = await verifyExistingMediaWikiAccount(
-      existingAccount.mwUsername,
-      existingAccount.mwPasswordEncrypted,
+    const existingAccount = await runWithLease(
+      lease,
+      () =>
+        db.query.mediawikiAccounts.findFirst({
+          where: eq(mediawikiAccounts.userId, userId),
+        }),
+      { confirmDbAfter: true },
     );
 
-    if (verification.ok === false) {
+    if (existingAccount) {
+      console.info("[MediaWiki] Conta existente encontrada:", {
+        userId,
+        mwUsername: existingAccount.mwUsername,
+        fencingToken: lease.fencingToken.toString(),
+      });
+
+      const verification = await runWithLease(
+        lease,
+        () =>
+          verifyExistingMediaWikiAccount(
+            existingAccount.mwUsername,
+            existingAccount.mwPasswordEncrypted,
+            lease.signal,
+          ),
+        { confirmDbAfter: true },
+      );
+
+      if (verification.ok === false) {
+        return {
+          status: verification.status,
+          body: {
+            ok: false,
+            error: verification.error,
+            authenticated: false,
+          },
+        };
+      }
+
+      const existingMwUserId = normalizePositiveMwUserId(
+        (existingAccount as { mwUserId?: unknown }).mwUserId,
+      );
+      const mwUserId =
+        existingMwUserId ??
+        (await fetchMediaWikiUserIdBestEffort(
+          existingAccount.mwUsername,
+          lease,
+          `existingAccount:${userId}`,
+        ));
+
+      const persisted = await runWithLease(
+        lease,
+        () =>
+          persistAccountAndSyncRole(
+            {
+              userId,
+              mwUsername: existingAccount.mwUsername,
+              mwUserId,
+            },
+            lease,
+          ),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (persisted.ok === false) {
+        return {
+          status: persisted.status,
+          body: {
+            ok: false,
+            error: persisted.error,
+          },
+        };
+      }
+
+      await runWithLease(
+        lease,
+        () => clearPendingMediaWikiAccount(userId, lease),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      console.info(
+        "[MediaWiki] Pendência removida após confirmação de conta existente e sessão.",
+        { userId },
+      );
+
+      console.info("[MediaWiki] Conta verificada com sucesso:", {
+        mwUsername: existingAccount.mwUsername,
+        role: persisted.role,
+      });
+
       return {
-        status: verification.status,
+        status: 200,
         body: {
-          ok: false,
-          error: verification.error,
-          authenticated: false,
+          ok: true,
+          alreadyExists: true,
+          authenticated: true,
+          username: existingAccount.mwUsername,
+          mwUsername: existingAccount.mwUsername,
+          ...(mwUserId !== null ? { mwUserId } : {}),
+          role: persisted.role,
+          message: "Autenticação no MediaWiki confirmada.",
         },
       };
     }
 
-    const persisted = await persistAccountAndSyncRole({
+    const pendingAccount = await runWithLease(
+      lease,
+      () =>
+        db.query.mediawikiAccountPending.findFirst({
+          where: eq(mediawikiAccountPending.userId, userId),
+        }),
+      { confirmDbAfter: true },
+    );
+
+    const parsedPendingStatus = pendingAccount
+      ? parseMediawikiCreationStatus(pendingAccount.status)
+      : null;
+
+    if (pendingAccount && parsedPendingStatus === null) {
+      console.error("[MediaWiki] Status de pendência inválido no banco:", {
+        userId,
+        rawStatus: pendingAccount.status,
+      });
+      return {
+        status: 500,
+        body: {
+          ok: false,
+          error: "Estado inconsistente na pendência de conta MediaWiki.",
+        },
+      };
+    }
+
+    const creatingIsStale =
+      pendingAccount && parsedPendingStatus === "CREATING"
+        ? await runWithLease(
+            lease,
+            () =>
+              isCreatingStaleWithLease(
+                userId,
+                pendingAccount as Record<string, unknown>,
+                lease,
+              ),
+            { confirmDbBefore: true, confirmDbAfter: true },
+          )
+        : false;
+
+    const hasCompleteCreatedCredentials =
+      hasCompleteLocalCredentialsSnapshot(pendingAccount);
+
+    if (pendingAccount && parsedPendingStatus !== null) {
+      switch (parsedPendingStatus) {
+        case "CREATING":
+          if (!creatingIsStale) {
+            return {
+              status: 409,
+              body: {
+                ok: false,
+                error:
+                  "Já existe uma criação de conta MediaWiki em andamento para este usuário.",
+              },
+            };
+          }
+          break;
+
+        case "CREATED":
+          if (hasCompleteCreatedCredentials) {
+            return recoverAlreadyCreatedPendingAccount(
+              userId,
+              pendingAccount,
+              lease,
+            );
+          }
+          break;
+
+        case "FAILED": {
+          console.info(
+            "[MediaWiki] Pendência em estado FAILED; redefinindo para PREPARED para nova tentativa:",
+            { userId, fencingToken: lease.fencingToken.toString() },
+          );
+          const resetRes = await runWithLease(
+            lease,
+            () => setPendingStatus(userId, "PREPARED", lease),
+            { confirmDbBefore: true, confirmDbAfter: true },
+          );
+          if (resetRes.ok === false) {
+            return {
+              status: 500,
+              body: {
+                ok: false,
+                error:
+                  "Não foi possível reiniciar o estado pendente após falha anterior.",
+              },
+            };
+          }
+          break;
+        }
+
+        case "UNKNOWN":
+        case "PREPARED":
+          break;
+      }
+    }
+
+    const shouldDelegateReconcileToCreation =
+      Boolean(pendingAccount) &&
+      (parsedPendingStatus === "UNKNOWN" ||
+        (parsedPendingStatus === "CREATED" && !hasCompleteCreatedCredentials) ||
+        (parsedPendingStatus === "CREATING" && creatingIsStale));
+
+    const prepared = shouldDelegateReconcileToCreation
+      ? undefined
+      : await runWithLease(
+          lease,
+          () => preparePendingMediaWikiAccount(userId, lease),
+          { confirmDbBefore: true, confirmDbAfter: true },
+        );
+
+    if (prepared && prepared.ok === false) {
+      return {
+        status: prepared.status,
+        body: {
+          ok: false,
+          error: prepared.error,
+        },
+      };
+    }
+
+    const created = await executeMediaWikiAccountCreation(
       userId,
-      mwUsername: existingAccount.mwUsername,
-    });
+      lease,
+      prepared,
+    );
+
+    if (created.ok === false) {
+      return {
+        status: created.status,
+        body: {
+          ok: false,
+          error: created.error,
+          ...(created.details !== undefined
+            ? { details: created.details }
+            : {}),
+        },
+      };
+    }
+
+    const { username, password, alreadyVerified, recovered } = created.account;
+    const resolvedMwUserId =
+      normalizePositiveMwUserId(created.account.mwUserId) ??
+      (await fetchMediaWikiUserIdBestEffort(
+        username,
+        lease,
+        `executeCreateAccountFlow:${userId}`,
+      ));
+    const mwUserId = normalizePositiveMwUserId(resolvedMwUserId);
+
+    if (!alreadyVerified) {
+      const verification = await runWithLease(
+        lease,
+        () =>
+          verifyNewlyCreatedMediaWikiAccount(username, password, lease.signal),
+        { confirmDbAfter: true },
+      );
+
+      if (verification.ok === false) {
+        return {
+          status: verification.status,
+          body: {
+            ok: false,
+            error: verification.error,
+            authenticated: false,
+          },
+        };
+      }
+    }
+
+    const persisted = await runWithLease(
+      lease,
+      () =>
+        persistAccountAndSyncRole(
+          {
+            userId,
+            mwUsername: username,
+            plainPassword: password,
+            mwUserId,
+          },
+          lease,
+        ),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
 
     if (persisted.ok === false) {
       return {
@@ -162,137 +353,108 @@ export async function executeCreateAccountFlow(
       };
     }
 
-    // IMPORTANTE:
-    // A conta já está persistida e a sessão já foi atualizada neste ponto.
-    // Se a exclusão da pendência falhar por indisponibilidade do PostgreSQL,
-    // esta operação poderá retornar erro mesmo com a vinculação concluída.
-    // Isso não compromete a conta: em uma nova tentativa, o fluxo encontrará
-    // mediawikiAccounts e tentará remover a pendência novamente.
-    // Não mover esta exclusão para antes da confirmação da conta e da sessão.
-    await clearPendingMediaWikiAccount(userId);
+    await runWithLease(
+      lease,
+      () => clearPendingMediaWikiAccount(userId, lease),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
 
     console.info(
-      "[MediaWiki] Pendência removida após confirmação de conta existente e sessão.",
+      "[MediaWiki] Pendência removida após criação e vinculação de nova conta.",
       { userId },
     );
 
-    console.info("[MediaWiki] Conta verificada com sucesso:", {
-      mwUsername: existingAccount.mwUsername,
-      role: persisted.role,
-    });
+    console.info("[MediaWiki] Processo concluído com sucesso.");
 
     return {
-      status: 200,
+      status: 201,
       body: {
         ok: true,
-        alreadyExists: true,
+        alreadyExists: false,
+        recovered: Boolean(recovered),
         authenticated: true,
-        username: existingAccount.mwUsername,
-        mwUsername: existingAccount.mwUsername,
+        username,
+        mwUsername: username,
+        ...(mwUserId !== null ? { mwUserId } : {}),
         role: persisted.role,
-        message: "Autenticação no MediaWiki confirmada.",
+        message: "Conta criada, vinculada e autenticada com sucesso.",
       },
     };
-  }
-
-  const pendingAccount = await db.query.mediawikiAccountPending.findFirst({
-    where: eq(mediawikiAccountPending.userId, userId),
-  });
-
-  if (pendingAccount) {
-    return recoverPendingMediaWikiAccount(userId, pendingAccount);
-  }
-
-  const prepared = await preparePendingMediaWikiAccount(userId);
-  if (prepared.ok === false) {
-    return {
-      status: prepared.status,
-      body: {
-        ok: false,
-        error: prepared.error,
-      },
-    };
-  }
-
-  const created = await createMediaWikiAccount(userId, prepared);
-
-  if (created.ok === false) {
-    return {
-      status: created.status,
-      body: {
-        ok: false,
-        error: created.error,
-        ...(created.details !== undefined ? { details: created.details } : {}),
-      },
-    };
-  }
-
-  const { username, password, mwUserId, alreadyVerified } = created.account;
-
-  if (!alreadyVerified) {
-    const verification = await verifyNewlyCreatedMediaWikiAccount(
-      username,
-      password,
-    );
-
-    if (verification.ok === false) {
+  } catch (err) {
+    if (err instanceof DistributedLockLostError) {
+      console.warn("[MediaWiki] Fluxo interrompido por perda de lock:", {
+        userId,
+        fencingToken: lease.fencingToken.toString(),
+      });
       return {
-        status: verification.status,
+        status: 409,
         body: {
           ok: false,
-          error: verification.error,
-          authenticated: false,
+          error:
+            "A operação perdeu o lock de execução ou foi substituída por outra tentativa.",
         },
       };
     }
+    throw err;
   }
-
-  const persisted = await persistAccountAndSyncRole({
-    userId,
-    mwUsername: username,
-    plainPassword: password,
-  });
-
-  if (persisted.ok === false) {
-    return {
-      status: persisted.status,
-      body: {
-        ok: false,
-        error: persisted.error,
-      },
-    };
-  }
-
-  console.info("[MediaWiki] Processo concluído com sucesso.");
-
-  return {
-    status: 201,
-    body: {
-      ok: true,
-      alreadyExists: false,
-      recovered: Boolean(alreadyVerified),
-      authenticated: true,
-      username,
-      mwUsername: username,
-      ...(mwUserId !== null ? { userId: mwUserId } : {}),
-      role: persisted.role,
-      message: "Conta criada, vinculada e autenticada com sucesso.",
-    },
-  };
 }
 
+/**
+- Executa o fluxo de criação de uma conta MediaWiki para um usuário,
+- evitando execuções duplicadas dentro da mesma instância da aplicação.
+ *
+- Utiliza o mapa `inFlightAccountFlows` para compartilhar a Promise de uma
+- operação já em andamento quando ela pertence ao mesmo usuário e utiliza
+- o mesmo fencing token.
+ *
+- Caso não exista uma operação compatível, inicia uma nova execução e
+- registra sua Promise no mapa para permitir o compartilhamento com
+- chamadas concorrentes.
+ *
+- A entrada é removida do mapa ao término da execução, desde que ainda
+- corresponda à entrada registrada por esta chamada. Isso evita que uma
+- operação anterior remova o registro de uma operação mais recente.
+ *
+- @param userId - Identificador do usuário para o qual a conta MediaWiki será criada.
+- @param lease - Lease que autoriza a execução e fornece o fencing token utilizado
+-                para identificar a geração atual da operação.
+ *
+- @returns Uma Promise com o resultado do fluxo de criação da conta.
+ *
+- @throws Caso o lease tenha sido perdido localmente antes da execução ou
+-         durante a espera por uma operação compartilhada.
+ *
+- @remarks
+- O compartilhamento de Promises é restrito à instância atual da aplicação.
+- A exclusividade entre diferentes instâncias é responsabilidade do lease
+- distribuído, não deste mecanismo em memória.
+ */
 export async function createMediaWikiAccountForUser(
   userId: string,
+  lease: LeaseGuard,
 ): Promise<FlowResult> {
-  const activePromise = inFlightAccountCreations.get(userId);
-  if (activePromise) {
-    return activePromise;
+  lease.throwIfLostLocally();
+
+  const activeEntry = inFlightAccountFlows.get(userId);
+  if (activeEntry && activeEntry.fencingToken === lease.fencingToken) {
+    const result = await activeEntry.promise;
+    lease.throwIfLostLocally();
+    return result;
   }
 
-  const promise = executeCreateAccountFlow(userId).finally(() => {
-    inFlightAccountCreations.delete(userId);
-  });
+  const promise = executeCreateAccountFlow(userId, lease);
+  const entry: InFlightEntry = {
+    fencingToken: lease.fencingToken,
+    promise,
+  };
 
-  inFlightAccountCreations.set(userId, promise);
-  return promise;
+  inFlightAccountFlows.set(userId, entry);
+
+  try {
+    return await promise;
+  } finally {
+    if (inFlightAccountFlows.get(userId) === entry) {
+      inFlightAccountFlows.delete(userId);
+    }
+  }
 }

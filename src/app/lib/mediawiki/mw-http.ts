@@ -45,35 +45,46 @@ export async function parseMediaWikiJsonResponse(
   }
 }
 
-export function buildCookieHeader(currentCookies: Map<string, string>): string {
-  return Array.from(currentCookies.entries())
-    .map(([k, v]) => `${k}=${v}`)
+export function buildCookieHeader(cookieJar: Map<string, string>): string {
+  return Array.from(cookieJar.entries())
+    .map(([name, value]) => `${name}=${value}`)
     .join("; ");
 }
 
 export function extractCookieHeader(
   res: Response,
-  currentCookies: Map<string, string>,
-): string {
-  const headersWithGetSetCookie = res.headers as Headers & {
-    getSetCookie?: () => string[];
-  };
+  cookieJar: Map<string, string>,
+): void {
+  const setCookies =
+    typeof res.headers.getSetCookie === "function"
+      ? res.headers.getSetCookie()
+      : [];
 
-  const setCookies = headersWithGetSetCookie.getSetCookie
-    ? headersWithGetSetCookie.getSetCookie()
-    : [];
+  for (const rawCookie of setCookies) {
+    const firstPart = rawCookie.split(";", 1)[0]?.trim();
+    if (!firstPart) continue;
 
-  for (const cookieLine of setCookies) {
-    const firstPart = cookieLine.split(";")[0];
     const eqIndex = firstPart.indexOf("=");
-    if (eqIndex > 0) {
-      const name = firstPart.slice(0, eqIndex).trim();
-      const value = firstPart.slice(eqIndex + 1).trim();
-      currentCookies.set(name, value);
-    }
-  }
+    if (eqIndex <= 0) continue;
 
-  return buildCookieHeader(currentCookies);
+    const name = firstPart.slice(0, eqIndex).trim();
+    const value = firstPart.slice(eqIndex + 1).trim();
+
+    const isExpiredByDate = /expires=([^;]+)/i.exec(rawCookie);
+    const isZeroMaxAge = /max-age\s*=\s*0\b/i.test(rawCookie);
+    const expiredDate = isExpiredByDate ? Date.parse(isExpiredByDate[1]) : NaN;
+
+    if (
+      !value ||
+      isZeroMaxAge ||
+      (!Number.isNaN(expiredDate) && expiredDate <= Date.now())
+    ) {
+      cookieJar.delete(name);
+      continue;
+    }
+
+    cookieJar.set(name, value);
+  }
 }
 
 export function isTimeoutOrAbortError(err: unknown): boolean {

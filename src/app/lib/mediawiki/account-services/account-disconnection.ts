@@ -56,18 +56,20 @@ export async function disconnectMediaWikiAccount(
     currentUser.role === "colab" ? "user" : currentUser.role;
 
   try {
-    await db
-      .delete(mediawikiAccountPending)
-      .where(eq(mediawikiAccountPending.userId, userId));
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(mediawikiAccountPending)
+        .where(eq(mediawikiAccountPending.userId, userId));
 
-    if (currentUser.role === "colab") {
-      await db
-        .update(users)
-        .set({
-          role: "user",
-        })
-        .where(and(eq(users.id, userId), eq(users.role, "colab")));
-    }
+      if (currentUser.role === "colab") {
+        await tx
+          .update(users)
+          .set({
+            role: "user",
+          })
+          .where(and(eq(users.id, userId), eq(users.role, "colab")));
+      }
+    });
   } catch (dbErr) {
     console.error("[MediaWiki] Falha ao desativar modo colaborador:", {
       userId,

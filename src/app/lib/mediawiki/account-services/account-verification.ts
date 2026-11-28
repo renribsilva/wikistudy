@@ -2,6 +2,7 @@ import "server-only";
 
 import { decryptMwPassword } from "@/app/lib/mediawiki/pw-crypto";
 import { verifyMediaWikiCredentials } from "@/app/lib/mediawiki/mw-auth";
+import { DistributedLockLostError } from "@/app/lib/mediawiki/lock-lease";
 
 export type VerifyAccountResult =
   | { ok: true }
@@ -10,7 +11,12 @@ export type VerifyAccountResult =
 export async function verifyExistingMediaWikiAccount(
   mwUsername: string,
   mwPasswordEncrypted: string,
+  signal?: AbortSignal,
 ): Promise<VerifyAccountResult> {
+  if (signal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   let decryptedPassword: string;
 
   try {
@@ -26,46 +32,78 @@ export async function verifyExistingMediaWikiAccount(
     };
   }
 
-  const authentication = await verifyMediaWikiCredentials(
-    mwUsername,
-    decryptedPassword,
-  );
+  try {
+    const authentication = await verifyMediaWikiCredentials(
+      mwUsername,
+      decryptedPassword,
+      signal,
+    );
 
-  decryptedPassword = "";
+    if (signal?.aborted) {
+      throw new DistributedLockLostError();
+    }
 
-  if (authentication.ok === false) {
-    return {
-      ok: false,
-      status: authentication.status,
-      error: authentication.error,
-    };
+    if (authentication.ok === false) {
+      return {
+        ok: false,
+        status: authentication.status,
+        error: authentication.error,
+      };
+    }
+
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof DistributedLockLostError || signal?.aborted) {
+      throw new DistributedLockLostError();
+    }
+    throw err;
+  } finally {
+    decryptedPassword = "";
   }
-
-  return { ok: true };
 }
 
 export async function verifyNewlyCreatedMediaWikiAccount(
   mwUsername: string,
   password: string,
+  signal: AbortSignal,
 ): Promise<VerifyAccountResult> {
-  console.info("[MediaWiki] Verificando login da conta recém-criada.");
-
-  const authentication = await verifyMediaWikiCredentials(mwUsername, password);
-
-  if (authentication.ok === false) {
-    console.error("[MediaWiki] Login da conta recém-criada falhou:", {
-      username: mwUsername,
-      error: authentication.error,
-    });
-
-    return {
-      ok: false,
-      status: authentication.status,
-      error: "A conta foi criada, mas a autenticação no MediaWiki falhou.",
-    };
+  if (signal.aborted) {
+    throw new DistributedLockLostError();
   }
 
-  console.info("[MediaWiki] Login da conta recém-criada confirmado.");
+  console.info("[MediaWiki] Verificando login da conta recém-criada.");
 
-  return { ok: true };
+  try {
+    const authentication = await verifyMediaWikiCredentials(
+      mwUsername,
+      password,
+      signal,
+    );
+
+    if (signal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    if (authentication.ok === false) {
+      console.error("[MediaWiki] Login da conta recém-criada falhou:", {
+        username: mwUsername,
+        error: authentication.error,
+      });
+
+      return {
+        ok: false,
+        status: authentication.status,
+        error: "A conta foi criada, mas a autenticação no MediaWiki falhou.",
+      };
+    }
+
+    console.info("[MediaWiki] Login da conta recém-criada confirmado.");
+
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof DistributedLockLostError || signal.aborted) {
+      throw new DistributedLockLostError();
+    }
+    throw err;
+  }
 }

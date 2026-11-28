@@ -1,5 +1,12 @@
 import { sql } from "drizzle-orm";
-import { pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { OptionalTheme } from "../themes/themes-config";
 
 /**
@@ -15,6 +22,29 @@ export const USER_ROLES = ["user", "colab", "admin"] as const;
  * Tipo union derivado de {@link USER_ROLES} representando o papel de um usuário.
  */
 export type UserRole = (typeof USER_ROLES)[number];
+
+/**
+ * Estados persistidos do ciclo de criação de conta no MediaWiki por usuário.
+ *
+ * - `"PREPARED"`: credenciais geradas e cifradas; criação ainda não iniciada.
+ * - `"CREATING"`: requisição de criação em andamento com lease ativo.
+ * - `"UNKNOWN"`: resultado ambíguo (timeout, falha de rede ou perda de lock após envio); exige reconciliação.
+ * - `"CREATED"`: conta criada ou autenticada com sucesso na wiki.
+ * - `"FAILED"`: falha definitiva e não ambígua na criação ou reconciliação.
+ */
+export const MEDIAWIKI_CREATION_STATUSES = [
+  "PREPARED",
+  "CREATING",
+  "UNKNOWN",
+  "CREATED",
+  "FAILED",
+] as const;
+
+/**
+ * Tipo union derivado de {@link MEDIAWIKI_CREATION_STATUSES}.
+ */
+export type MediawikiCreationStatus =
+  (typeof MEDIAWIKI_CREATION_STATUSES)[number];
 
 /**
  * Tabela `users` no PostgreSQL (via Drizzle ORM).
@@ -125,20 +155,6 @@ export const userPreferences = pgTable("user_preferences", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-/**
- * Tabela `mediawiki_accounts` no PostgreSQL (via Drizzle ORM).
- *
- * Armazena as credenciais e o vínculo da conta de colaborador criada no
- * MediaWiki para cada usuário da aplicação.
- *
- * @remarks
- * - Relação 1:1 com `users` via `userId` (`unique()` + `onDelete: "cascade"`).
- * - A coluna `mwPasswordEncrypted` deve armazenar a senha cifrada de forma
- *   reversível (ex.: AES-256-GCM) no servidor para permitir autenticação
- *   programática posterior na API do MediaWiki; nunca salve em texto puro.
- * - Evite expor `mwPasswordEncrypted` em consultas públicas ou respostas de
- *   API/Server Actions.
- */
 export const mediawikiAccounts = pgTable("mediawiki_accounts", {
   /** Identificador único do vínculo da conta MediaWiki (`UUID PRIMARY KEY`). */
   id: uuid("id").defaultRandom().primaryKey(),
@@ -152,8 +168,14 @@ export const mediawikiAccounts = pgTable("mediawiki_accounts", {
   /** Nome de usuário da conta criada no MediaWiki. */
   mwUsername: text("mw_username").notNull(),
 
+  /** Identificador numérico do usuário na instância do MediaWiki (`mw_user_id`), quando disponível/confirmado. */
+  mwUserId: bigint("mw_user_id", { mode: "bigint" }),
+
   /** Senha da conta MediaWiki cifrada no servidor (ex.: AES-256-GCM); nunca em texto puro. */
   mwPasswordEncrypted: text("mw_password_encrypted").notNull(),
+
+  /** Último `fencingToken` que gravou ou atualizou este vínculo de conta. */
+  lastFencingToken: bigint("last_fencing_token", { mode: "bigint" }),
 
   /** Data e hora de criação do registro (preenchida automaticamente pelo banco). */
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -165,14 +187,17 @@ export const mediawikiAccounts = pgTable("mediawiki_accounts", {
  * Armazena temporariamente as credenciais geradas e cifradas da conta MediaWiki
  * antes da chamada `action=createaccount` e da gravação definitiva em
  * `mediawiki_accounts`, permitindo recuperar a senha cifrada caso ocorra falha
- * após a criação na wiki ou durante a vinculação.
+ * após a criação na wiki ou durante a vinculação, além de registrar o estado
+ * persistido da criação (`PREPARED`, `CREATING`, `UNKNOWN`, `CREATED`, `FAILED`).
  *
  * @remarks
  * - Relação 1:1 com `users` via `userId` (`unique()` + `onDelete: "cascade"`).
  * - A coluna `mwPasswordEncrypted` guarda a senha cifrada (ex.: AES-256-GCM);
  *   nunca salve em texto puro e evite expor em respostas públicas.
- * - Como o banco utiliza o driver `neon-http`, as operações com esta tabela
- *   devem ser executadas de forma sequencial (sem `db.transaction`).
+ * - A coluna `status` diferencia criação não iniciada (`PREPARED`), em curso
+ *   (`CREATING`), ambígua (`UNKNOWN`), concluída (`CREATED`) ou falha definitiva (`FAILED`).
+ * - A coluna `lastFencingToken` registra o último fencing token associado à
+ *   tentativa para correlacionar execuções concorrentes ou expiradas.
  */
 export const mediawikiAccountPending = pgTable("mediawiki_account_pending", {
   /** Identificador único do registro pendente (`UUID PRIMARY KEY`). */
@@ -190,6 +215,72 @@ export const mediawikiAccountPending = pgTable("mediawiki_account_pending", {
   /** Senha gerada para a conta MediaWiki cifrada no servidor (ex.: AES-256-GCM); nunca em texto puro. */
   mwPasswordEncrypted: text("mw_password_encrypted").notNull(),
 
+  /** Estado persistido da criação (`PREPARED`, `CREATING`, `UNKNOWN`, `CREATED`, `FAILED`); padrão `'PREPARED'`. */
+  status: text("status")
+    .$type<MediawikiCreationStatus>()
+    .default("PREPARED")
+    .notNull(),
+
+  /** Último `fencingToken` utilizado em tentativa de criação para este registro pendente. */
+  lastFencingToken: bigint("last_fencing_token", { mode: "bigint" }),
+
   /** Data e hora de criação do registro pendente (preenchida automaticamente pelo banco). */
   createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  /** Data e hora da última atualização do registro pendente ou de seu estado. */
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+/**
+ * Lock distribuído renovável com fencing token por usuário para evitar criação
+ * concorrente entre múltiplas instâncias sem manter transação aberta durante HTTP.
+ */
+export const mediawikiAccountCreationLocks = pgTable(
+  "mediawiki_account_creation_locks",
+  {
+    /** Identificador único do lock (`UUID PRIMARY KEY`). */
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    /** Referência única ao usuário (`users.id`) dono do lock; remove em cascata ao excluir o usuário. */
+    userId: uuid("user_id")
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    /** Identificador aleatório da sessão dona do lease atual. */
+    ownerToken: text("owner_token").notNull(),
+
+    /** Token monotônico associado à aquisição do lock para este usuário. */
+    fencingToken: bigint("fencing_token", { mode: "bigint" })
+      .notNull()
+      .default(BigInt(1)),
+
+    /** Data/hora de expiração do lease atual. */
+    expiresAt: timestamp("expires_at").notNull(),
+
+    /** Data/hora de criação do registro. */
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+);
+
+/**
+ * Contador monotônico por `userId` para emitir `fencingToken` estritamente
+ * crescente mesmo após expiração e remoção de locks anteriores.
+ */
+export const mediawikiAccountFencingCounters = pgTable(
+  "mediawiki_account_fencing_counters",
+  {
+    /** Referência ao usuário (`users.id`). */
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    /** Último `fencingToken` emitido para este usuário. */
+    lastFencingToken: bigint("last_fencing_token", { mode: "bigint" })
+      .notNull()
+      .default(BigInt(0)),
+
+    /** Data/hora da última atualização do contador. */
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+);
