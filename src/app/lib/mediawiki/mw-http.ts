@@ -1,23 +1,44 @@
-//Comunicação HTTP, cookies e interpretação de respostas.
+// Comunicação HTTP, cookies e interpretação de respostas.
 import "server-only";
 
 export const MW_API_URL = "https://mediawikistudy.onrender.com/api.php";
 export const USER_AGENT = "WikiStudyNextJS/1.0";
-// 1min30 por requisição para cobrir cold start de instância gratuita no Render
+
+// 1min30 por requisição para cobrir cold start de instância gratuita no Render.
 export const MW_REQUEST_TIMEOUT_MS = 90000;
 
 export type ParsedJsonResult =
   | { ok: true; data: Record<string, unknown>; error?: undefined }
-  | { ok: false; data?: undefined; error: string };
+  | {
+      ok: false;
+      data?: undefined;
+      error: string;
+      failure?: "transport" | "invalid-response";
+    };
 
 export async function parseMediaWikiJsonResponse(
   res: Response,
   contextLabel: string,
 ): Promise<ParsedJsonResult> {
-  const rawText = await res.text();
+  let rawText: string;
 
+  // A leitura do corpo pode falhar mesmo depois de o fetch ter retornado.
+  try {
+    rawText = await res.text();
+  } catch (err) {
+    console.error(`[MediaWiki response read failed] ${contextLabel}:`, err);
+
+    return {
+      ok: false,
+      failure: "transport",
+      error: `Falha de comunicação ao ler a resposta do MediaWiki ao ${contextLabel}.`,
+    };
+  }
+
+  // Interpretação do JSON.
   try {
     const parsed: unknown = JSON.parse(rawText);
+
     if (
       typeof parsed !== "object" ||
       parsed === null ||
@@ -25,21 +46,26 @@ export async function parseMediaWikiJsonResponse(
     ) {
       return {
         ok: false,
+        failure: "invalid-response",
         error: `Resposta JSON inesperada do MediaWiki ao ${contextLabel}.`,
       };
     }
+
     return {
       ok: true,
       data: parsed as Record<string, unknown>,
     };
   } catch {
     const snippet = rawText.trim().slice(0, 160);
+
     console.error(
       `[MediaWiki non-JSON response] ${contextLabel} (HTTP ${res.status}):`,
       snippet,
     );
+
     return {
       ok: false,
+      failure: "invalid-response",
       error: `O MediaWiki retornou uma resposta inválida (não-JSON) ao ${contextLabel} (HTTP ${res.status}).`,
     };
   }

@@ -298,3 +298,350 @@ export async function loginBureaucratSession(
 
   return { ok: true };
 }
+
+export async function grantSysopGroupToColab(
+  targetUsername: string,
+  cookieJar: Map<string, string>,
+  leaseSignal: AbortSignal,
+): Promise<{ ok: true } | { ok: false; error: string; details?: unknown }> {
+  const authedCookieHeader = buildCookieHeader(cookieJar);
+
+  const tokenUrl = new URL(MW_API_URL);
+  tokenUrl.searchParams.set("action", "query");
+  tokenUrl.searchParams.set("meta", "tokens");
+  tokenUrl.searchParams.set("type", "userrights");
+  tokenUrl.searchParams.set("format", "json");
+  tokenUrl.searchParams.set("formatversion", "2");
+
+  let tokenRes: Response;
+  try {
+    tokenRes = await fetch(tokenUrl.toString(), {
+      method: "GET",
+      headers: {
+        "User-Agent": USER_AGENT,
+        ...(authedCookieHeader ? { Cookie: authedCookieHeader } : {}),
+      },
+      cache: "no-store",
+      signal: createRequestSignal(leaseSignal),
+    });
+  } catch (fetchErr) {
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+    const isTimeout = isTimeoutOrAbortError(fetchErr);
+    return {
+      ok: false,
+      error: isTimeout
+        ? "Tempo limite esgotado ao obter token userrights para colab."
+        : "Falha de rede ao obter token userrights para colab.",
+    };
+  }
+
+  extractCookieHeader(tokenRes, cookieJar);
+
+  if (!tokenRes.ok) {
+    return {
+      ok: false,
+      error: `Falha ao obter token de permissões no MediaWiki (HTTP ${tokenRes.status}).`,
+    };
+  }
+
+  const parsedToken = await parseMediaWikiJsonResponse(
+    tokenRes,
+    "obter token userrights para colab",
+  );
+  if (!parsedToken.ok) {
+    return { ok: false, error: parsedToken.error };
+  }
+
+  const rightsToken = (
+    parsedToken.data as { query?: { tokens?: { userrightstoken?: string } } }
+  )?.query?.tokens?.userrightstoken;
+
+  if (!rightsToken) {
+    return {
+      ok: false,
+      error: "Token userrights ausente na resposta do MediaWiki.",
+      details: parsedToken.data,
+    };
+  }
+
+  const formBody = new URLSearchParams({
+    action: "userrights",
+    user: targetUsername,
+    add: "sysop",
+    token: rightsToken,
+    format: "json",
+    formatversion: "2",
+  });
+
+  let rightsRes: Response;
+  try {
+    rightsRes = await fetch(MW_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": USER_AGENT,
+        ...(buildCookieHeader(cookieJar)
+          ? { Cookie: buildCookieHeader(cookieJar) }
+          : {}),
+      },
+      body: formBody.toString(),
+      cache: "no-store",
+      signal: createRequestSignal(leaseSignal),
+    });
+  } catch (fetchErr) {
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+    const isTimeout = isTimeoutOrAbortError(fetchErr);
+    return {
+      ok: false,
+      error: isTimeout
+        ? "Tempo limite esgotado ao atribuir grupo sysop ao colab no MediaWiki."
+        : "Falha de rede ao atribuir grupo sysop ao colab no MediaWiki.",
+    };
+  }
+
+  extractCookieHeader(rightsRes, cookieJar);
+
+  if (!rightsRes.ok) {
+    return {
+      ok: false,
+      error: `Falha ao atribuir grupo sysop ao colab no MediaWiki (HTTP ${rightsRes.status}).`,
+    };
+  }
+
+  const parsedRights = await parseMediaWikiJsonResponse(
+    rightsRes,
+    "atribuir grupo sysop ao colab",
+  );
+  if (!parsedRights.ok) {
+    return { ok: false, error: parsedRights.error };
+  }
+
+  const rightsData = parsedRights.data as {
+    userrights?: { added?: string[]; name?: string };
+    error?: { code?: string; info?: string };
+  };
+
+  if (rightsData.error) {
+    return {
+      ok: false,
+      error:
+        rightsData.error.info ??
+        `Erro da API do MediaWiki ao conceder sysop ao colab (${rightsData.error.code ?? "unknown"}).`,
+      details: rightsData,
+    };
+  }
+
+  const groupsUrl = new URL(MW_API_URL);
+  groupsUrl.searchParams.set("action", "query");
+  groupsUrl.searchParams.set("list", "users");
+  groupsUrl.searchParams.set("ususers", targetUsername);
+  groupsUrl.searchParams.set("usprop", "groups");
+  groupsUrl.searchParams.set("format", "json");
+  groupsUrl.searchParams.set("formatversion", "2");
+
+  const groupsCookieHeader = buildCookieHeader(cookieJar);
+
+  let groupsRes: Response;
+  try {
+    groupsRes = await fetch(groupsUrl.toString(), {
+      method: "GET",
+      headers: {
+        "User-Agent": USER_AGENT,
+        ...(groupsCookieHeader ? { Cookie: groupsCookieHeader } : {}),
+      },
+      cache: "no-store",
+      signal: createRequestSignal(leaseSignal),
+    });
+  } catch (fetchErr) {
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+    const isTimeout = isTimeoutOrAbortError(fetchErr);
+    return {
+      ok: false,
+      error: isTimeout
+        ? "Tempo limite esgotado ao confirmar grupo sysop do usuário no MediaWiki."
+        : "Falha de rede ao confirmar grupo sysop do usuário no MediaWiki.",
+    };
+  }
+
+  extractCookieHeader(groupsRes, cookieJar);
+
+  if (!groupsRes.ok) {
+    return {
+      ok: false,
+      error: `Falha ao consultar grupos do usuário no MediaWiki (HTTP ${groupsRes.status}).`,
+    };
+  }
+
+  const parsedGroups = await parseMediaWikiJsonResponse(
+    groupsRes,
+    "confirmar grupo sysop do usuário",
+  );
+  if (!parsedGroups.ok) {
+    return { ok: false, error: parsedGroups.error };
+  }
+
+  const groupsData = parsedGroups.data as {
+    query?: {
+      users?: Array<{
+        name?: string;
+        missing?: boolean;
+        groups?: string[];
+      }>;
+    };
+    error?: { code?: string; info?: string };
+  };
+
+  if (groupsData.error) {
+    return {
+      ok: false,
+      error:
+        groupsData.error.info ??
+        `Erro da API do MediaWiki ao consultar grupos (${groupsData.error.code ?? "unknown"}).`,
+      details: groupsData,
+    };
+  }
+
+  const mwUser = groupsData.query?.users?.[0];
+  if (!mwUser || mwUser.missing) {
+    return {
+      ok: false,
+      error: `Usuário "${targetUsername}" não encontrado ao confirmar grupo sysop no MediaWiki.`,
+      details: groupsData,
+    };
+  }
+
+  const groups = Array.isArray(mwUser.groups) ? mwUser.groups : [];
+  if (!groups.includes("sysop")) {
+    return {
+      ok: false,
+      error: `O grupo sysop não consta nos grupos atuais de "${targetUsername}" após a concessão.`,
+      details: {
+        username: targetUsername,
+        groups,
+        userrights: rightsData.userrights,
+      },
+    };
+  }
+
+  return { ok: true };
+}
+
+export type MediaWikiUserLookupResult =
+  | { status: "found"; userId: number | null }
+  | { status: "not_found" }
+  | { status: "inconclusive"; error: string };
+
+export async function lookupMediaWikiUser(
+  username: string,
+  leaseSignal: AbortSignal,
+): Promise<MediaWikiUserLookupResult> {
+  const userQueryUrl = new URL(MW_API_URL);
+  userQueryUrl.searchParams.set("action", "query");
+  userQueryUrl.searchParams.set("list", "users");
+  userQueryUrl.searchParams.set("ususers", username);
+  userQueryUrl.searchParams.set("format", "json");
+  userQueryUrl.searchParams.set("formatversion", "2");
+
+  try {
+    const res = await fetch(userQueryUrl.toString(), {
+      method: "GET",
+      headers: { "User-Agent": USER_AGENT },
+      cache: "no-store",
+      signal: createRequestSignal(leaseSignal),
+    });
+
+    if (!res.ok) {
+      return {
+        status: "inconclusive",
+        error: `Falha HTTP ${res.status} ao consultar usuário no MediaWiki.`,
+      };
+    }
+
+    const parsed = await parseMediaWikiJsonResponse(
+      res,
+      "consultar existência de conta no MediaWiki",
+    );
+    if (!parsed.ok) {
+      return {
+        status: "inconclusive",
+        error: parsed.error,
+      };
+    }
+
+    const data = parsed.data as {
+      query?: {
+        users?: Array<{
+          userid?: unknown;
+          missing?: unknown;
+          name?: unknown;
+        }>;
+      };
+      error?: { code?: string; info?: string };
+    };
+
+    if (data.error) {
+      return {
+        status: "inconclusive",
+        error:
+          data.error.info ??
+          `Erro da API do MediaWiki (${data.error.code ?? "unknown"}).`,
+      };
+    }
+
+    const users = data?.query?.users;
+    if (!Array.isArray(users) || users.length === 0) {
+      return {
+        status: "inconclusive",
+        error:
+          "Resposta do MediaWiki sem entradas válidas em query.users para o usuário consultado.",
+      };
+    }
+
+    const mwUser = users[0];
+    if (!mwUser || typeof mwUser !== "object") {
+      return {
+        status: "inconclusive",
+        error: "Entrada inválida em query.users[0] na resposta do MediaWiki.",
+      };
+    }
+
+    if (mwUser.missing === true) {
+      return { status: "not_found" };
+    }
+
+    const rawUserId = mwUser.userid;
+    const userId =
+      typeof rawUserId === "number" &&
+      Number.isSafeInteger(rawUserId) &&
+      rawUserId > 0
+        ? rawUserId
+        : null;
+
+    const hasValidName =
+      typeof mwUser.name === "string" && mwUser.name.trim().length > 0;
+
+    if (userId === null && !hasValidName) {
+      return {
+        status: "inconclusive",
+        error:
+          "Entrada de usuário incompleta na resposta do MediaWiki (sem userid válido, nome ou marcador missing: true).",
+      };
+    }
+
+    return { status: "found", userId };
+  } catch (err) {
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+    return {
+      status: "inconclusive",
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}

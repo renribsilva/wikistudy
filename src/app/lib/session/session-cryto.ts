@@ -3,7 +3,6 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import type { UserRole } from "@/app/lib/database/schema";
 import { SessionPayload } from "./definitions";
 
@@ -155,16 +154,4 @@ export async function updateSession(nextRole?: UserRole): Promise<void | null> {
 export async function deleteSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE_NAME);
-}
-
-/**
- * Encerra a sessão atual removendo o cookie e redireciona o usuário para `/login`.
- *
- * @remarks
- * O `redirect("/login")` é executado após `deleteSession()` fora de bloco `try/catch`
- * para que a exceção interna de redirecionamento do Next.js propague corretamente.
- */
-export async function logout(): Promise<void> {
-  await deleteSession();
-  redirect("/login");
 }

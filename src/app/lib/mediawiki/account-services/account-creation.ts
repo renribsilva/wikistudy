@@ -26,9 +26,11 @@ import {
 } from "@/app/lib/mediawiki/pending-account";
 import {
   fetchMediaWikiUserId,
+  grantSysopGroupToColab,
   isExplicitCreationRejection,
   isUsernameAlreadyExistsError,
   loginBureaucratSession,
+  lookupMediaWikiUser,
   resolveCanonicalUsername,
 } from "@/app/lib/mediawiki/mw-create-account-api";
 import {
@@ -272,6 +274,39 @@ function hasMissingLocalCredentialsSnapshot(snapshot: unknown): boolean {
   );
 }
 
+function normalizeMediaWikiUsernameForComparison(username: string): string {
+  const collapsed = username.trim().replace(/_/g, " ").replace(/\s+/g, " ");
+  if (!collapsed) {
+    return "";
+  }
+  return collapsed.charAt(0).toUpperCase() + collapsed.slice(1);
+}
+
+function extractSnapshotMwUserId(snapshot: unknown): number | null {
+  if (!snapshot || typeof snapshot !== "object") {
+    return null;
+  }
+  const record = snapshot as { mwUserId?: unknown; mw_user_id?: unknown };
+  const candidate = record.mwUserId ?? record.mw_user_id;
+  if (
+    typeof candidate === "number" &&
+    Number.isSafeInteger(candidate) &&
+    candidate > 0
+  ) {
+    return candidate;
+  }
+  if (typeof candidate === "string") {
+    const trimmed = candidate.trim();
+    if (/^\d+$/.test(trimmed)) {
+      const parsed = Number(trimmed);
+      if (Number.isSafeInteger(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+  }
+  return null;
+}
+
 export async function executeMediaWikiAccountCreation(
   userId: string,
   lease: LeaseGuard,
@@ -494,12 +529,54 @@ export async function executeMediaWikiAccountCreation(
         ),
       );
 
-      for (const candidate of candidates) {
-        const mwUserId = await fetchMediaWikiUserIdBestEffort(candidate, lease);
+      const normalizedPersistedUsername = persistedUsername
+        ? normalizeMediaWikiUsernameForComparison(persistedUsername)
+        : "";
+      const priorMwUserId = extractSnapshotMwUserId(pendingSnapshot);
 
-        if (mwUserId !== null) {
+      for (const candidate of candidates) {
+        const lookup = await runExternalWithLease(
+          lease,
+          () => lookupMediaWikiUser(candidate, lease.signal),
+          { confirmDbAfter: true },
+        );
+
+        if (lookup.status === "inconclusive") {
+          console.warn(
+            "[MediaWiki] Consulta de existência inconclusiva durante reconciliação; bloqueando nova criação:",
+            {
+              userId,
+              candidate,
+              sourceStatus,
+              reason: lookup.error,
+              fencingToken: lease.fencingToken.toString(),
+            },
+          );
+
+          return {
+            ok: false,
+            status: 502,
+            error:
+              "Não foi possível confirmar se a conta já existe no MediaWiki antes de prosseguir com a criação.",
+            details: {
+              username: candidate,
+              sourceStatus,
+              reason: "user_lookup_inconclusive",
+              lookupError: lookup.error,
+            },
+          };
+        }
+
+        if (lookup.status === "found") {
+          const mwUserId = lookup.userId;
+          const normalizedCandidate =
+            normalizeMediaWikiUsernameForComparison(candidate);
           const isPriorOperationUser =
-            Boolean(persistedUsername) && candidate === persistedUsername;
+            (Boolean(normalizedPersistedUsername) &&
+              normalizedCandidate === normalizedPersistedUsername) ||
+            (priorMwUserId !== null &&
+              mwUserId !== null &&
+              mwUserId === priorMwUserId);
 
           if (isPriorOperationUser && sourceStatus === "CREATED") {
             lease.throwIfLostLocally();
@@ -512,7 +589,9 @@ export async function executeMediaWikiAccountCreation(
             {
               userId,
               candidate,
+              normalizedCandidate,
               mwUserId,
+              priorMwUserId,
               sourceStatus,
               missingLocalCredentials,
               hasPersistedPassword: Boolean(persistedPassword),
@@ -880,6 +959,21 @@ export async function executeMediaWikiAccountCreation(
       apiUserId ??
       (await fetchMediaWikiUserIdBestEffort(resolvedUsername, lease));
 
+    const sysopGrant = await runExternalWithLease(
+      lease,
+      () => grantSysopGroupToColab(resolvedUsername, cookieJar, lease.signal),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+
+    if (sysopGrant.ok === false) {
+      return {
+        ok: false,
+        status: 502,
+        error: sysopGrant.error,
+        details: sysopGrant.details,
+      };
+    }
+
     lease.throwIfLostLocally();
     await lease.assertActiveInDb();
     return {
@@ -931,8 +1025,8 @@ export async function executeMediaWikiAccountCreation(
 
     const isPriorAttemptUsername =
       typeof latestPending?.mwUsername === "string" &&
-      latestPending.mwUsername.trim().toLowerCase() ===
-        resolvedUsername.trim().toLowerCase();
+      normalizeMediaWikiUsernameForComparison(latestPending.mwUsername) ===
+        normalizeMediaWikiUsernameForComparison(resolvedUsername);
 
     if (isPriorAttemptUsername) {
       await recordPendingStatusBestEffort(

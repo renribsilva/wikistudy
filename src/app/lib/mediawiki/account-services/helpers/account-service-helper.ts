@@ -3,14 +3,27 @@ import {
   mediawikiAccountCreationLocks,
   MediawikiCreationStatus,
 } from "@/app/lib/database/schema";
-import { DistributedLockLostError, LeaseGuard } from "../../lock-lease";
+import {
+  createRequestSignal,
+  DistributedLockLostError,
+  LeaseGuard,
+} from "../../lock-lease";
 import { db } from "@/app/lib/database/db";
 import { and, eq, sql } from "drizzle-orm";
 import type { FlowResult } from "../account-service";
 import { decryptMwPassword } from "../../pw-crypto";
 import { verifyNewlyCreatedMediaWikiAccount } from "../account-verification";
-import { fetchMediaWikiUserId } from "../../mw-create-account-api";
+import {
+  fetchMediaWikiUserId,
+  grantSysopGroupToColab,
+  loginBureaucratSession,
+} from "../../mw-create-account-api";
 import { persistAccountAndSyncRole } from "../account-persistence";
+import {
+  MW_API_URL,
+  parseMediaWikiJsonResponse,
+  USER_AGENT,
+} from "../../mw-http";
 
 const STALE_CREATING_MS = 2 * 60 * 1000;
 
@@ -232,11 +245,23 @@ export async function recoverAlreadyCreatedPendingAccount(
 ): Promise<FlowResult> {
   await runWithLease(lease, async () => undefined, { confirmDbBefore: true });
 
+  const normalizedUsername = pendingAccount.mwUsername.trim();
+  if (!normalizedUsername) {
+    return {
+      status: 400,
+      body: {
+        ok: false,
+        error: "Nome de usuário MediaWiki pendente inválido para recuperação.",
+        authenticated: false,
+      },
+    };
+  }
+
   console.info(
     "[MediaWiki] Conta pendente já criada encontrada. Iniciando recuperação:",
     {
       userId,
-      mwUsername: pendingAccount.mwUsername,
+      mwUsername: normalizedUsername,
       fencingToken: lease.fencingToken.toString(),
     },
   );
@@ -267,7 +292,7 @@ export async function recoverAlreadyCreatedPendingAccount(
       lease,
       () =>
         verifyNewlyCreatedMediaWikiAccount(
-          pendingAccount.mwUsername,
+          normalizedUsername,
           decryptedPassword,
           lease.signal,
         ),
@@ -287,34 +312,122 @@ export async function recoverAlreadyCreatedPendingAccount(
 
     const pendingMwUserId = extractPendingMwUserId(pendingAccount);
     const fetchedMwUserId = await fetchMediaWikiUserIdBestEffort(
-      pendingAccount.mwUsername,
+      normalizedUsername,
       lease,
       `recoverAlreadyCreatedPendingAccount:${userId}`,
     );
 
-    let mwUserId: number | null = null;
-    if (fetchedMwUserId !== null) {
-      if (pendingMwUserId !== null && pendingMwUserId !== fetchedMwUserId) {
-        console.warn(
-          "[MediaWiki] Divergência entre mwUserId pendente e retornado pelo MediaWiki. Usando ID do MediaWiki:",
-          {
-            userId,
-            mwUsername: pendingAccount.mwUsername,
-            pendingMwUserId,
-            fetchedMwUserId,
-          },
-        );
-      }
-      mwUserId = fetchedMwUserId;
-    } else if (pendingMwUserId !== null) {
-      console.warn(
-        "[MediaWiki] Não foi possível confirmar mwUserId pendente no MediaWiki; omitindo mwUserId não verificado:",
+    if (
+      pendingMwUserId !== null &&
+      fetchedMwUserId !== null &&
+      pendingMwUserId !== fetchedMwUserId
+    ) {
+      console.error(
+        "[MediaWiki] Divergência crítica entre mwUserId pendente e retornado pelo MediaWiki. Abortando recuperação:",
         {
           userId,
-          mwUsername: pendingAccount.mwUsername,
+          mwUsername: normalizedUsername,
           pendingMwUserId,
+          fetchedMwUserId,
         },
       );
+
+      return {
+        status: 409,
+        body: {
+          ok: false,
+          error:
+            "A identidade da conta no MediaWiki diverge do registro pendente. A concessão de permissões foi bloqueada.",
+          authenticated: false,
+        },
+      };
+    }
+
+    const mwUserId: number | null = fetchedMwUserId ?? pendingMwUserId;
+
+    const bureaucratCookieJar = new Map<string, string>();
+    const bureaucratLogin = await runWithLease(
+      lease,
+      () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+
+    if (bureaucratLogin.ok === false) {
+      return {
+        status: bureaucratLogin.status,
+        body: {
+          ok: false,
+          error: bureaucratLogin.error,
+          authenticated: false,
+          ...(bureaucratLogin.details !== undefined
+            ? { details: bureaucratLogin.details }
+            : {}),
+        },
+      };
+    }
+
+    const initialGroupsCheck = await runWithLease(
+      lease,
+      () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+
+    if (initialGroupsCheck.ok === false) {
+      return {
+        status: 502,
+        body: {
+          ok: false,
+          error: initialGroupsCheck.error,
+          authenticated: false,
+        },
+      };
+    }
+
+    if (!initialGroupsCheck.hasSysop) {
+      const sysopGrant = await runWithLease(
+        lease,
+        () =>
+          grantSysopGroupToColab(
+            normalizedUsername,
+            bureaucratCookieJar,
+            lease.signal,
+          ),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (sysopGrant.ok === false) {
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error: sysopGrant.error,
+            authenticated: false,
+            ...(sysopGrant.details !== undefined
+              ? { details: sysopGrant.details }
+              : {}),
+          },
+        };
+      }
+
+      const confirmedGroupsCheck = await runWithLease(
+        lease,
+        () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (confirmedGroupsCheck.ok === false || !confirmedGroupsCheck.hasSysop) {
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error:
+              confirmedGroupsCheck.ok === false
+                ? confirmedGroupsCheck.error
+                : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
+            authenticated: false,
+          },
+        };
+      }
     }
 
     const persisted = await runWithLease(
@@ -323,7 +436,7 @@ export async function recoverAlreadyCreatedPendingAccount(
         persistAccountAndSyncRole(
           {
             userId,
-            mwUsername: pendingAccount.mwUsername,
+            mwUsername: normalizedUsername,
             plainPassword: decryptedPassword,
             mwUserId,
           },
@@ -343,7 +456,7 @@ export async function recoverAlreadyCreatedPendingAccount(
     }
 
     console.info(
-      "[MediaWiki] Conta pendente recuperada, persistida e pendência removida atomicamente.",
+      "[MediaWiki] Conta pendente recuperada, permissão sysop confirmada, persistida e pendência removida atomicamente.",
       { userId },
     );
     return {
@@ -353,8 +466,8 @@ export async function recoverAlreadyCreatedPendingAccount(
         alreadyExists: false,
         recovered: true,
         authenticated: true,
-        username: pendingAccount.mwUsername,
-        mwUsername: pendingAccount.mwUsername,
+        username: normalizedUsername,
+        mwUsername: normalizedUsername,
         ...(mwUserId !== null ? { mwUserId } : {}),
         role: persisted.role,
         message: "Conta pendente recuperada e vinculada com sucesso.",
@@ -395,4 +508,59 @@ export async function fetchMediaWikiUserIdBestEffort(
     );
     return null;
   }
+}
+
+export async function hasSysopGroupInMediaWiki(
+  username: string,
+  leaseSignal: AbortSignal,
+): Promise<{ ok: true; hasSysop: boolean } | { ok: false; error: string }> {
+  const url = new URL(MW_API_URL);
+  url.searchParams.set("action", "query");
+  url.searchParams.set("list", "users");
+  url.searchParams.set("ususers", username);
+  url.searchParams.set("usprop", "groups");
+  url.searchParams.set("format", "json");
+  url.searchParams.set("formatversion", "2");
+
+  const res = await fetch(url.toString(), {
+    method: "GET",
+    headers: { "User-Agent": USER_AGENT },
+    cache: "no-store",
+    signal: createRequestSignal(leaseSignal),
+  });
+
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: `Falha ao consultar grupos do usuário no MediaWiki (HTTP ${res.status}).`,
+    };
+  }
+
+  const parsed = await parseMediaWikiJsonResponse(
+    res,
+    "consultar grupos do usuário no MediaWiki",
+  );
+  if (!parsed.ok) {
+    return { ok: false, error: parsed.error };
+  }
+
+  const data = parsed.data as {
+    query?: {
+      users?: Array<{
+        missing?: boolean;
+        groups?: string[];
+      }>;
+    };
+  };
+
+  const mwUser = data?.query?.users?.[0];
+  if (!mwUser || mwUser.missing) {
+    return {
+      ok: false,
+      error: `Usuário "${username}" não encontrado ao verificar grupos no MediaWiki.`,
+    };
+  }
+
+  const groups = Array.isArray(mwUser.groups) ? mwUser.groups : [];
+  return { ok: true, hasSysop: groups.includes("sysop") };
 }

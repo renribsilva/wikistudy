@@ -1,4 +1,4 @@
-//Verifica se as credenciais do MediaWiki estão operacionais
+// Verifica se as credenciais do MediaWiki estão operacionais.
 import "server-only";
 
 import {
@@ -23,6 +23,7 @@ function createCombinedSignal(
   externalSignal?: AbortSignal,
 ): AbortSignal {
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
+
   if (!externalSignal) {
     return timeoutSignal;
   }
@@ -64,10 +65,39 @@ function createCombinedSignal(
     return controller.signal;
   }
 
-  timeoutSignal.addEventListener("abort", handleTimeoutAbort, { once: true });
-  externalSignal.addEventListener("abort", handleExternalAbort, { once: true });
+  timeoutSignal.addEventListener("abort", handleTimeoutAbort, {
+    once: true,
+  });
+
+  externalSignal.addEventListener("abort", handleExternalAbort, {
+    once: true,
+  });
 
   return controller.signal;
+}
+
+function handleResponseReadFailure(
+  externalSignal: AbortSignal | undefined,
+  requestSignal: AbortSignal,
+  context: string,
+): MwLoginResult {
+  if (externalSignal?.aborted) {
+    throw new DOMException("Operação cancelada.", "AbortError");
+  }
+
+  if (requestSignal.aborted && isTimeoutOrAbortError(requestSignal.reason)) {
+    return {
+      ok: false,
+      status: 504,
+      error: `Tempo limite ao ${context} no MediaWiki.`,
+    };
+  }
+
+  return {
+    ok: false,
+    status: 502,
+    error: `Falha de comunicação ao ${context} no MediaWiki.`,
+  };
 }
 
 export async function verifyMediaWikiCredentials(
@@ -92,19 +122,28 @@ export async function verifyMediaWikiCredentials(
   tokenUrl.searchParams.set("format", "json");
   tokenUrl.searchParams.set("formatversion", "2");
 
+  // Primeira requisição: obtenção do token.
+  const tokenSignal = createCombinedSignal(
+    MW_REQUEST_TIMEOUT_MS,
+    externalSignal,
+  );
+
   let tokenRes: Response;
+
   try {
     tokenRes = await fetch(tokenUrl.toString(), {
       method: "GET",
       headers: { "User-Agent": USER_AGENT },
       cache: "no-store",
-      signal: createCombinedSignal(MW_REQUEST_TIMEOUT_MS, externalSignal),
+      signal: tokenSignal,
     });
   } catch (err) {
     if (externalSignal?.aborted) {
       throw new DOMException("Operação cancelada.", "AbortError");
     }
+
     const timeout = isTimeoutOrAbortError(err);
+
     return {
       ok: false,
       status: timeout ? 504 : 502,
@@ -132,7 +171,16 @@ export async function verifyMediaWikiCredentials(
     tokenRes,
     "obter token de autenticação",
   );
-  if (!parsedToken.ok) {
+
+  if (parsedToken.ok === false) {
+    if (parsedToken.failure === "transport") {
+      return handleResponseReadFailure(
+        externalSignal,
+        tokenSignal,
+        "obter token de autenticação",
+      );
+    }
+
     return {
       ok: false,
       status: 502,
@@ -143,6 +191,7 @@ export async function verifyMediaWikiCredentials(
   const tokenData = parsedToken.data as {
     query?: { tokens?: { logintoken?: string } };
   };
+
   const loginToken = tokenData.query?.tokens?.logintoken;
 
   if (!loginToken) {
@@ -166,7 +215,14 @@ export async function verifyMediaWikiCredentials(
     formatversion: "2",
   });
 
+  // Segunda requisição: autenticação.
+  const loginSignal = createCombinedSignal(
+    MW_REQUEST_TIMEOUT_MS,
+    externalSignal,
+  );
+
   let loginRes: Response;
+
   try {
     loginRes = await fetch(MW_API_URL, {
       method: "POST",
@@ -177,13 +233,15 @@ export async function verifyMediaWikiCredentials(
       },
       body: formBody.toString(),
       cache: "no-store",
-      signal: createCombinedSignal(MW_REQUEST_TIMEOUT_MS, externalSignal),
+      signal: loginSignal,
     });
   } catch (err) {
     if (externalSignal?.aborted) {
       throw new DOMException("Operação cancelada.", "AbortError");
     }
+
     const timeout = isTimeoutOrAbortError(err);
+
     return {
       ok: false,
       status: timeout ? 504 : 502,
@@ -211,7 +269,16 @@ export async function verifyMediaWikiCredentials(
     loginRes,
     "autenticar conta no MediaWiki",
   );
-  if (!parsedLogin.ok) {
+
+  if (parsedLogin.ok === false) {
+    if (parsedLogin.failure === "transport") {
+      return handleResponseReadFailure(
+        externalSignal,
+        loginSignal,
+        "autenticar conta",
+      );
+    }
+
     return {
       ok: false,
       status: 502,
@@ -246,6 +313,7 @@ export async function verifyMediaWikiCredentials(
   }
 
   const authenticatedUsername = loginData.login?.lgusername?.trim();
+
   if (
     authenticatedUsername &&
     authenticatedUsername.replaceAll("_", " ").toLowerCase() !==
@@ -265,5 +333,6 @@ export async function verifyMediaWikiCredentials(
   }
 
   console.info("[MediaWiki] Autenticação confirmada:", username);
+
   return { ok: true };
 }

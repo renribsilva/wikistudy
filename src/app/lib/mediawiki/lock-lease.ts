@@ -9,9 +9,9 @@ import {
 } from "@/app/lib/database/schema";
 import { MW_REQUEST_TIMEOUT_MS } from "@/app/lib/mediawiki/mw-http";
 
-export const CREATION_LOCK_TTL_MS = 180_000;
-export const CREATION_LOCK_RENEW_INTERVAL_MS = 30_000;
-export const CREATION_LOCK_GRACE_MARGIN_MS = 45_000;
+const CREATION_LOCK_TTL_MS = 180_000;
+const CREATION_LOCK_RENEW_INTERVAL_MS = 30_000;
+const CREATION_LOCK_GRACE_MARGIN_MS = 45_000;
 
 const RENEWAL_CONFIRMATION_TIMEOUT_MS = Math.min(
   CREATION_LOCK_RENEW_INTERVAL_MS,
