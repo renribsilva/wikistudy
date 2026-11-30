@@ -6,10 +6,10 @@ import {
   extractCookieHeader,
   isTimeoutOrAbortError,
   MW_API_URL,
-  MW_REQUEST_TIMEOUT_MS,
   parseMediaWikiJsonResponse,
   USER_AGENT,
 } from "./mw-http";
+import { MW_REQUEST_TIMEOUT_MS } from "./times";
 
 export type MwLoginResult =
   | { ok: true }

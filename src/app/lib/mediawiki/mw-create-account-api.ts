@@ -8,7 +8,8 @@ import {
   parseMediaWikiJsonResponse,
   USER_AGENT,
 } from "@/app/lib/mediawiki/mw-http";
-import { createRequestSignal, DistributedLockLostError } from "./lock-lease";
+import { DistributedLockLostError } from "./lock-lease/classes-types";
+import { createRequestSignal } from "./account-services/helpers";
 
 export function isUsernameAlreadyExistsError(createaccount?: {
   status?: string;

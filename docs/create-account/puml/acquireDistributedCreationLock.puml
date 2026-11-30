@@ -1,0 +1,173 @@
+@startuml
+title app/lib/mediawiki/lock-lease/lock-lease.ts - acquireDistributedCreationLock()
+
+start
+
+:Receber userId e ttlMs;
+
+note right
+  Parâmetros recebidos:
+
+  userId:
+  Identificador do usuário para o qual
+  será solicitada a exclusividade.
+
+  ttlMs:
+  Prazo de validade da concessão.
+  Valor padrão: CREATION_LOCK_TTL_MS
+  (180.000 ms ou 3 minutos).
+
+ end note
+
+:Gerar ownerToken;
+
+note right
+  Gera um identificador único com
+  crypto.randomUUID().
+
+  Ele identifica o requisitante
+  da concessão de exclusividade.
+end note
+
+:Iniciar transação no banco de dados;
+
+:Consultar registro de exclusividade
+do userId e bloquear a linha para 
+atualização;
+
+note right
+  A consulta busca:
+
+  - id
+  - fencingToken
+  - isExpired
+
+  isExpired:
+  Verifica se expiresAt <= now().
+
+  O bloqueio é feito com FOR UPDATE,
+  impedindo que outra transação modifique
+  simultaneamente a linha consultada.
+end note
+
+if (Existe registro para o usuário?) then (Sim)
+
+    if (A concessão está expirada?) then (Não)
+
+        :Retornar acquired = false;
+
+        note right
+          A concessão anterior ainda está válida.
+
+          Outra operação já possui
+          a exclusividade para esse usuário.
+
+          Retorno:
+          - acquired: false
+          - ownerToken
+          - fencingToken existente
+        end note
+
+        stop
+
+    else (Sim)
+
+        :Gerar novo fencingToken
+        [[allocateNextFencingToken.svg Executar allocateNextFencingToken(userId, tx)]];
+
+        note right
+          Parâmetros enviados:
+
+          - userId
+          - tx (transação atual)
+
+          Retorno:
+          Novo fencingToken para
+          identificar a geração da concessão.
+        end note
+
+        :Atualizar o registro existente;
+
+        note right
+          Atualiza:
+
+          - ownerToken
+          - fencingToken
+          - expiresAt
+
+          O novo expiresAt é calculado
+          somando ttlMs ao horário atual
+          do banco de dados.
+        end note
+
+        :Verificar se o registro foi atualizado;
+
+        :Retornar acquired conforme
+        o resultado da atualização;
+
+        note right
+          Retorno:
+          - acquired: true se houve atualização;
+          - acquired: false caso contrário;
+          - ownerToken;
+          - fencingToken.
+        end note
+
+        stop
+
+    endif
+
+else (Não)
+
+    :Gerar novo fencingToken
+    [[allocateNextFencingToken.svg Executar allocateNextFencingToken(userId, tx)]];
+
+    note right
+      Parâmetros enviados:
+
+      - userId
+      - tx (transação atual)
+
+      Retorno:
+      Novo fencingToken para
+      identificar a geração da concessão.
+    end note
+
+    :Inserir novo registro de exclusividade;
+
+    note right
+      Insere:
+
+      - userId
+      - ownerToken
+      - fencingToken
+      - expiresAt
+
+      O expiresAt é calculado
+      somando ttlMs ao horário atual
+      do banco de dados.
+
+      onConflictDoNothing:
+      Não realiza a inserção caso
+      já exista um registro com o mesmo
+      userId.
+    end note
+
+    :Verificar se o registro foi inserido;
+
+    :Retornar acquired conforme
+    o resultado da inserção;
+
+    note right
+      Retorno:
+      - acquired: true se houve inserção;
+      - acquired: false caso contrário;
+      - ownerToken;
+      - fencingToken.
+    end note
+
+    stop
+
+endif
+
+@enduml

@@ -20,10 +20,7 @@ import {
   setPendingStatus,
 } from "../pending-account";
 import { executeMediaWikiAccountCreation } from "./account-creation";
-import {
-  DistributedLockLostError,
-  type LeaseGuard,
-} from "@/app/lib/mediawiki/lock-lease";
+import { acquireDistributedCreationLock } from "@/app/lib/mediawiki/lock-lease/lock";
 import {
   fetchMediaWikiUserIdBestEffort,
   hasCompleteLocalCredentialsSnapshot,
@@ -31,8 +28,17 @@ import {
   normalizePositiveMwUserId,
   parseMediawikiCreationStatus,
   recoverAlreadyCreatedPendingAccount,
+  releaseDistributedCreationLock,
   runWithLease,
-} from "./helpers/account-service-helper";
+} from "./helpers";
+import { LeaseGuard } from "../classes-types";
+import { CREATION_LOCK_TTL_MS } from "../times";
+import {
+  AcquiredLock,
+  DistributedLockLostError,
+  LockNotAcquiredError,
+} from "../lock-lease/classes-types";
+import { startLockRenewalLoop } from "../lock-lease/lease";
 
 export type FlowResult = {
   status: number;
@@ -45,6 +51,40 @@ type InFlightEntry = {
 };
 
 const inFlightAccountFlows = new Map<string, InFlightEntry>();
+
+export async function withAccountLease<T>(
+  userId: string,
+  fn: (lease: LeaseGuard) => Promise<T>,
+  ttlMs = CREATION_LOCK_TTL_MS,
+): Promise<T> {
+  const lock: AcquiredLock = await acquireDistributedCreationLock(
+    userId,
+    ttlMs,
+  );
+
+  //impede que um user faça requisições simultaneas
+  if (!lock.acquired) {
+    throw new LockNotAcquiredError();
+  }
+
+  const { lease, stop } = startLockRenewalLoop(
+    userId,
+    lock.ownerToken,
+    lock.fencingToken,
+    ttlMs,
+  );
+
+  try {
+    return await fn(lease);
+  } finally {
+    stop();
+    await releaseDistributedCreationLock(
+      userId,
+      lock.ownerToken,
+      lock.fencingToken,
+    );
+  }
+}
 
 export async function executeCreateAccountFlow(
   userId: string,

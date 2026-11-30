@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
 import {
-  LockNotAcquiredError,
+  createMediaWikiAccountForUser,
   withAccountLease,
-} from "@/app/lib/mediawiki/lock-lease";
-import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/account-services/account-service";
+} from "@/app/lib/mediawiki/account-services/account-service";
+import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
 
 export async function POST() {
   try {
@@ -23,7 +23,12 @@ export async function POST() {
 
     if (err instanceof LockNotAcquiredError) {
       return NextResponse.json(
-        { ok: false, error: err.message },
+        {
+          ok: false,
+          code: "ACCOUNT_CREATION_IN_PROGRESS",
+          error:
+            "Já existe uma operação de criação de conta em andamento para este usuário.",
+        },
         { status: 409 },
       );
     }

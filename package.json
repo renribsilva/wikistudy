@@ -2,6 +2,7 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
     "bcryptjs": "^3.0.3",
+    "chokidar-cli": "^3.0.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "next": "^16.4.6",
@@ -18,7 +19,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "diagrams:watch": "chokidar 'docs/create-account/puml/**/*.puml' --initial -c 'mkdir -p docs/create-account/svg && plantuml -tsvg -o ../svg \"$CHOKIDAR_PATH\"'"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.30.6",

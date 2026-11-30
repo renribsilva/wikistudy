@@ -1,0 +1,56 @@
+@startuml
+title Autenticação — verifySession()
+
+start
+
+:Executar verifySession();
+
+note right
+  A função utiliza cache()
+  para memorizar o resultado
+  conforme o mecanismo de cache
+  do React.
+end note
+
+:Obter cookies da requisição;
+
+:Recuperar o cookie "session";
+
+if (Cookie encontrado?) then (Sim)
+
+    :Obter valor do cookie;
+
+else (Não)
+
+    :Valor do cookie será undefined;
+
+endif
+
+:Executar decrypt(cookie);
+
+if (Sessão descriptografada\ncontém userId?) then (Sim)
+
+    :Converter userId para String;
+
+    :Retornar { isAuth: true, userId };
+
+    stop
+
+else (Não)
+
+    :Executar redirect("/login");
+
+    note right
+      A sessão não existe ou não contém
+      um userId válido.
+
+      O redirect() interrompe o fluxo
+      normal da função e aciona
+      o redirecionamento do Next.js.
+    end note
+
+    stop
+
+endif
+
+@enduml

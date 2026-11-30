@@ -2,7 +2,7 @@ import "server-only";
 
 import { decryptMwPassword } from "@/app/lib/mediawiki/pw-crypto";
 import { verifyMediaWikiCredentials } from "@/app/lib/mediawiki/mw-auth";
-import { DistributedLockLostError } from "@/app/lib/mediawiki/lock-lease";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
 
 export type VerifyAccountResult =
   | { ok: true }

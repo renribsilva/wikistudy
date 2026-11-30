@@ -1,0 +1,160 @@
+@startuml
+title /api/mediawiki/create-account/route.ts
+
+start
+
+:Receber requisição POST;
+
+partition "Autenticação" {
+    :[[verifySession.svg Executar verifySession()]];
+
+    note right
+      Se não houver sessão válida,
+      a DAL realiza o redirecionamento
+      para /login.
+
+      Se a sessão for válida, retorna 
+      o identificador único do usuário 
+      (userId).
+    end note
+
+    :Obter userId;
+}
+
+partition "Controle de concorrência" {
+    :[[withAccountLease.svg Executar withAccountLease(userId, fn)]];
+
+    note right
+      withAccountLease() passa como argumento 
+      o userId e um callback cuja execução
+      dependerá de uma concessão de exclusivide
+      (lease) dada ao usuário.
+      
+      Callback:
+      [[createMediaWikiAccountForUser.svg createMediaWikiAccountForUser()]]
+    end note
+
+    :Aguardar resultado do callback;
+}
+
+if (Execução concluída normalmente?) then (Sim)
+
+    partition "Resposta" {
+        :Retornar result.body
+        com o status HTTP result.status;
+    }
+
+    stop
+
+else (Não)
+
+    partition "Tratamento de exceções" {
+        :[[error-handling.svg Capturar e tratar err]];
+
+        note right
+          A exceção lançada durante a execução
+          é capturada pelo catch da rota.
+        end note
+
+        if (err é objeto não nulo e possui a propriedade digest?) then (Sim)
+
+            :Relançar a exceção;
+
+            note right
+              O Next.js utiliza erros especiais
+              com a propriedade digest para
+              controlar comportamentos internos,
+              como redirecionamentos.
+
+              Relançar permite que o framework
+              processe esses erros corretamente,
+              em vez de convertê-los em HTTP 500.
+
+              A verificação é baseada apenas
+              na existência da propriedade digest.
+            end note
+
+            stop
+
+        else (Não)
+
+            if (err instanceof LockNotAcquiredError?) then (Sim)
+
+                :Retornar JSON com HTTP 409 Conflict;
+
+                note right
+                  Ocorre quando o lease não consegue
+                  adquirir o lock.
+
+                  Isso indica que outra operação
+                  de criação de conta para o mesmo
+                  usuário já está em andamento.
+
+                  Resposta:
+                  ok: false
+                  code: ACCOUNT_CREATION_IN_PROGRESS
+                  error: "Já existe uma operação
+                  de criação de conta em andamento
+                  para este usuário."
+
+                  HTTP 409 indica conflito
+                  com uma operação em andamento.
+                end note
+
+                stop
+
+            else (Não)
+
+                if (err instanceof Error?) then (Sim)
+
+                    :Registrar detalhes da exceção no console;
+
+                    note right
+                      Registra:
+                      - name
+                      - message
+                      - stack
+                      - cause
+
+                      Essas informações auxiliam
+                      na investigação do erro.
+                    end note
+
+                else (Não)
+
+                    :Registrar erro desconhecido no console;
+
+                    note right
+                      A exceção não é uma instância
+                      de Error.
+
+                      O valor recebido é registrado
+                      diretamente para investigação.
+                    end note
+
+                endif
+
+                :Retornar JSON de erro interno com HTTP 500;
+
+                note right
+                  Resposta:
+                  ok: false
+                  error: "Erro interno ao processar
+                  a conta na wiki."
+
+                  HTTP 500 indica uma falha interna
+                  inesperada durante o processamento.
+
+                  Os detalhes técnicos ficam
+                  registrados no servidor e não
+                  são expostos ao cliente.
+                end note
+
+                stop
+
+            endif
+        endif
+    }
+endif
+
+@enduml

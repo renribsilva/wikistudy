@@ -3,29 +3,21 @@ import {
   mediawikiAccountCreationLocks,
   MediawikiCreationStatus,
 } from "@/app/lib/database/schema";
-import {
-  createRequestSignal,
-  DistributedLockLostError,
-  LeaseGuard,
-} from "../../lock-lease";
 import { db } from "@/app/lib/database/db";
 import { and, eq, sql } from "drizzle-orm";
-import type { FlowResult } from "../account-service";
-import { decryptMwPassword } from "../../pw-crypto";
-import { verifyNewlyCreatedMediaWikiAccount } from "../account-verification";
+import { FlowResult, LeaseGuard } from "../classes-types";
+import { decryptMwPassword } from "../pw-crypto";
+import { verifyNewlyCreatedMediaWikiAccount } from "./account-verification";
 import {
   fetchMediaWikiUserId,
   grantSysopGroupToColab,
   loginBureaucratSession,
-} from "../../mw-create-account-api";
-import { persistAccountAndSyncRole } from "../account-persistence";
-import {
-  MW_API_URL,
-  parseMediaWikiJsonResponse,
-  USER_AGENT,
-} from "../../mw-http";
-
-const STALE_CREATING_MS = 2 * 60 * 1000;
+} from "../mw-create-account-api";
+import { persistAccountAndSyncRole } from "./account-persistence";
+import { MW_API_URL, parseMediaWikiJsonResponse, USER_AGENT } from "../mw-http";
+import { MW_REQUEST_TIMEOUT_MS, STALE_CREATING_MS } from "../times";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
+import { DbTransaction } from "./classes-types";
 
 export async function runWithLease<T>(
   lease: LeaseGuard,
@@ -563,4 +555,98 @@ export async function hasSysopGroupInMediaWiki(
 
   const groups = Array.isArray(mwUser.groups) ? mwUser.groups : [];
   return { ok: true, hasSysop: groups.includes("sysop") };
+}
+
+export function createRequestSignal(leaseSignal: AbortSignal): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(MW_REQUEST_TIMEOUT_MS);
+  if (typeof AbortSignal.any === "function") {
+    return AbortSignal.any([timeoutSignal, leaseSignal]);
+  }
+
+  const controller = new AbortController();
+
+  const onAbort = (sourceSignal: AbortSignal) => {
+    if (!controller.signal.aborted) {
+      controller.abort(sourceSignal.reason ?? new DistributedLockLostError());
+    }
+    timeoutSignal.removeEventListener("abort", handleTimeoutAbort);
+    leaseSignal.removeEventListener("abort", handleLeaseAbort);
+  };
+
+  const handleTimeoutAbort = () => onAbort(timeoutSignal);
+  const handleLeaseAbort = () => onAbort(leaseSignal);
+
+  if (timeoutSignal.aborted) {
+    handleTimeoutAbort();
+    return controller.signal;
+  }
+
+  if (leaseSignal.aborted) {
+    handleLeaseAbort();
+    return controller.signal;
+  }
+
+  timeoutSignal.addEventListener("abort", handleTimeoutAbort, { once: true });
+  leaseSignal.addEventListener("abort", handleLeaseAbort, { once: true });
+
+  return controller.signal;
+}
+
+export async function assertLeaseTokenActiveInTx(
+  tx: DbTransaction,
+  userId: string,
+  lease: LeaseGuard,
+  ownerToken?: string,
+): Promise<void> {
+  lease.throwIfLostLocally();
+
+  const rows = await tx
+    .select({
+      ownerToken: mediawikiAccountCreationLocks.ownerToken,
+      fencingToken: mediawikiAccountCreationLocks.fencingToken,
+    })
+    .from(mediawikiAccountCreationLocks)
+    .where(
+      and(
+        eq(mediawikiAccountCreationLocks.userId, userId),
+        sql`${mediawikiAccountCreationLocks.expiresAt} > now()`,
+      ),
+    )
+    .for("update")
+    .limit(1);
+
+  lease.throwIfLostLocally();
+
+  const activeLock = rows[0];
+  if (!activeLock || BigInt(activeLock.fencingToken) !== lease.fencingToken) {
+    throw new DistributedLockLostError();
+  }
+
+  if (ownerToken !== undefined && activeLock.ownerToken !== ownerToken) {
+    throw new DistributedLockLostError();
+  }
+}
+
+export async function releaseDistributedCreationLock(
+  userId: string,
+  ownerToken: string,
+  fencingToken: bigint,
+): Promise<void> {
+  try {
+    await db
+      .delete(mediawikiAccountCreationLocks)
+      .where(
+        and(
+          eq(mediawikiAccountCreationLocks.userId, userId),
+          eq(mediawikiAccountCreationLocks.ownerToken, ownerToken),
+          eq(mediawikiAccountCreationLocks.fencingToken, fencingToken),
+        ),
+      );
+  } catch (err) {
+    console.warn("[MediaWiki] Falha ao liberar lock distribuído:", {
+      userId,
+      fencingToken: fencingToken.toString(),
+      err,
+    });
+  }
 }

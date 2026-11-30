@@ -14,12 +14,10 @@ import {
   generateMwPassword,
   toValidMwUsername,
 } from "@/app/lib/mediawiki/mw-credentials";
-import {
-  assertLeaseTokenActiveInTx,
-  type DbTransaction,
-  DistributedLockLostError,
-  type LeaseGuard,
-} from "./lock-lease";
+import { LeaseGuard } from "./classes-types";
+import { DistributedLockLostError } from "./lock-lease/classes-types";
+import { DbTransaction } from "./account-services/classes-types";
+import { assertLeaseTokenActiveInTx } from "./account-services/helpers";
 
 export type PendingMediaWikiAccount = Awaited<
   ReturnType<typeof findPendingAccountByUserId>

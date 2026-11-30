@@ -4,9 +4,6 @@ import "server-only";
 export const MW_API_URL = "https://mediawikistudy.onrender.com/api.php";
 export const USER_AGENT = "WikiStudyNextJS/1.0";
 
-// 1min30 por requisição para cobrir cold start de instância gratuita no Render.
-export const MW_REQUEST_TIMEOUT_MS = 90000;
-
 export type ParsedJsonResult =
   | { ok: true; data: Record<string, unknown>; error?: undefined }
   | {

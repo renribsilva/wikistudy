@@ -10,13 +10,11 @@ import {
   users,
 } from "@/app/lib/database/schema";
 import { encryptMwPassword } from "@/app/lib/mediawiki/pw-crypto";
-import {
-  assertLeaseTokenActiveInTx,
-  type DbTransaction,
-  DistributedLockLostError,
-  type LeaseGuard,
-} from "@/app/lib/mediawiki/lock-lease";
 import { updateSession } from "../../session/session-cryto";
+import { LeaseGuard } from "../classes-types";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
+import { DbTransaction } from "./classes-types";
+import { assertLeaseTokenActiveInTx } from "./helpers";
 
 export type PersistAccountResult =
   | { ok: true; role: UserRole }

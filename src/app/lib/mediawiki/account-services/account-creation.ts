@@ -33,11 +33,10 @@ import {
   lookupMediaWikiUser,
   resolveCanonicalUsername,
 } from "@/app/lib/mediawiki/mw-create-account-api";
-import {
-  createRequestSignal,
-  DistributedLockLostError,
-  type LeaseGuard,
-} from "@/app/lib/mediawiki/lock-lease";
+import { LeaseGuard } from "../classes-types";
+import { STALE_CREATING_MS } from "../times";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
+import { createRequestSignal } from "./helpers";
 
 export type CreatedMwAccount = {
   username: string;
@@ -55,8 +54,6 @@ export const inFlightAccountCreations = new Map<
   string,
   Promise<CreateMwAccountResult>
 >();
-
-const STALE_CREATING_MS = 2 * 60 * 1000;
 
 function parseFencingToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
