@@ -45,45 +45,25 @@
   flex-direction: column;
   justify-content: space-between;
   overscroll-behavior: contain;
-  transition:
-    width 0.2s ease,
-    transform 0.3s ease-in-out,
-    visibility 0s linear 0.3s;
+  overflow: hidden;
+  transition: width 0.22s ease;
+}
 
-  &.appsidebar_semi_expanded {
-    width: 68px;
-  }
+.appsidebar_container.appsidebar_semi_expanded {
+  width: 68px;
+}
 
-  /* Faixa intermediária (720px a 900px) */
-  @media (min-width: 720px) and (max-width: 900px) {
+/* Faixa intermediária (720px a 900px) */
+@media (min-width: 720px) and (max-width: 900px) {
+  .appsidebar_container {
     position: fixed;
     left: 0;
     top: 60px;
+    width: 68px;
     height: calc(100dvh - 60px);
-    transform: translateX(0);
-    visibility: visible;
-    pointer-events: auto;
     z-index: 40;
   }
 
-  /* Mobile (até 720px): escondida fora da tela sem display: none para animar */
-  @media (max-width: 720px) {
-    position: fixed;
-    left: 0;
-    top: 60px;
-    width: 250px;
-    height: calc(100dvh - 60px);
-    transform: translateX(-100%);
-    visibility: hidden;
-    pointer-events: none;
-    z-index: 50;
-    transition:
-      transform 0.3s ease-in-out,
-      visibility 0s linear 0.3s;
-  }
-}
-
-@media (min-width: 720px) and (max-width: 900px) {
   .appsidebar_container:not(.appsidebar_semi_expanded) {
     width: 250px;
   }
@@ -93,13 +73,39 @@
   }
 }
 
+/* Mobile (até 720px): recolhe animando até 0px e abre em 250px */
+
 @media (max-width: 720px) {
+  .appsidebar_container {
+    position: fixed;
+    left: 0;
+    top: 60px;
+    width: 0;
+    padding-inline: 0;
+    border-right-width: 0;
+    height: calc(100dvh - 60px);
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 50;
+
+    transition:
+      width 0.22s ease,
+      padding-inline 0.22s ease,
+      border-right-width 0.22s ease,
+      visibility 0s linear 0.22s;
+  }
+
   .appsidebar_container.appsidebar_mobile_open {
-    transform: translateX(0);
+    width: 250px;
+    padding-inline: 10px;
+    border-right-width: 1px;
     visibility: visible;
     pointer-events: auto;
+
     transition:
-      transform 0.3s ease-in-out,
+      width 0.22s ease,
+      padding-inline 0.22s ease,
+      border-right-width 0.22s ease,
       visibility 0s linear 0s;
   }
 }
@@ -118,7 +124,7 @@
 }
 
 .appsidebar_toggle_btn:hover {
-  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  background-color: var(--tab-hover);
   color: var(--text-primary);
 }
 
@@ -128,7 +134,7 @@
 
 .appsidebar_hr {
   border: none;
-  border-top: 0.5px solid var(--border-button);
+  border-top: 0.5px solid var(--tick);
   width: 100%;
   opacity: 0.3;
 }

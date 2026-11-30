@@ -31,6 +31,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const handleResize = (): void => {
       const width = window.innerWidth;
+
       const mobile = width <= 720;
       const semiMobile = width > 720 && width <= 900;
 
@@ -38,7 +39,6 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
       setIsMobile(mobile);
       setIsSemiMobile(semiMobile);
 
-      // Se entrar em semi-mobile, ajusta para recolhido (68px); em desktop (>900px), expande (250px)
       if (semiMobile) {
         setIsExpanded(false);
       } else if (!mobile) {
