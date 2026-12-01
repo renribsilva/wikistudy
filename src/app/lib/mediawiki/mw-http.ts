@@ -1,7 +1,9 @@
 // Comunicação HTTP, cookies e interpretação de respostas.
 import "server-only";
 
-export const MW_API_URL = "https://mediawikistudy.onrender.com/api.php";
+const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
+
+export const MW_API_URL = `${MEDIAWIKI_URL.replace(/\/$/, "")}/api.php`;
 export const USER_AGENT = "WikiStudyNextJS/1.0";
 
 export type ParsedJsonResult =

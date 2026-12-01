@@ -6,7 +6,7 @@ import { CreateWikiAccountButton } from "@/components/tsx/buttons/colab-button";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
 import styles from "./colab.module.css";
 
-const MEDIAWIKI_URL = "https://mediawikistudy.onrender.com/";
+const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
 
 export default async function ColabPage() {
   const user = await getUser();

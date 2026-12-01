@@ -751,7 +751,7 @@ export async function executeMediaWikiAccountCreation(
     password,
     retype: password,
     createtoken: createToken,
-    createreturnurl: "https://mediawikistudy.onrender.com/",
+    createreturnurl: "https://servidor.tailf574d3.ts.net",
     format: "json",
     formatversion: "2",
   });
