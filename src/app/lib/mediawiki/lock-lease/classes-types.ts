@@ -16,11 +16,18 @@ export class DistributedLockLostError extends Error {
   }
 }
 
-export type AcquiredLock = {
-  acquired: boolean;
-  ownerToken: string;
-  fencingToken: bigint;
-};
+export type AcquiredLock =
+  | {
+      acquired: true;
+      ownerToken: string;
+      fencingToken: bigint;
+      expiresAtMs: number;
+    }
+  | {
+      acquired: false;
+      ownerToken?: string;
+      fencingToken?: bigint;
+    };
 
 export type LeaseGuard = {
   fencingToken: bigint;
@@ -32,6 +39,7 @@ export type LeaseGuard = {
 
 export type LeaseWatchdogOptions = {
   getLeaseExpiresAtMs: () => number;
+  getEstimatedDbNowMs?: () => number;
   isRenewing: () => boolean;
   isInactive: () => boolean;
   onExpire: () => void;
@@ -46,3 +54,14 @@ export type LeaseWatchdog = {
 export type RenewLockResult =
   | { ok: true; nextExpiresAtMs: number }
   | { ok: false; reason: "lost" | "transient_error" };
+
+export type LockClock = {
+  nowMs: () => Promise<number>;
+};
+
+export interface StartLockRenewalLoopOptions {
+  ttlMs?: number;
+  clock?: LockClock;
+  /** Expiração efetiva do lock em ms (no relógio do DB), definida na aquisição */
+  initialExpiresAtMs?: number;
+}

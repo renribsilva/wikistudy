@@ -5,16 +5,18 @@ import {
   withAccountLease,
 } from "@/app/lib/mediawiki/account-services/account-service";
 import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
+import { postgresClock } from "@/app/lib/mediawiki/account-services/helpers";
 
 export async function POST() {
   try {
     // Se não houver sessão válida, verifySession() já redireciona para /login ou / conforme sua DAL
     const { userId } = await verifySession();
 
-    const result = await withAccountLease(userId, (lease) =>
-      createMediaWikiAccountForUser(userId, lease),
+    const result = await withAccountLease(
+      userId,
+      (lease) => createMediaWikiAccountForUser(userId, lease),
+      postgresClock,
     );
-
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {
     if (typeof err === "object" && err !== null && "digest" in err) {

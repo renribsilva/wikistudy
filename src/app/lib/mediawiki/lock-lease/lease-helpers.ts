@@ -1,4 +1,4 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../database/db";
 import {
   CREATION_LOCK_GRACE_MARGIN_MS,
@@ -15,6 +15,51 @@ import {
   RenewLockResult,
 } from "./classes-types";
 import { mediawikiAccountCreationLocks } from "../../database/schema";
+
+const pendingRenewalTransactions = new Map<string, Set<Promise<unknown>>>();
+
+function getLeaseTxKey(
+  userId: string,
+  ownerToken: string,
+  fencingToken: bigint,
+): string {
+  return `${userId}:${ownerToken}:${fencingToken.toString()}`;
+}
+
+function trackRenewalTx<T>(key: string, txPromise: Promise<T>): Promise<T> {
+  let set = pendingRenewalTransactions.get(key);
+  if (!set) {
+    set = new Set();
+    pendingRenewalTransactions.set(key, set);
+  }
+  const tracked = txPromise.finally(() => {
+    const currentSet = pendingRenewalTransactions.get(key);
+    if (currentSet) {
+      currentSet.delete(tracked);
+      if (currentSet.size === 0) {
+        pendingRenewalTransactions.delete(key);
+      }
+    }
+  });
+  set.add(tracked);
+  return tracked;
+}
+
+export async function waitForPendingLockRenewals(
+  userId: string,
+  ownerToken: string,
+  fencingToken: bigint,
+): Promise<void> {
+  const key = getLeaseTxKey(userId, ownerToken, fencingToken);
+
+  while (true) {
+    const set = pendingRenewalTransactions.get(key);
+    if (!set || set.size === 0) {
+      return;
+    }
+    await Promise.allSettled(Array.from(set));
+  }
+}
 
 function combineAbortSignals(signals: Array<AbortSignal | undefined>): {
   signal: AbortSignal;
@@ -104,11 +149,12 @@ function awaitWithAbortSignal<T>(
 
 export function createLeaseWatchdog({
   getLeaseExpiresAtMs,
+  getEstimatedDbNowMs,
   isRenewing,
   isInactive,
   onExpire,
 }: LeaseWatchdogOptions): LeaseWatchdog {
-  let renewalStartedAtMs: number | null = null;
+  let renewalStartedPerfMs: number | null = null;
   let renewalTimeoutId: ReturnType<typeof setTimeout> | null = null;
   let expired = false;
 
@@ -124,7 +170,7 @@ export function createLeaseWatchdog({
       return;
     }
     expired = true;
-    renewalStartedAtMs = null;
+    renewalStartedPerfMs = null;
     clearRenewalTimeout();
     clearInterval(watchdogTimer);
     onExpire();
@@ -135,14 +181,15 @@ export function createLeaseWatchdog({
       return;
     }
 
-    const now = Date.now();
+    const nowPerfMs = performance.now();
     const renewalTimedOut =
       isRenewing() &&
-      renewalStartedAtMs !== null &&
-      now - renewalStartedAtMs >= RENEWAL_CONFIRMATION_TIMEOUT_MS;
+      renewalStartedPerfMs !== null &&
+      nowPerfMs - renewalStartedPerfMs >= RENEWAL_CONFIRMATION_TIMEOUT_MS;
 
+    const dbNowMs = getEstimatedDbNowMs ? getEstimatedDbNowMs() : Date.now();
     const pastGraceMargin =
-      getLeaseExpiresAtMs() - now <= CREATION_LOCK_GRACE_MARGIN_MS;
+      getLeaseExpiresAtMs() - dbNowMs <= CREATION_LOCK_GRACE_MARGIN_MS;
 
     if (renewalTimedOut || pastGraceMargin) {
       triggerExpire();
@@ -153,14 +200,13 @@ export function createLeaseWatchdog({
   watchdogTimer.unref?.();
 
   return {
-    onRenewalStart: (startedAtMs = Date.now()) => {
+    onRenewalStart: () => {
       if (expired || isInactive()) {
         return;
       }
-      renewalStartedAtMs = startedAtMs;
+      renewalStartedPerfMs = performance.now();
       clearRenewalTimeout();
 
-      // Watchdog independente da Promise: se não confirmar dentro do prazo, dispara onExpire.
       renewalTimeoutId = setTimeout(() => {
         if (!expired && !isInactive() && isRenewing()) {
           triggerExpire();
@@ -169,16 +215,30 @@ export function createLeaseWatchdog({
       renewalTimeoutId.unref?.();
     },
     onRenewalEnd: () => {
-      renewalStartedAtMs = null;
+      renewalStartedPerfMs = null;
       clearRenewalTimeout();
     },
     stop: () => {
       expired = true;
-      renewalStartedAtMs = null;
+      renewalStartedPerfMs = null;
       clearRenewalTimeout();
       clearInterval(watchdogTimer);
     },
   };
+}
+
+function isTimeoutLikeError(err: unknown): boolean {
+  if (!(err instanceof Error)) {
+    return false;
+  }
+  const code = (err as { code?: unknown }).code;
+  return (
+    err.name === "TimeoutError" ||
+    err.name === "AbortError" ||
+    code === "57014" ||
+    code === "ER_STATEMENT_TIMEOUT" ||
+    code === "PROTOCOL_SEQUENCE_TIMEOUT"
+  );
 }
 
 export async function renewDistributedCreationLock(
@@ -200,6 +260,8 @@ export async function renewDistributedCreationLock(
     renewalTimeoutSignal,
   ]);
 
+  const txKey = getLeaseTxKey(userId, ownerToken, fencingToken);
+
   try {
     if (combinedSignal.aborted) {
       return {
@@ -208,39 +270,46 @@ export async function renewDistributedCreationLock(
       };
     }
 
-    const txPromise = db.transaction(async (tx) => {
-      // Limita o tempo da query no PostgreSQL para evitar renovação pendurada além do watchdog.
+    const statementTimeoutMs = Math.max(
+      1,
+      Math.round(RENEWAL_STATEMENT_TIMEOUT_MS),
+    );
+
+    const rawTxPromise = db.transaction(async (tx) => {
       await tx.execute(
-        sql`SELECT set_config('statement_timeout', ${String(RENEWAL_STATEMENT_TIMEOUT_MS)}, true)`,
+        sql`SELECT set_config('statement_timeout', ${String(statementTimeoutMs)}, true)`,
       );
 
       if (combinedSignal.aborted) {
-        return [];
+        return null;
       }
 
-      return tx
+      const updatedRows = await tx
         .update(mediawikiAccountCreationLocks)
         .set({
-          expiresAt: sql`now() + (${ttlMs} * interval '1 millisecond')`,
+          expiresAt: sql`clock_timestamp() + (${ttlMs} * interval '1 millisecond')`,
         })
         .where(
           and(
             eq(mediawikiAccountCreationLocks.userId, userId),
             eq(mediawikiAccountCreationLocks.ownerToken, ownerToken),
             eq(mediawikiAccountCreationLocks.fencingToken, fencingToken),
-            gt(mediawikiAccountCreationLocks.expiresAt, sql`now()`),
+            sql`${mediawikiAccountCreationLocks.expiresAt} > clock_timestamp()`,
           ),
         )
         .returning({
-          expiresAt: mediawikiAccountCreationLocks.expiresAt,
+          expiresAtMs: sql<
+            number | string | bigint
+          >`(EXTRACT(EPOCH FROM ${mediawikiAccountCreationLocks.expiresAt}) * 1000)::bigint`,
         });
+
+      return updatedRows[0] ?? null;
     });
 
-    // Evita unhandled rejection caso txPromise rejeite após o combinedSignal encerrar a espera.
+    const txPromise = trackRenewalTx(txKey, rawTxPromise);
     txPromise.catch(() => {});
 
-    const updated = await awaitWithAbortSignal(txPromise, combinedSignal);
-
+    const renewedRow = await awaitWithAbortSignal(txPromise, combinedSignal);
     if (signal?.aborted) {
       return { ok: false, reason: "lost" };
     }
@@ -249,7 +318,6 @@ export async function renewDistributedCreationLock(
       return { ok: false, reason: "transient_error" };
     }
 
-    const renewedRow = updated[0];
     if (!renewedRow) {
       console.warn(
         "[MediaWiki] Renovação de lock falhou; lease expirado, inexistente ou superado:",
@@ -258,29 +326,36 @@ export async function renewDistributedCreationLock(
       return { ok: false, reason: "lost" };
     }
 
-    const dbExpiresAtMs =
-      renewedRow.expiresAt instanceof Date
-        ? renewedRow.expiresAt.getTime()
-        : new Date(renewedRow.expiresAt).getTime();
+    const dbExpiresAtMs = Number(renewedRow.expiresAtMs);
+    if (!Number.isFinite(dbExpiresAtMs) || dbExpiresAtMs <= 0) {
+      console.warn(
+        "[MediaWiki] Expiração inválida retornada pelo PostgreSQL na renovação:",
+        {
+          userId,
+          fencingToken: fencingToken.toString(),
+          raw: renewedRow.expiresAtMs,
+        },
+      );
+      return { ok: false, reason: "transient_error" };
+    }
 
     return {
       ok: true,
-      nextExpiresAtMs: Number.isFinite(dbExpiresAtMs)
-        ? dbExpiresAtMs
-        : Date.now() + ttlMs,
+      nextExpiresAtMs: dbExpiresAtMs,
     };
   } catch (err) {
     if (signal?.aborted) {
       return { ok: false, reason: "lost" };
     }
 
-    if (renewalTimeoutSignal.aborted) {
+    if (renewalTimeoutSignal.aborted || isTimeoutLikeError(err)) {
       console.warn(
-        "[MediaWiki] Timeout próprio da operação de renovação atingido:",
+        "[MediaWiki] Timeout na operação ou instrução de renovação do lock:",
         {
           userId,
           fencingToken: fencingToken.toString(),
-          timeoutMs: RENEWAL_OPERATION_TIMEOUT_MS,
+          operationTimeoutMs: RENEWAL_OPERATION_TIMEOUT_MS,
+          statementTimeoutMs: RENEWAL_STATEMENT_TIMEOUT_MS,
           err,
         },
       );
@@ -312,7 +387,7 @@ export async function verifyLeaseOwnershipInDb(
     .where(
       and(
         eq(mediawikiAccountCreationLocks.userId, userId),
-        sql`${mediawikiAccountCreationLocks.expiresAt} > now()`,
+        sql`${mediawikiAccountCreationLocks.expiresAt} > clock_timestamp()`,
       ),
     )
     .limit(1);
@@ -326,4 +401,14 @@ export async function verifyLeaseOwnershipInDb(
     current.ownerToken === ownerToken &&
     BigInt(current.fencingToken) === fencingToken
   );
+}
+
+export function hasPendingLockRenewals(
+  userId: string,
+  ownerToken: string,
+  fencingToken: bigint,
+): boolean {
+  const key = getLeaseTxKey(userId, ownerToken, fencingToken);
+  const set = pendingRenewalTransactions.get(key);
+  return Boolean(set && set.size > 0);
 }

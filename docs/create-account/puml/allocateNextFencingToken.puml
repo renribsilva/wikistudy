@@ -1,22 +1,24 @@
 @startuml
-title app/lib/mediawiki/lock-lease/lock-lease.ts - allocateNextFencingToken()
+title app/lib/mediawiki/lock-lease/lock-helpers.ts - allocateNextFencingToken()
 
 start
 
-:Receber userId e tx;
+:Receber userId e executor;
 
 note right
-  Parâmetros recebidos:
+  Parâmetros:
 
   userId:
   Identificador do usuário ao qual
-  o contador de fencing pertence.
+  pertence o contador de fencing.
 
-  tx:
+  executor:
   Executor responsável pela operação
   de inserção no banco de dados.
   Valor padrão: db.
 
+  Retorno:
+  Promise<bigint>
 end note
 
 :Obter a data e hora atual;
@@ -33,65 +35,67 @@ note right
   Valores iniciais:
 
   - userId
-  - lastFencingToken: 1
+  - lastFencingToken: BigInt(1)
   - updatedAt: now
 
-  Se já existir um registro para
-  o mesmo userId, executar
-  onConflictDoUpdate().
+  Utiliza onConflictDoUpdate()
+  com userId como campo de conflito.
 end note
 
 if (Já existe contador para o userId?) then (Sim)
 
-    :Incrementar lastFencingToken em 1;
+  :Incrementar lastFencingToken em 1;
 
-    note right
-      Atualiza também o campo updatedAt.
+  note right
+    O incremento é realizado diretamente
+    no banco de dados:
 
-      O incremento é realizado diretamente
-      no banco de dados.
-    end note
+    lastFencingToken =
+    lastFencingToken + 1
+
+    Atualiza também updatedAt.
+  end note
 
 else (Não)
 
-    :Criar contador com lastFencingToken = 1;
+  :Criar contador com lastFencingToken = 1;
 
-    note right
-      Este é o primeiro fencingToken
-      alocado para o usuário.
-    end note
+  note right
+    Este é o primeiro fencingToken
+    alocado para o usuário.
+  end note
 
 endif
 
-:Retornar o valor de lastFencingToken
+:Retornar lastFencingToken
 com returning();
-
-note right
-  O valor retornado é armazenado
-  em rows.
-end note
 
 :Obter rows[0]?.token;
 
-if (token é do tipo bigint?) then (Sim)
+if (token é undefined ou null?) then (Sim)
 
-    :Retornar token;
+  :Lançar Error;
+
+  note right
+    Mensagem:
+    "Não foi possível alocar
+    o fencing token."
+
+    A exceção é propagada
+    para quem chamou a função.
+  end note
+
+  stop
 
 else (Não)
 
-    :Converter token para bigint;
+  :Converter token para bigint
+  com BigInt(token);
 
-    note right
-      Utiliza BigInt(token ?? 1).
+  :Retornar token convertido;
 
-      Se token for null ou undefined,
-      utiliza 1 como valor alternativo.
-    end note
-
-    :Retornar valor convertido;
+  stop
 
 endif
-
-stop
 
 @enduml

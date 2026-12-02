@@ -36,6 +36,7 @@ import { CREATION_LOCK_TTL_MS } from "../times";
 import {
   AcquiredLock,
   DistributedLockLostError,
+  LockClock,
   LockNotAcquiredError,
 } from "../lock-lease/classes-types";
 import { startLockRenewalLoop } from "../lock-lease/lease";
@@ -55,6 +56,7 @@ const inFlightAccountFlows = new Map<string, InFlightEntry>();
 export async function withAccountLease<T>(
   userId: string,
   fn: (lease: LeaseGuard) => Promise<T>,
+  clock: LockClock,
   ttlMs = CREATION_LOCK_TTL_MS,
 ): Promise<T> {
   const lock: AcquiredLock = await acquireDistributedCreationLock(
@@ -62,27 +64,71 @@ export async function withAccountLease<T>(
     ttlMs,
   );
 
-  //impede que um user faça requisições simultaneas
   if (!lock.acquired) {
     throw new LockNotAcquiredError();
   }
 
-  const { lease, stop } = startLockRenewalLoop(
-    userId,
-    lock.ownerToken,
-    lock.fencingToken,
-    ttlMs,
-  );
+  let stopLoop:
+    | ((stopOptions?: { waitForInFlightMs?: number }) => Promise<void>)
+    | undefined;
+  let primaryError: unknown;
+  let hasPrimaryError = false;
 
   try {
-    return await fn(lease);
-  } finally {
-    stop();
-    await releaseDistributedCreationLock(
+    const { lease, stop, ready } = startLockRenewalLoop(
       userId,
       lock.ownerToken,
       lock.fencingToken,
+      {
+        ttlMs,
+        clock,
+        initialExpiresAtMs: lock.expiresAtMs,
+      },
     );
+    stopLoop = stop;
+
+    await ready;
+    return await fn(lease);
+  } catch (err) {
+    primaryError = err;
+    hasPrimaryError = true;
+    throw err;
+  } finally {
+    if (stopLoop) {
+      try {
+        await stopLoop({ waitForInFlightMs: Infinity });
+      } catch (stopErr) {
+        if (!hasPrimaryError) {
+          primaryError = stopErr;
+          hasPrimaryError = true;
+        } else {
+          console.error(
+            "[withAccountLease] Falha ao parar loop de renovação:",
+            stopErr,
+          );
+        }
+      }
+    }
+
+    try {
+      await releaseDistributedCreationLock(
+        userId,
+        lock.ownerToken,
+        lock.fencingToken,
+      );
+    } catch (releaseErr) {
+      if (!hasPrimaryError) {
+        throw releaseErr;
+      }
+      console.error(
+        "[withAccountLease] Falha ao liberar lock no final:",
+        releaseErr,
+      );
+    }
+
+    if (hasPrimaryError) {
+      throw primaryError;
+    }
   }
 }
 

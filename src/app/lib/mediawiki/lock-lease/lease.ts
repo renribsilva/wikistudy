@@ -1,3 +1,4 @@
+import { performance } from "node:perf_hooks";
 import {
   CREATION_LOCK_GRACE_MARGIN_MS,
   CREATION_LOCK_RENEW_INTERVAL_MS,
@@ -6,64 +7,140 @@ import {
 import {
   DistributedLockLostError,
   LeaseGuard,
-  RenewLockResult,
+  LockClock,
 } from "./classes-types";
 import {
   createLeaseWatchdog,
+  hasPendingLockRenewals,
   renewDistributedCreationLock,
   verifyLeaseOwnershipInDb,
+  waitForPendingLockRenewals,
 } from "./lease-helpers";
+
+export interface StartLockRenewalLoopOptions {
+  ttlMs?: number;
+  clock: LockClock;
+  /** Expiração efetiva do lock em ms (no relógio do PostgreSQL), obtida na aquisição */
+  initialExpiresAtMs: number;
+}
 
 export function startLockRenewalLoop(
   userId: string,
   ownerToken: string,
   fencingToken: bigint,
-  ttlMs = CREATION_LOCK_TTL_MS,
-): { lease: LeaseGuard; stop: () => void } {
-  // Mecanismo do JavaScript para sinalizar cancelamento de operações assíncronas
-  // (entregue à renovação e ao lease).
+  options: StartLockRenewalLoopOptions,
+): {
+  lease: LeaseGuard;
+  stop: (options?: { waitForInFlightMs?: number }) => Promise<void>;
+  ready: Promise<void>;
+} {
+  const ttlMs = options?.ttlMs ?? CREATION_LOCK_TTL_MS;
+  const clock = options?.clock;
+  const initialExpiresAtMs = options?.initialExpiresAtMs;
+
   const controller = new AbortController();
 
+  let initialized = false;
   let lost = false;
   let renewing = false;
   let stopped = false;
-  let leaseExpiresAtMs = Date.now() + ttlMs;
+  let activeRenewalPromise: Promise<void> | null = null;
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  let leaseExpiresAtMs =
+    typeof initialExpiresAtMs === "number" &&
+    Number.isFinite(initialExpiresAtMs)
+      ? initialExpiresAtMs
+      : 0;
+
+  // Referência monotônica sincronizada com o relógio do PostgreSQL
+  let syncedDbNowMs = 0;
+  let localMidpointPerfMs = performance.now();
+
+  const syncDbClockReference = (
+    dbNowMs: number,
+    beforePerfMs: number,
+    afterPerfMs: number,
+  ) => {
+    syncedDbNowMs = dbNowMs;
+    localMidpointPerfMs = (beforePerfMs + afterPerfMs) / 2;
+  };
+
+  const readDbNowAndSync = async (): Promise<number> => {
+    const beforePerfMs = performance.now();
+    const dbNowMs = await clock.nowMs();
+    const afterPerfMs = performance.now();
+    syncDbClockReference(dbNowMs, beforePerfMs, afterPerfMs);
+    return dbNowMs;
+  };
+
+  const getEstimatedDbNowMs = () =>
+    syncedDbNowMs + (performance.now() - localMidpointPerfMs);
 
   const isInactive = () => stopped || lost;
+
+  const abortInvalidInitialization = (reason: string): Promise<never> => {
+    initialized = false;
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+    markLost();
+    return Promise.reject(new Error(reason));
+  };
 
   const markLost = () => {
     if (lost) {
       return;
     }
     lost = true;
+    initialized = false;
     renewing = false;
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
     watchdog.stop();
     controller.abort(new DistributedLockLostError());
   };
 
   const watchdog = createLeaseWatchdog({
     getLeaseExpiresAtMs: () => leaseExpiresAtMs,
+    getEstimatedDbNowMs,
     isRenewing: () => renewing,
     isInactive,
     onExpire: markLost,
   });
 
-  const timer = setInterval(() => {
-    if (isInactive() || renewing) {
+  timer = setInterval(() => {
+    if (
+      !initialized ||
+      isInactive() ||
+      renewing ||
+      hasPendingLockRenewals(userId, ownerToken, fencingToken)
+    ) {
       return;
     }
 
     renewing = true;
-    watchdog.onRenewalStart(Date.now());
+    // Inicia imediatamente a contagem do timeout de confirmação (duração local)
+    watchdog.onRenewalStart();
 
-    void renewDistributedCreationLock(
-      userId,
-      ownerToken,
-      fencingToken,
-      ttlMs,
-      controller.signal,
-    )
-      .then((result: RenewLockResult) => {
+    const runPromise = (async () => {
+      try {
+        await readDbNowAndSync();
+        if (isInactive()) {
+          return;
+        }
+
+        const result = await renewDistributedCreationLock(
+          userId,
+          ownerToken,
+          fencingToken,
+          ttlMs,
+          controller.signal,
+        );
+
         if (isInactive()) {
           return;
         }
@@ -79,23 +156,70 @@ export function startLockRenewalLoop(
             return;
           }
 
-          if (leaseExpiresAtMs - Date.now() <= CREATION_LOCK_GRACE_MARGIN_MS) {
+          const nowAfterFailMs = await readDbNowAndSync();
+          if (isInactive()) {
+            return;
+          }
+
+          if (
+            leaseExpiresAtMs - nowAfterFailMs <=
+            CREATION_LOCK_GRACE_MARGIN_MS
+          ) {
             markLost();
           }
         }
-      })
-      .catch(() => {
+      } catch {
         if (!isInactive()) {
           markLost();
         }
-      })
-      .finally(() => {
+      } finally {
         renewing = false;
         watchdog.onRenewalEnd();
-      });
+      }
+    })();
+
+    const trackedPromise = runPromise.finally(() => {
+      if (activeRenewalPromise === trackedPromise) {
+        activeRenewalPromise = null;
+      }
+    });
+
+    activeRenewalPromise = trackedPromise;
+
+    void activeRenewalPromise;
   }, CREATION_LOCK_RENEW_INTERVAL_MS);
 
   timer.unref?.();
+
+  const hasValidClock =
+    clock !== undefined && typeof clock.nowMs === "function";
+  const hasValidInitialExpiresAt =
+    typeof initialExpiresAtMs === "number" &&
+    Number.isFinite(initialExpiresAtMs);
+
+  let ready: Promise<void>;
+
+  if (!hasValidClock || !hasValidInitialExpiresAt) {
+    ready = abortInvalidInitialization(
+      "As opções clock e initialExpiresAtMs (número finito) são obrigatórias para iniciar o lease.",
+    );
+  } else {
+    ready = (async () => {
+      try {
+        await readDbNowAndSync();
+        if (isInactive()) {
+          throw new DistributedLockLostError();
+        }
+        leaseExpiresAtMs = initialExpiresAtMs;
+        initialized = true;
+      } catch (err) {
+        if (!isInactive()) {
+          markLost();
+        }
+        throw err;
+      }
+    })();
+  }
 
   const assertNotClosedOrLost = () => {
     if (lost || stopped) {
@@ -125,17 +249,45 @@ export function startLockRenewalLoop(
         }
       },
     },
-    stop: () => {
-      if (stopped) {
+    stop: async (stopOptions) => {
+      if (!stopped) {
+        stopped = true;
+        initialized = false;
+        watchdog.stop();
+        if (timer !== null) {
+          clearInterval(timer);
+          timer = null;
+        }
+        if (!controller.signal.aborted) {
+          controller.abort();
+        }
+      }
+
+      const pendingDrain = Promise.allSettled([
+        activeRenewalPromise ?? Promise.resolve(),
+        waitForPendingLockRenewals(userId, ownerToken, fencingToken),
+      ]).then(() => undefined);
+
+      const waitMs = stopOptions?.waitForInFlightMs ?? Number.POSITIVE_INFINITY;
+      if (!Number.isFinite(waitMs)) {
+        await pendingDrain;
         return;
       }
-      stopped = true;
-      renewing = false;
-      watchdog.stop();
-      clearInterval(timer);
-      if (!controller.signal.aborted) {
-        controller.abort();
-      }
+
+      const deadlinePerfMs = performance.now() + Math.max(0, waitMs);
+      const remainingMs = Math.max(0, deadlinePerfMs - performance.now());
+
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const timeoutPromise = new Promise<void>((resolve) => {
+        timeoutId = setTimeout(resolve, remainingMs);
+      });
+
+      await Promise.race([pendingDrain, timeoutPromise]).finally(() => {
+        if (timeoutId !== undefined) {
+          clearTimeout(timeoutId);
+        }
+      });
     },
+    ready,
   };
 }

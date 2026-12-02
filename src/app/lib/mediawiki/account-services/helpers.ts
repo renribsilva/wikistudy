@@ -16,7 +16,10 @@ import {
 import { persistAccountAndSyncRole } from "./account-persistence";
 import { MW_API_URL, parseMediaWikiJsonResponse, USER_AGENT } from "../mw-http";
 import { MW_REQUEST_TIMEOUT_MS, STALE_CREATING_MS } from "../times";
-import { DistributedLockLostError } from "../lock-lease/classes-types";
+import {
+  DistributedLockLostError,
+  LockClock,
+} from "../lock-lease/classes-types";
 import { DbTransaction } from "./classes-types";
 
 export async function runWithLease<T>(
@@ -650,3 +653,20 @@ export async function releaseDistributedCreationLock(
     });
   }
 }
+
+//Resultado confirmado com api/test-db-clock
+export const postgresClock: LockClock = {
+  async nowMs(): Promise<number> {
+    const result = await db.execute(
+      sql`SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS now_ms`,
+    );
+
+    const parsed = Number(result.rows[0]?.now_ms);
+
+    if (!Number.isFinite(parsed)) {
+      throw new Error("Horário inválido retornado pelo PostgreSQL.");
+    }
+
+    return parsed;
+  },
+};

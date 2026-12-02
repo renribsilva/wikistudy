@@ -26,8 +26,10 @@ export async function allocateNextFencingToken(
     });
 
   const token = rows[0]?.token;
-  if (typeof token === "bigint") {
-    return token;
+
+  if (token === undefined || token === null) {
+    throw new Error("Não foi possível alocar o fencing token.");
   }
-  return BigInt(token ?? 1);
+
+  return BigInt(token);
 }

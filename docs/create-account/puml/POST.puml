@@ -22,14 +22,20 @@ partition "Autenticação" {
 }
 
 partition "Controle de concorrência" {
-    :[[withAccountLease.svg Executar withAccountLease(userId, fn)]];
+    : [[withAccountLease.svg Executar withAccountLease(userId, fn, postgresClock)]];
 
     note right
-      withAccountLease() passa como argumento 
-      o userId e um callback cuja execução
-      dependerá de uma concessão de exclusivide
-      (lease) dada ao usuário.
-      
+      withAccountLease() recebe:
+
+      - userId: identificador do usuário;
+      - fn: callback que executará a operação protegida;
+      - postgresClock: referência temporal baseada
+        no horário do PostgreSQL.
+
+      A função estabelece a exclusividade
+      por usuário e gerencia a concessão
+      temporária (lease).
+
       Callback:
       [[createMediaWikiAccountForUser.svg createMediaWikiAccountForUser()]]
     end note

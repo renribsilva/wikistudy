@@ -1,0 +1,55 @@
+@startuml
+title account-services/helpers.ts — postgresClock
+
+start
+
+:Receber chamada de nowMs();
+
+note right
+  Retorno:
+  Promise<number>
+
+  Fornece o horário atual do PostgreSQL
+  em milissegundos desde Unix Epoch.
+end note
+
+:Executar consulta no PostgreSQL;
+
+note right
+  SELECT
+    (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint
+    AS now_ms
+
+  clock_timestamp() retorna o horário
+  real no instante da execução.
+
+  EXTRACT(EPOCH FROM ...) obtém o tempo
+  em segundos desde Unix Epoch.
+
+  Multiplicação por 1000 converte
+  o valor para milissegundos.
+
+  O resultado é convertido para BIGINT.
+end note
+
+:Obter result.rows[0]?.now_ms;
+
+:Converter o valor para number;
+
+if (O valor é finito?) then (Sim)
+    :Retornar o horário em milissegundos;
+    stop
+else (Não)
+    :Lançar Error;
+
+    note right
+      Mensagem:
+      "Horário inválido retornado pelo PostgreSQL."
+
+      A exceção é propagada ao chamador.
+    end note
+
+    stop
+endif
+
+@enduml

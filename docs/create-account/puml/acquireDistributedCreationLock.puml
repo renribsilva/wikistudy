@@ -1,173 +1,221 @@
 @startuml
-title app/lib/mediawiki/lock-lease/lock-lease.ts - acquireDistributedCreationLock()
+title acquireDistributedCreationLock.ts — acquireDistributedCreationLock()
 
 start
 
 :Receber userId e ttlMs;
 
 note right
-  Parâmetros recebidos:
+Parâmetros:
+- userId: identificador do usuário
+- ttlMs: duração do lease em milissegundos
+  (padrão: CREATION_LOCK_TTL_MS)
 
-  userId:
-  Identificador do usuário para o qual
-  será solicitada a exclusividade.
-
-  ttlMs:
-  Prazo de validade da concessão.
-  Valor padrão: CREATION_LOCK_TTL_MS
-  (180.000 ms ou 3 minutos).
-
- end note
-
-:Gerar ownerToken;
-
-note right
-  Gera um identificador único com
-  crypto.randomUUID().
-
-  Ele identifica o requisitante
-  da concessão de exclusividade.
+Retorno:
+Promise<AcquiredLock>
 end note
 
-:Iniciar transação no banco de dados;
+:Gerar ownerToken com crypto.randomUUID();
 
-:Consultar registro de exclusividade
-do userId e bloquear a linha para 
-atualização;
+:Definir expressão SQL para expiresAt;
 
 note right
-  A consulta busca:
-
-  - id
-  - fencingToken
-  - isExpired
-
-  isExpired:
-  Verifica se expiresAt <= now().
-
-  O bloqueio é feito com FOR UPDATE,
-  impedindo que outra transação modifique
-  simultaneamente a linha consultada.
+clock_timestamp()
++ (ttlMs * interval '1 millisecond')
 end note
 
-if (Existe registro para o usuário?) then (Sim)
+:Iniciar transação PostgreSQL
+com isolamento READ COMMITTED;
 
-    if (A concessão está expirada?) then (Não)
+:Consultar registro em
+mediawikiAccountCreationLocks;
 
-        :Retornar acquired = false;
+note right
+Selecionar:
+- id
+- fencingToken
+- isExpired
 
-        note right
-          A concessão anterior ainda está válida.
+isExpired:
+expiresAt <= clock_timestamp()
 
-          Outra operação já possui
-          a exclusividade para esse usuário.
+Filtrar por userId.
+Aplicar FOR UPDATE.
+Limitar a 1 registro.
+end note
 
-          Retorno:
-          - acquired: false
-          - ownerToken
-          - fencingToken existente
-        end note
+:Obter existing;
 
-        stop
+if (Registro existente e não expirado?) then (Sim)
 
-    else (Sim)
+  :Retornar acquired = false;
 
-        :Gerar novo fencingToken
-        [[allocateNextFencingToken.svg Executar allocateNextFencingToken(userId, tx)]];
+  note right
+  ownerToken:
+  token gerado para a tentativa atual.
 
-        note right
-          Parâmetros enviados:
+  fencingToken:
+  token do lock vigente.
+  end note
 
-          - userId
-          - tx (transação atual)
-
-          Retorno:
-          Novo fencingToken para
-          identificar a geração da concessão.
-        end note
-
-        :Atualizar o registro existente;
-
-        note right
-          Atualiza:
-
-          - ownerToken
-          - fencingToken
-          - expiresAt
-
-          O novo expiresAt é calculado
-          somando ttlMs ao horário atual
-          do banco de dados.
-        end note
-
-        :Verificar se o registro foi atualizado;
-
-        :Retornar acquired conforme
-        o resultado da atualização;
-
-        note right
-          Retorno:
-          - acquired: true se houve atualização;
-          - acquired: false caso contrário;
-          - ownerToken;
-          - fencingToken.
-        end note
-
-        stop
-
-    endif
+  stop
 
 else (Não)
 
-    :Gerar novo fencingToken
-    [[allocateNextFencingToken.svg Executar allocateNextFencingToken(userId, tx)]];
+  :Alocar novo fencingToken;
+
+  note right
+  Executar:
+  [[lock-helpers.svg allocateNextFencingToken(userId, tx)]]
+
+  A alocação ocorre dentro
+  da transação atual.
+  end note
+
+  if (Registro existente?) then (Sim)
+
+    :Atualizar registro existente;
 
     note right
-      Parâmetros enviados:
+    Definir:
+    - ownerToken
+    - fencingToken
+    - expiresAt = expressão SQL definida
+      com clock_timestamp() e ttlMs
 
-      - userId
-      - tx (transação atual)
+    Filtrar por userId.
 
-      Retorno:
-      Novo fencingToken para
-      identificar a geração da concessão.
+    Retornar:
+    - id
+    - expiresAtMs
+
+    expiresAtMs:
+    EXTRACT(EPOCH FROM expiresAt) * 1000
+    convertido para bigint.
     end note
 
-    :Inserir novo registro de exclusividade;
+    if (Registro atualizado?) then (Sim)
+
+      :Converter expiresAtMs;
+
+      note right
+      Executar parseEpochMsOrThrow().
+
+      Se o valor retornado pelo PostgreSQL
+      for inválido, lançar exceção
+      e abortar a transação.
+      end note
+
+      :Retornar acquired = true;
+
+      note right
+      ownerToken:
+      token da tentativa atual.
+
+      fencingToken:
+      novo token alocado.
+
+      expiresAtMs:
+      expiração efetiva retornada
+      pelo PostgreSQL, em milissegundos.
+      end note
+
+      stop
+
+    else (Não)
+
+      :Retornar acquired = false;
+
+      note right
+      ownerToken:
+      token da tentativa atual.
+
+      fencingToken:
+      0n.
+
+      A atualização não retornou registro.
+      end note
+
+      stop
+
+    endif
+
+  else (Não)
+
+    :Tentar inserir novo registro;
 
     note right
-      Insere:
+    Definir:
+    - userId
+    - ownerToken
+    - fencingToken
+    - expiresAt = expressão SQL definida
+      com clock_timestamp() e ttlMs
 
-      - userId
-      - ownerToken
-      - fencingToken
-      - expiresAt
+    ON CONFLICT DO NOTHING
+    para userId.
 
-      O expiresAt é calculado
-      somando ttlMs ao horário atual
-      do banco de dados.
-
-      onConflictDoNothing:
-      Não realiza a inserção caso
-      já exista um registro com o mesmo
-      userId.
+    Retornar:
+    - id
+    - expiresAtMs
     end note
 
-    :Verificar se o registro foi inserido;
+    if (Inserção realizada?) then (Sim)
 
-    :Retornar acquired conforme
-    o resultado da inserção;
+      :Converter expiresAtMs;
 
-    note right
-      Retorno:
-      - acquired: true se houve inserção;
-      - acquired: false caso contrário;
-      - ownerToken;
-      - fencingToken.
-    end note
+      note right
+      Executar parseEpochMsOrThrow().
 
-    stop
+      Se o valor retornado pelo PostgreSQL
+      for inválido, lançar exceção
+      e abortar a transação.
+      end note
 
+      :Retornar acquired = true;
+
+      note right
+      ownerToken:
+      token da tentativa atual.
+
+      fencingToken:
+      novo token alocado.
+
+      expiresAtMs:
+      expiração efetiva retornada
+      pelo PostgreSQL, em milissegundos.
+      end note
+
+      stop
+
+    else (Não)
+
+      :Consultar fencingToken do registro
+      vencedor para o userId;
+
+      note right
+      Selecionar fencingToken
+      em mediawikiAccountCreationLocks.
+
+      Filtrar por userId.
+      Limitar a 1 registro.
+      end note
+
+      :Retornar acquired = false;
+
+      note right
+      ownerToken:
+      token da tentativa atual.
+
+      fencingToken:
+      - token do vencedor, se encontrado;
+      - 0n, caso contrário.
+      end note
+
+      stop
+
+    endif
+  endif
 endif
 
 @enduml
