@@ -1,5 +1,5 @@
 @startuml
-title /api/mediawiki/create-account/route.ts
+title app/api/mediawiki/create-account/route.ts
 
 start
 
@@ -11,10 +11,10 @@ partition "Autenticação" {
     note right
       Se não houver sessão válida,
       a DAL realiza o redirecionamento
-      para /login.
+      conforme seu fluxo de autenticação.
 
-      Se a sessão for válida, retorna 
-      o identificador único do usuário 
+      Se a sessão for válida, retorna
+      o identificador único do usuário
       (userId).
     end note
 
@@ -22,12 +22,12 @@ partition "Autenticação" {
 }
 
 partition "Controle de concorrência" {
-    : [[withAccountLease.svg Executar withAccountLease(userId, fn, postgresClock)]];
+    :[[withAccountLease.svg Executar withAccountLease(userId, fn, postgresClock)]];
 
     note right
       withAccountLease() recebe:
 
-      - userId: identificador do usuário;
+      - userId: identificador único do usuário;
       - fn: callback que executará a operação protegida;
       - postgresClock: referência temporal baseada
         no horário do PostgreSQL.
@@ -55,29 +55,25 @@ if (Execução concluída normalmente?) then (Sim)
 else (Não)
 
     partition "Tratamento de exceções" {
-        :[[error-handling.svg Capturar e tratar err]];
+        :Capturar e tratar err;
 
         note right
           A exceção lançada durante a execução
           é capturada pelo catch da rota.
         end note
 
-        if (err é objeto não nulo e possui a propriedade digest?) then (Sim)
+        if (isRedirectError(err)?) then (Sim)
 
             :Relançar a exceção;
 
             note right
-              O Next.js utiliza erros especiais
-              com a propriedade digest para
-              controlar comportamentos internos,
-              como redirecionamentos.
+              isRedirectError() identifica
+              especificamente erros de
+              redirecionamento do Next.js.
 
-              Relançar permite que o framework
-              processe esses erros corretamente,
-              em vez de convertê-los em HTTP 500.
-
-              A verificação é baseada apenas
-              na existência da propriedade digest.
+              A exceção é relançada para que
+              o framework processe o redirecionamento,
+              em vez de convertê-lo em HTTP 500.
             end note
 
             stop
@@ -111,34 +107,14 @@ else (Não)
 
             else (Não)
 
-                if (err instanceof Error?) then (Sim)
+                :Registrar a exceção com console.error();
 
-                    :Registrar detalhes da exceção no console;
-
-                    note right
-                      Registra:
-                      - name
-                      - message
-                      - stack
-                      - cause
-
-                      Essas informações auxiliam
-                      na investigação do erro.
-                    end note
-
-                else (Não)
-
-                    :Registrar erro desconhecido no console;
-
-                    note right
-                      A exceção não é uma instância
-                      de Error.
-
-                      O valor recebido é registrado
-                      diretamente para investigação.
-                    end note
-
-                endif
+                note right
+                  Registra o objeto de erro original,
+                  preservando suas propriedades
+                  e informações disponíveis para
+                  investigação no servidor.
+                end note
 
                 :Retornar JSON de erro interno com HTTP 500;
 

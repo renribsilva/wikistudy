@@ -630,30 +630,6 @@ export async function assertLeaseTokenActiveInTx(
   }
 }
 
-export async function releaseDistributedCreationLock(
-  userId: string,
-  ownerToken: string,
-  fencingToken: bigint,
-): Promise<void> {
-  try {
-    await db
-      .delete(mediawikiAccountCreationLocks)
-      .where(
-        and(
-          eq(mediawikiAccountCreationLocks.userId, userId),
-          eq(mediawikiAccountCreationLocks.ownerToken, ownerToken),
-          eq(mediawikiAccountCreationLocks.fencingToken, fencingToken),
-        ),
-      );
-  } catch (err) {
-    console.warn("[MediaWiki] Falha ao liberar lock distribuído:", {
-      userId,
-      fencingToken: fencingToken.toString(),
-      err,
-    });
-  }
-}
-
 //Resultado confirmado com api/test-db-clock
 export const postgresClock: LockClock = {
   async nowMs(): Promise<number> {

@@ -1,0 +1,121 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - renewDistributedCreationLock()
+
+start
+
+:Recebe userId, ownerToken,
+fencingToken, ttlMs e signal;
+
+if (signal já está abortado?) then (Sim)
+  :Retorna { ok: false, reason: "lost" };
+  stop
+endif
+
+:Cria renewalTimeoutSignal
+com AbortSignal.timeout();
+
+:Combina os sinais com
+[[combineAbortSignals.svg combineAbortSignals()]];
+
+:Obtém txKey por
+[[getLeaseTxKey.svg getLeaseTxKey()]];
+
+if (combinedSignal já está abortado?) then (Sim)
+  if (signal original foi abortado?) then (Sim)
+    :Resultado = lost;
+  else (Não)
+    :Resultado = transient_error;
+  endif
+else (Não)
+
+  :Calcula statementTimeoutMs;
+
+  :Inicia db.transaction();
+
+  partition "Transação PostgreSQL" {
+    :Configura statement_timeout
+    com set_config();
+
+    if (combinedSignal está abortado?) then (Sim)
+      :Retorna null;
+    else (Não)
+      :Atualiza expiresAt com
+      clock_timestamp() + ttlMs;
+
+      note right
+        Condições do UPDATE:
+        - userId corresponde;
+        - ownerToken corresponde;
+        - fencingToken corresponde;
+        - expiresAt > clock_timestamp().
+      end note
+
+      :Executa RETURNING expiresAtMs;
+      :Retorna primeira linha ou null;
+    endif
+  }
+
+  :Registra rawTxPromise com
+  [[trackRenewalTx.svg trackRenewalTx()]];
+
+  :Adiciona catch() vazio
+  para evitar rejeição não tratada;
+
+  :Aguarda txPromise com
+  [[awaitWithAbortSignal.svg awaitWithAbortSignal()]];
+
+  if (A espera foi rejeitada?) then (Sim)
+
+    if (signal original foi abortado?) then (Sim)
+      :Resultado = lost;
+    else (Não)
+
+      if (Timeout operacional ou
+      [[isTimeoutLikeError.svg isTimeoutLikeError()]]
+      retornou true?) then (Sim)
+        :Registra console.warn de timeout;
+      else (Não)
+        :Registra console.warn
+        de falha transitória;
+      endif
+
+      :Resultado = transient_error;
+    endif
+
+  else (Não)
+
+    if (signal original foi abortado?) then (Sim)
+      :Resultado = lost;
+    else (Não)
+
+      if (renewalTimeoutSignal foi abortado?) then (Sim)
+        :Resultado = transient_error;
+      else (Não)
+
+        if (renewedRow é null?) then (Sim)
+          :Registra console.warn;
+          :Resultado = lost;
+        else (Não)
+
+          :Converte expiresAtMs para Number;
+
+          if (Expiração é finita e maior que zero?) then (Sim)
+            :Resultado = ok;
+            :Armazena nextExpiresAtMs;
+          else (Não)
+            :Registra console.warn;
+            :Resultado = transient_error;
+          endif
+
+        endif
+      endif
+    endif
+  endif
+endif
+
+:Executa cleanup() no finally;
+
+:Retorna resultado;
+
+stop
+@enduml

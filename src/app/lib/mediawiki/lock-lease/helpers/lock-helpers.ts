@@ -1,6 +1,6 @@
+import { db } from "@/app/lib/database/db";
+import { mediawikiAccountFencingCounters } from "@/app/lib/database/schema";
 import { sql } from "drizzle-orm";
-import { db } from "../../database/db";
-import { mediawikiAccountFencingCounters } from "../../database/schema";
 
 export async function allocateNextFencingToken(
   userId: string,

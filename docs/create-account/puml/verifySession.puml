@@ -1,5 +1,5 @@
 @startuml
-title Autenticação — verifySession()
+title app/lib/authorization/dal.ts — verifySession()
 
 start
 

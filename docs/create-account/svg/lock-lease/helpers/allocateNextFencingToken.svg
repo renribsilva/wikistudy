@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1113px" preserveAspectRatio="none" style="width:1003px;height:1113px;" version="1.1" viewBox="0 0 1003 1113" width="1003px" zoomAndPan="magnify"><defs><filter height="300%" id="f15molgnyhtqez" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="700" x="150.5" y="29.2419">app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - allocateNextFencingToken()</text><ellipse cx="381.25" cy="44.5158" fill="#000000" filter="url(#f15molgnyhtqez)" rx="10" ry="10" style="stroke: none; stroke-width: 1.0;"/><path d="M484.75,64.5158 L484.75,180.605 L464.75,184.605 L484.75,188.605 L484.75,304.6941 A0,0 0 0 0 484.75,304.6941 L720.75,304.6941 A0,0 0 0 0 720.75,304.6941 L720.75,74.5158 L710.75,64.5158 L484.75,64.5158 A0,0 0 0 0 484.75,64.5158 " fill="#FBFB77" filter="url(#f15molgnyhtqez)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M710.75,64.5158 L710.75,74.5158 L720.75,74.5158 L710.75,64.5158 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="73" x="490.75" y="83.4129">Parâmetros:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="493.75" y="101.1189"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="41" x="490.75" y="118.8249">userId:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="190" x="490.75" y="136.5309">Identificador do usuário ao qual</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="190" x="490.75" y="154.2369">pertence o contador de fencing.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="493.75" y="171.9429"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="56" x="490.75" y="189.649">executor:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="215" x="490.75" y="207.355">Executor responsável pela operação</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="188" x="490.75" y="225.061">de inserção no banco de dados.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="102" x="490.75" y="242.767">Valor padrão: db.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="493.75" y="260.473"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="52" x="490.75" y="278.179">Retorno:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="98" x="490.75" y="295.8851">Promise&lt;bigint&gt;</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="167" x="297.75" y="166.4329"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="147" x="307.75" y="189.261">Receber userId e executor</text><path d="M481.25,320.1601 L481.25,338.8661 L461.25,342.8661 L481.25,346.8661 L481.25,365.5721 A0,0 0 0 0 481.25,365.5721 L729.25,365.5721 A0,0 0 0 0 729.25,365.5721 L729.25,330.1601 L719.25,320.1601 L481.25,320.1601 A0,0 0 0 0 481.25,320.1601 " fill="#FBFB77" filter="url(#f15molgnyhtqez)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M719.25,320.1601 L719.25,330.1601 L729.25,330.1601 L719.25,320.1601 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="227" x="487.25" y="339.0571">Cria um objeto Date que será utilizado</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="216" x="487.25" y="356.7631">para preencher o campo updatedAt.</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="160" x="301.25" y="324.6941"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="140" x="311.25" y="347.5222">Obter a data e hora atual</text><path d="M508.75,375.5721 L508.75,447.3962 L488.75,451.3962 L508.75,455.3962 L508.75,527.2203 A0,0 0 0 0 508.75,527.2203 L746.75,527.2203 A0,0 0 0 0 746.75,527.2203 L746.75,385.5721 L736.75,375.5721 L508.75,375.5721 A0,0 0 0 0 508.75,375.5721 " fill="#FBFB77" filter="url(#f15molgnyhtqez)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M736.75,375.5721 L736.75,385.5721 L746.75,385.5721 L736.75,375.5721 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="89" x="514.75" y="394.4691">Valores iniciais:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="517.75" y="412.1752"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="45" x="514.75" y="429.8812">- userId</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="169" x="514.75" y="447.5872">- lastFencingToken: BigInt(1)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="103" x="514.75" y="465.2932">- updatedAt: now</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="517.75" y="482.9992"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="171" x="514.75" y="500.7052">Utiliza onConflictDoUpdate()</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="217" x="514.75" y="518.4113">com userId como campo de conflito.</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="215" x="273.75" y="425.0521"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="139" x="283.75" y="447.8802">Inserir registro na tabela</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="195" x="283.75" y="464.2243">mediawikiAccountFencingCounters</text><polygon fill="#FEFECE" filter="url(#f15molgnyhtqez)" points="295.25,547.2203,467.25,547.2203,479.25,559.2203,467.25,571.2203,295.25,571.2203,283.25,559.2203,295.25,547.2203" style="stroke: #A80036; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="172" x="295.25" y="563.4882">Já existe contador para o userId?</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="19" x="264.25" y="555.9973">Sim</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="21" x="479.25" y="555.9973">Não</text><path d="M251,581.2203 L251,644.1913 L231,648.1913 L251,652.1913 L251,715.1624 A0,0 0 0 0 251,715.1624 L498,715.1624 A0,0 0 0 0 498,715.1624 L498,591.2203 L488,581.2203 L251,581.2203 A0,0 0 0 0 251,581.2203 " fill="#FBFB77" filter="url(#f15molgnyhtqez)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M488,581.2203 L488,591.2203 L498,591.2203 L488,581.2203 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="226" x="257" y="600.1173">O incremento é realizado diretamente</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="117" x="257" y="617.8233">no banco de dados:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="260" y="635.5293"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="115" x="257" y="653.2353">lastFencingToken =</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="125" x="257" y="670.9413">lastFencingToken + 1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="260" y="688.6474"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="171" x="257" y="706.3534">Atualiza também updatedAt.</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="221" x="10" y="630.0193"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="201" x="20" y="652.8474">Incrementar lastFencingToken em 1</text><path d="M786,581.2203 L786,599.9263 L766,603.9263 L786,607.9263 L786,626.6323 A0,0 0 0 0 786,626.6323 L991,626.6323 A0,0 0 0 0 991,626.6323 L991,591.2203 L981,581.2203 L786,581.2203 A0,0 0 0 0 786,581.2203 " fill="#FBFB77" filter="url(#f15molgnyhtqez)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M981,581.2203 L981,591.2203 L991,591.2203 L981,581.2203 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="184" x="792" y="600.1173">Este é o primeiro fencingToken</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="139" x="792" y="617.8233">alocado para o usuário.</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="248" x="518" y="585.7542"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="228" x="528" y="608.5823">Criar contador com lastFencingToken = 1</text><polygon fill="#FEFECE" filter="url(#f15molgnyhtqez)" points="381.25,721.1624,393.25,733.1624,381.25,745.1624,369.25,733.1624,381.25,721.1624" style="stroke: #A80036; stroke-width: 1.5;"/><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="169" x="296.75" y="765.1624"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="149" x="306.75" y="787.9905">Retornar lastFencingToken</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="87" x="306.75" y="804.3346">com returning()</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="136" x="313.25" y="837.8506"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="116" x="323.25" y="860.6787">Obter rows[0]?.token</text><polygon fill="#FEFECE" filter="url(#f15molgnyhtqez)" points="310.75,894.1947,451.75,894.1947,463.75,906.1947,451.75,918.1947,310.75,918.1947,298.75,906.1947,310.75,894.1947" style="stroke: #A80036; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="141" x="310.75" y="910.4627">token é undefined ou null?</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="19" x="279.75" y="902.9718">Sim</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="21" x="463.75" y="902.9718">Não</text><path d="M263,928.1947 L263,982.3128 L243,986.3128 L263,990.3128 L263,1044.4308 A0,0 0 0 0 263,1044.4308 L458,1044.4308 A0,0 0 0 0 458,1044.4308 L458,938.1947 L448,928.1947 L263,928.1947 A0,0 0 0 0 263,928.1947 " fill="#FBFB77" filter="url(#f15molgnyhtqez)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M448,928.1947 L448,938.1947 L458,938.1947 L448,928.1947 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="70" x="269" y="947.0917">Mensagem:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="138" x="269" y="964.7978">"Não foi possível alocar</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="101" x="269" y="982.5038">o fencing token."</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="0" x="272" y="1000.2098"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="138" x="269" y="1017.9158">A exceção é propagada</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="174" x="269" y="1035.6218">para quem chamou a função.</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="90" x="153" y="968.1407"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="70" x="163" y="990.9688">Lançar Error</text><ellipse cx="198" cy="1083.2271" fill="#FFFFFF" filter="url(#f15molgnyhtqez)" rx="11" ry="11" style="stroke: #000000; stroke-width: 1.0;"/><ellipse cx="198" cy="1083.2271" fill="#000000" rx="6" ry="6" style="stroke: #7F7F7F; stroke-width: 1.0;"/><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="173" x="478" y="928.1947"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="153" x="488" y="951.0228">Converter token para bigint</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="99" x="488" y="967.3669">com BigInt(token)</text><rect fill="#FEFECE" filter="url(#f15molgnyhtqez)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="165" x="482" y="1015.883"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="145" x="492" y="1038.711">Retornar token convertido</text><ellipse cx="564.5" cy="1091.0233" fill="#FFFFFF" filter="url(#f15molgnyhtqez)" rx="11" ry="11" style="stroke: #000000; stroke-width: 1.0;"/><ellipse cx="564.5" cy="1091.0233" fill="#000000" rx="6" ry="6" style="stroke: #7F7F7F; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="381.25" x2="381.25" y1="54.5158" y2="166.4329"/><polygon fill="#A80036" points="377.25,156.4329,381.25,166.4329,385.25,156.4329,381.25,160.4329" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="381.25" x2="381.25" y1="202.777" y2="324.6941"/><polygon fill="#A80036" points="377.25,314.6941,381.25,324.6941,385.25,314.6941,381.25,318.6941" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="381.25" x2="381.25" y1="361.0382" y2="425.0521"/><polygon fill="#A80036" points="377.25,415.0521,381.25,425.0521,385.25,415.0521,381.25,419.0521" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="283.25" x2="120.5" y1="559.2203" y2="559.2203"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="120.5" x2="120.5" y1="559.2203" y2="630.0193"/><polygon fill="#A80036" points="116.5,620.0193,120.5,630.0193,124.5,620.0193,120.5,624.0193" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="479.25" x2="642" y1="559.2203" y2="559.2203"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="642" x2="642" y1="559.2203" y2="585.7542"/><polygon fill="#A80036" points="638,575.7542,642,585.7542,646,575.7542,642,579.7542" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="120.5" x2="120.5" y1="666.3634" y2="733.1624"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="120.5" x2="369.25" y1="733.1624" y2="733.1624"/><polygon fill="#A80036" points="359.25,729.1624,369.25,733.1624,359.25,737.1624,363.25,733.1624" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="642" x2="642" y1="622.0983" y2="733.1624"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="642" x2="393.25" y1="733.1624" y2="733.1624"/><polygon fill="#A80036" points="403.25,729.1624,393.25,733.1624,403.25,737.1624,399.25,733.1624" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="381.25" x2="381.25" y1="477.7403" y2="547.2203"/><polygon fill="#A80036" points="377.25,537.2203,381.25,547.2203,385.25,537.2203,381.25,541.2203" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="381.25" x2="381.25" y1="745.1624" y2="765.1624"/><polygon fill="#A80036" points="377.25,755.1624,381.25,765.1624,385.25,755.1624,381.25,759.1624" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="381.25" x2="381.25" y1="817.8506" y2="837.8506"/><polygon fill="#A80036" points="377.25,827.8506,381.25,837.8506,385.25,827.8506,381.25,831.8506" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="198" x2="198" y1="1004.4848" y2="1072.2271"/><polygon fill="#A80036" points="194,1062.2271,198,1072.2271,202,1062.2271,198,1066.2271" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="564.5" x2="564.5" y1="980.883" y2="1015.883"/><polygon fill="#A80036" points="560.5,1005.883,564.5,1015.883,568.5,1005.883,564.5,1009.883" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="564.5" x2="564.5" y1="1052.2271" y2="1080.0233"/><polygon fill="#A80036" points="560.5,1070.0233,564.5,1080.0233,568.5,1070.0233,564.5,1074.0233" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="298.75" x2="198" y1="906.1947" y2="906.1947"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="198" x2="198" y1="906.1947" y2="968.1407"/><polygon fill="#A80036" points="194,958.1407,198,968.1407,202,958.1407,198,962.1407" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="463.75" x2="564.5" y1="906.1947" y2="906.1947"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="564.5" x2="564.5" y1="906.1947" y2="928.1947"/><polygon fill="#A80036" points="560.5,918.1947,564.5,928.1947,568.5,918.1947,564.5,922.1947" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="381.25" x2="381.25" y1="874.1947" y2="894.1947"/><polygon fill="#A80036" points="377.25,884.1947,381.25,894.1947,385.25,884.1947,381.25,888.1947" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[b78807e796b97962c5c602b4ba5a53a4]
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - allocateNextFencingToken()
+
+start
+
+:Receber userId e executor;
+
+note right
+  Parâmetros:
+
+  userId:
+  Identificador do usuário ao qual
+  pertence o contador de fencing.
+
+  executor:
+  Executor responsável pela operação
+  de inserção no banco de dados.
+  Valor padrão: db.
+
+  Retorno:
+  Promise<bigint>
+end note
+
+:Obter a data e hora atual;
+
+note right
+  Cria um objeto Date que será utilizado
+  para preencher o campo updatedAt.
+end note
+
+:Inserir registro na tabela
+mediawikiAccountFencingCounters;
+
+note right
+  Valores iniciais:
+
+  - userId
+  - lastFencingToken: BigInt(1)
+  - updatedAt: now
+
+  Utiliza onConflictDoUpdate()
+  com userId como campo de conflito.
+end note
+
+if (Já existe contador para o userId?) then (Sim)
+
+  :Incrementar lastFencingToken em 1;
+
+  note right
+    O incremento é realizado diretamente
+    no banco de dados:
+
+    lastFencingToken =
+    lastFencingToken + 1
+
+    Atualiza também updatedAt.
+  end note
+
+else (Não)
+
+  :Criar contador com lastFencingToken = 1;
+
+  note right
+    Este é o primeiro fencingToken
+    alocado para o usuário.
+  end note
+
+endif
+
+:Retornar lastFencingToken
+com returning();
+
+:Obter rows[0]?.token;
+
+if (token é undefined ou null?) then (Sim)
+
+  :Lançar Error;
+
+  note right
+    Mensagem:
+    "Não foi possível alocar
+    o fencing token."
+
+    A exceção é propagada
+    para quem chamou a função.
+  end note
+
+  stop
+
+else (Não)
+
+  :Converter token para bigint
+  com BigInt(token);
+
+  :Retornar token convertido;
+
+  stop
+
+endif
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>

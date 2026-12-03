@@ -1,0 +1,27 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lease-helpers.ts - waitForPendingLockRenewals()
+
+start
+
+:Recebe userId, ownerToken e fencingToken;
+
+:Obtém key por
+[[getLeaseTxKey.svg getLeaseTxKey()]];
+
+while (Existem transações pendentes?) is (Sim)
+  :Busca o conjunto no Map;
+
+  if (Set inexistente ou vazio?) then (Sim)
+    break
+  else (Não)
+    :Cria array com as promessas
+    usando Array.from(set);
+
+    :Aguarda todas com Promise.allSettled();
+  endif
+endwhile (Não)
+
+:Retorna;
+
+stop
+@enduml

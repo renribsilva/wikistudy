@@ -1,0 +1,51 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - awaitWithAbortSignal()
+
+start
+
+:Recebe promise e abortSignal;
+
+if (abortSignal já está abortado?) then (Sim)
+  :Obtém abortSignal.reason;
+  if (Existe motivo?) then (Sim)
+  else (Não)
+    :Cria DOMException;
+    note right
+      "Operação abortada."
+      Nome: AbortError
+    end note
+  endif
+  :Retorna Promise.reject();
+  stop
+else (Não)
+endif
+
+:Cria uma nova Promise;
+
+:Define onAbort();
+
+note right
+  onAbort():
+  - Obtém abortSignal.reason;
+  - Se não existir, cria DOMException;
+  - Rejeita a Promise.
+end note
+
+:Registra listener de abort
+com once: true;
+
+:Registra promise.then();
+
+if (Promise original foi resolvida?) then (Sim)
+  :Remove listener de abort;
+  :Resolve a nova Promise
+  com o valor recebido;
+else (Não)
+  :Promise original foi rejeitada;
+  :Remove listener de abort;
+  :Rejeita a nova Promise
+  com o erro recebido;
+endif
+
+stop
+@enduml

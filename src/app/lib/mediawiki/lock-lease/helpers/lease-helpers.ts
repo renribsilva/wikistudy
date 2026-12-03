@@ -1,5 +1,10 @@
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "../../database/db";
+import {
+  DistributedLockLostError,
+  LeaseWatchdog,
+  LeaseWatchdogOptions,
+  RenewLockResult,
+} from "../classes-types";
 import {
   CREATION_LOCK_GRACE_MARGIN_MS,
   CREATION_LOCK_TTL_MS,
@@ -7,14 +12,9 @@ import {
   RENEWAL_OPERATION_TIMEOUT_MS,
   RENEWAL_STATEMENT_TIMEOUT_MS,
   WATCHDOG_CHECK_INTERVAL_MS,
-} from "../times";
-import {
-  DistributedLockLostError,
-  LeaseWatchdog,
-  LeaseWatchdogOptions,
-  RenewLockResult,
-} from "./classes-types";
-import { mediawikiAccountCreationLocks } from "../../database/schema";
+} from "../../times";
+import { db } from "@/app/lib/database/db";
+import { mediawikiAccountCreationLocks } from "@/app/lib/database/schema";
 
 const pendingRenewalTransactions = new Map<string, Set<Promise<unknown>>>();
 
@@ -43,22 +43,6 @@ function trackRenewalTx<T>(key: string, txPromise: Promise<T>): Promise<T> {
   });
   set.add(tracked);
   return tracked;
-}
-
-export async function waitForPendingLockRenewals(
-  userId: string,
-  ownerToken: string,
-  fencingToken: bigint,
-): Promise<void> {
-  const key = getLeaseTxKey(userId, ownerToken, fencingToken);
-
-  while (true) {
-    const set = pendingRenewalTransactions.get(key);
-    if (!set || set.size === 0) {
-      return;
-    }
-    await Promise.allSettled(Array.from(set));
-  }
 }
 
 function combineAbortSignals(signals: Array<AbortSignal | undefined>): {
@@ -147,6 +131,36 @@ function awaitWithAbortSignal<T>(
   });
 }
 
+function isTimeoutLikeError(err: unknown): boolean {
+  if (!(err instanceof Error)) {
+    return false;
+  }
+  const code = (err as { code?: unknown }).code;
+  return (
+    err.name === "TimeoutError" ||
+    err.name === "AbortError" ||
+    code === "57014" ||
+    code === "ER_STATEMENT_TIMEOUT" ||
+    code === "PROTOCOL_SEQUENCE_TIMEOUT"
+  );
+}
+
+export async function waitForPendingLockRenewals(
+  userId: string,
+  ownerToken: string,
+  fencingToken: bigint,
+): Promise<void> {
+  const key = getLeaseTxKey(userId, ownerToken, fencingToken);
+
+  while (true) {
+    const set = pendingRenewalTransactions.get(key);
+    if (!set || set.size === 0) {
+      return;
+    }
+    await Promise.allSettled(Array.from(set));
+  }
+}
+
 export function createLeaseWatchdog({
   getLeaseExpiresAtMs,
   getEstimatedDbNowMs,
@@ -225,20 +239,6 @@ export function createLeaseWatchdog({
       clearInterval(watchdogTimer);
     },
   };
-}
-
-function isTimeoutLikeError(err: unknown): boolean {
-  if (!(err instanceof Error)) {
-    return false;
-  }
-  const code = (err as { code?: unknown }).code;
-  return (
-    err.name === "TimeoutError" ||
-    err.name === "AbortError" ||
-    code === "57014" ||
-    code === "ER_STATEMENT_TIMEOUT" ||
-    code === "PROTOCOL_SEQUENCE_TIMEOUT"
-  );
 }
 
 export async function renewDistributedCreationLock(

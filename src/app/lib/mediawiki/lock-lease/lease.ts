@@ -7,7 +7,7 @@ import {
 import {
   DistributedLockLostError,
   LeaseGuard,
-  LockClock,
+  StartLockRenewalLoopOptions,
 } from "./classes-types";
 import {
   createLeaseWatchdog,
@@ -15,14 +15,7 @@ import {
   renewDistributedCreationLock,
   verifyLeaseOwnershipInDb,
   waitForPendingLockRenewals,
-} from "./lease-helpers";
-
-export interface StartLockRenewalLoopOptions {
-  ttlMs?: number;
-  clock: LockClock;
-  /** Expiração efetiva do lock em ms (no relógio do PostgreSQL), obtida na aquisição */
-  initialExpiresAtMs: number;
-}
+} from "./helpers/lease-helpers";
 
 export function startLockRenewalLoop(
   userId: string,

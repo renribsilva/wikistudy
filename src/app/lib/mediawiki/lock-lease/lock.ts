@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { mediawikiAccountCreationLocks } from "@/app/lib/database/schema";
-import { allocateNextFencingToken } from "./lock-helpers";
+import { allocateNextFencingToken } from "./helpers/lock-helpers";
 import { AcquiredLock } from "./classes-types";
 import { CREATION_LOCK_TTL_MS } from "../times";
 
@@ -35,6 +35,10 @@ export async function acquireDistributedCreationLock(
 ): Promise<AcquiredLock> {
   const ownerToken = crypto.randomUUID();
   const nextExpiresAtSql = sql`clock_timestamp() + (${ttlMs} * interval '1 millisecond')`;
+
+  if (!Number.isSafeInteger(ttlMs) || ttlMs <= 0) {
+    throw new Error("TTL do lock deve ser um inteiro positivo.");
+  }
 
   return db.transaction(
     async (tx) => {

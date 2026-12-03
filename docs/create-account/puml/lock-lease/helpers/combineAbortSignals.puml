@@ -1,0 +1,58 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - combineAbortSignals()
+
+start
+
+:Recebe array de AbortSignal;
+
+:Filtra os sinais undefined;
+
+if (Existem sinais ativos?) then (Não)
+  :Cria AbortController;
+  :Retorna signal e cleanup vazio;
+  stop
+else (Sim)
+endif
+
+if (AbortSignal.any disponível?) then (Sim)
+  :Combina os sinais com AbortSignal.any();
+  :Retorna signal combinado e cleanup vazio;
+  stop
+else (Não)
+endif
+
+:Cria AbortController;
+:Inicializa array de listeners;
+
+while (Existem sinais para verificar?) is (Sim)
+  if (Sinal já está abortado?) then (Sim)
+    :Executa onAbort(s);
+    :Aborta o controller com
+    o motivo do sinal de origem;
+    :Remove todos os listeners;
+    :Retorna signal e cleanup vazio;
+    stop
+  else (Não)
+    :Cria handler para o sinal;
+    :Armazena target e handler;
+    :Registra listener de abort;
+  endif
+endwhile (Não)
+
+:Define cleanup para remover
+todos os listeners registrados;
+
+:Retorna signal do controller
+e função cleanup;
+
+stop
+
+note right
+  onAbort(source):
+  - Aborta o controller, se necessário;
+  - Usa source.reason ou
+    DistributedLockLostError;
+  - Remove todos os listeners.
+end note
+
+@enduml

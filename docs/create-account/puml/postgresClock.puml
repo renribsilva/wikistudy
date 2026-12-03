@@ -1,5 +1,5 @@
 @startuml
-title account-services/helpers.ts — postgresClock
+title app/lib/mediawiki/account-services/helpers.ts — postgresClock()
 
 start
 

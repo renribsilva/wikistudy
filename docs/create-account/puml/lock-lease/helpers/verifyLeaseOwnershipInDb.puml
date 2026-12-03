@@ -1,0 +1,45 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - verifyLeaseOwnershipInDb()
+
+start
+
+:Recebe userId, ownerToken e fencingToken;
+
+:Consulta mediawikiAccountCreationLocks;
+
+note right
+  Filtros:
+  - userId corresponde;
+  - expiresAt > clock_timestamp().
+
+  Limite: 1 registro.
+end note
+
+:Obtém o primeiro registro;
+
+if (Registro encontrado?) then (Não)
+  :Retorna false;
+  stop
+else (Sim)
+endif
+
+:Compara current.ownerToken
+com ownerToken;
+
+if (Owner corresponde?) then (Não)
+  :Retorna false;
+  stop
+else (Sim)
+endif
+
+:Converte current.fencingToken
+para BigInt;
+
+if (Fencing token corresponde?) then (Sim)
+  :Retorna true;
+else (Não)
+  :Retorna false;
+endif
+
+stop
+@enduml

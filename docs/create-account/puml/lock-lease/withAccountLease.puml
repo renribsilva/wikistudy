@@ -1,0 +1,201 @@
+@startuml
+title app/lib/mediawiki/lock-lease/with-account.ts - withAccountLease()
+
+start
+
+:Receber userId, fn, clock e ttlMs;
+
+note right
+  Parâmetros:
+
+  userId:
+  Identificador do usuário para o qual
+  será estabelecida a exclusividade.
+
+  fn:
+  Callback responsável por executar
+  a operação protegida, recebendo lease.
+  [[createMediaWikiAccountForUser.svg createMediaWikiAccountForUser(userId, lease)]]
+
+  clock:
+  Referência temporal utilizada
+  no controle da validade do lease.
+
+  ttlMs:
+  Prazo de validade da exclusividade.
+  Valor padrão: CREATION_LOCK_TTL_MS
+  (180.000 ms, 3 minutos).
+end note
+
+:Solicitar exclusividade para o usuário;
+
+note right
+  Executar
+  [[acquireDistributedCreationLock.svg acquireDistributedCreationLock(userId, ttlMs)]]
+end note
+
+if (Exclusividade concedida (lock.acquired)?) then (Não)
+  :Lançar LockNotAcquiredError;
+
+  note right
+    A exclusividade não foi concedida.
+
+    Isso significa que outra operação
+    já possui a concessão para esse
+    mesmo usuário.
+
+    A exceção é propagada para
+    a rota da API POST.
+  end note
+
+  stop
+else (Sim)
+  :Inicializar variáveis de controle;
+
+  note right
+    stopLoop:
+    Referência à função que interrompe
+    o loop de renovação.
+
+    primaryError:
+    Armazena a exceção principal.
+
+    hasPrimaryError:
+    Indica se uma exceção principal
+    já foi registrada.
+  end note
+
+  partition "try - Execução protegida" {
+    :Iniciar renovação periódica da concessão;
+
+    note right
+      [[startLockRenewalLoop.svg Executar startLockRenewalLoop(userId, ownerToken, fencingToken, options)]]
+
+      Recebe:
+      - userId
+      - ownerToken
+      - fencingToken
+      - options:
+        - ttlMs
+        - clock
+        - initialExpiresAtMs
+
+      initialExpiresAtMs recebe:
+      lock.expiresAtMs
+
+      Retorna:
+      - lease (LeaseGuard)
+      - stop
+      - ready
+
+      stop é armazenado em stopLoop.
+
+      ready representa a inicialização
+      assíncrona do controle temporal.
+    end note
+
+    :Aguardar ready;
+
+    :Executar callback fn(lease);
+
+    note right
+      O lease (LeaseGuard) representa
+      a concessão temporária de
+      exclusividade para o usuário.
+
+      Na rota POST, o callback executa:
+      [[createMediaWikiAccountForUser.svg createMediaWikiAccountForUser(userId, lease)]]
+
+      O resultado do callback será
+      retornado por withAccountLease(),
+      após a execução do finally.
+    end note
+  }
+
+  if (O try lançou uma exceção?) then (Sim)
+    :Armazenar err em primaryError;
+    :Definir hasPrimaryError como true;
+  else (Não)
+    :Preservar resultado do callback;
+  endif
+
+  partition "finally - Encerramento" {
+    if (stopLoop foi inicializado?) then (Sim)
+      :Executar stopLoop({ waitForInFlightMs: Infinity });
+
+      note right
+        Interrompe o loop de renovação
+        e aguarda a conclusão das
+        operações de renovação pendentes.
+
+        Infinity indica que a espera
+        não possui limite de tempo.
+      end note
+
+      if (stopLoop lançou exceção?) then (Sim)
+        if (Já existe erro principal?) then (Sim)
+          :Registrar falha secundária no console;
+
+          note right
+            [withAccountLease]
+            Falha ao parar loop de renovação.
+
+            A exceção principal é preservada.
+          end note
+        else (Não)
+          :Armazenar stopErr em primaryError;
+          :Definir hasPrimaryError como true;
+        endif
+      else (Não)
+        :Loop de renovação interrompido
+        e operações pendentes concluídas;
+      endif
+    else (Não)
+      :Não há loop para interromper;
+    endif
+
+    :Executar liberação do lock;
+
+    note right
+      [[releaseDistributedCreationLock.svg Executar releaseDistributedCreationLock(userId, ownerToken, fencingToken)]]
+    end note
+
+    if (A liberação lançou exceção?) then (Sim)
+      if (Já existe erro principal?) then (Sim)
+        :Registrar falha secundária no console;
+
+        note right
+          [withAccountLease]
+          Falha ao liberar lock no final.
+
+          A exceção principal é preservada.
+        end note
+      else (Não)
+        :Propagar releaseErr;
+      endif
+    else (Não)
+      :Lock liberado;
+    endif
+  }
+
+  if (hasPrimaryError?) then (Sim)
+    :Lançar primaryError;
+
+    note right
+      Preserva a exceção principal,
+      inclusive quando o valor lançado
+      é undefined.
+
+      Falhas secundárias de limpeza
+      são registradas no console.
+    end note
+
+    stop
+  else (Não)
+    :Retornar resultado do callback;
+
+    stop
+  endif
+endif
+
+@enduml

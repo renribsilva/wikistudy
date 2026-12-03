@@ -1,0 +1,32 @@
+@startuml
+title app/lib/mediawiki/lock-lease/with-account-helpers.ts - releaseDistributedCreationLock()
+
+start
+
+:Recebe userId, ownerToken e fencingToken;
+
+:Inicia try;
+
+:Executa DELETE em
+mediawikiAccountCreationLocks;
+
+note right
+  Condições:
+  - userId corresponde;
+  - ownerToken corresponde;
+  - fencingToken corresponde.
+end note
+
+if (Exclusão executada sem erro?) then (Sim)
+  :Conclui a liberação;
+else (Não)
+  :Captura o erro;
+  :Registra console.warn com:
+  - userId;
+  - fencingToken convertido para string;
+  - err;
+  :Não propaga o erro;
+endif
+
+stop
+@enduml

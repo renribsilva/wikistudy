@@ -1,0 +1,21 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - hasPendingLockRenewals()
+
+start
+
+:Recebe userId, ownerToken e fencingToken;
+
+:Obtém key por
+[[getLeaseTxKey.svg getLeaseTxKey()]];
+
+:Busca o conjunto de transações
+em pendingRenewalTransactions;
+
+if (Set existe e possui elementos?) then (Sim)
+  :Retorna true;
+else (Não)
+  :Retorna false;
+endif
+
+stop
+@enduml

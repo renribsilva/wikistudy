@@ -20,7 +20,6 @@ import {
   setPendingStatus,
 } from "../pending-account";
 import { executeMediaWikiAccountCreation } from "./account-creation";
-import { acquireDistributedCreationLock } from "@/app/lib/mediawiki/lock-lease/lock";
 import {
   fetchMediaWikiUserIdBestEffort,
   hasCompleteLocalCredentialsSnapshot,
@@ -28,18 +27,10 @@ import {
   normalizePositiveMwUserId,
   parseMediawikiCreationStatus,
   recoverAlreadyCreatedPendingAccount,
-  releaseDistributedCreationLock,
   runWithLease,
 } from "./helpers";
 import { LeaseGuard } from "../classes-types";
-import { CREATION_LOCK_TTL_MS } from "../times";
-import {
-  AcquiredLock,
-  DistributedLockLostError,
-  LockClock,
-  LockNotAcquiredError,
-} from "../lock-lease/classes-types";
-import { startLockRenewalLoop } from "../lock-lease/lease";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
 
 export type FlowResult = {
   status: number;
@@ -52,85 +43,6 @@ type InFlightEntry = {
 };
 
 const inFlightAccountFlows = new Map<string, InFlightEntry>();
-
-export async function withAccountLease<T>(
-  userId: string,
-  fn: (lease: LeaseGuard) => Promise<T>,
-  clock: LockClock,
-  ttlMs = CREATION_LOCK_TTL_MS,
-): Promise<T> {
-  const lock: AcquiredLock = await acquireDistributedCreationLock(
-    userId,
-    ttlMs,
-  );
-
-  if (!lock.acquired) {
-    throw new LockNotAcquiredError();
-  }
-
-  let stopLoop:
-    | ((stopOptions?: { waitForInFlightMs?: number }) => Promise<void>)
-    | undefined;
-  let primaryError: unknown;
-  let hasPrimaryError = false;
-
-  try {
-    const { lease, stop, ready } = startLockRenewalLoop(
-      userId,
-      lock.ownerToken,
-      lock.fencingToken,
-      {
-        ttlMs,
-        clock,
-        initialExpiresAtMs: lock.expiresAtMs,
-      },
-    );
-    stopLoop = stop;
-
-    await ready;
-    return await fn(lease);
-  } catch (err) {
-    primaryError = err;
-    hasPrimaryError = true;
-    throw err;
-  } finally {
-    if (stopLoop) {
-      try {
-        await stopLoop({ waitForInFlightMs: Infinity });
-      } catch (stopErr) {
-        if (!hasPrimaryError) {
-          primaryError = stopErr;
-          hasPrimaryError = true;
-        } else {
-          console.error(
-            "[withAccountLease] Falha ao parar loop de renovação:",
-            stopErr,
-          );
-        }
-      }
-    }
-
-    try {
-      await releaseDistributedCreationLock(
-        userId,
-        lock.ownerToken,
-        lock.fencingToken,
-      );
-    } catch (releaseErr) {
-      if (!hasPrimaryError) {
-        throw releaseErr;
-      }
-      console.error(
-        "[withAccountLease] Falha ao liberar lock no final:",
-        releaseErr,
-      );
-    }
-
-    if (hasPrimaryError) {
-      throw primaryError;
-    }
-  }
-}
 
 export async function executeCreateAccountFlow(
   userId: string,

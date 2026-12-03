@@ -1,0 +1,16 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lease-helpers.ts - getLeaseTxKey()
+
+start
+
+:Recebe userId, ownerToken e fencingToken;
+
+:Converte fencingToken para string;
+
+:Concatena os três valores,
+separados por ":";
+
+:Retorna a chave resultante;
+
+stop
+@enduml

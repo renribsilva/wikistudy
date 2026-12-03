@@ -1,5 +1,5 @@
 @startuml
-title app/lib/mediawiki/lock-lease/lock-helpers.ts - allocateNextFencingToken()
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - allocateNextFencingToken()
 
 start
 

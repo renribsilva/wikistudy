@@ -1,0 +1,46 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lease-helpers.ts - trackRenewalTx()
+
+start
+
+:Recebe key e txPromise;
+
+:Busca o conjunto de transações
+associado à key;
+
+if (O conjunto existe?) then (Sim)
+else (Não)
+  :Cria um novo Set;
+  :Armazena o Set no Map
+  usando key;
+endif
+
+:Cria tracked a partir de txPromise
+com finally();
+
+note right
+  Quando txPromise termina,
+  executa a limpeza:
+end note
+
+:Busca novamente o conjunto
+associado à key;
+
+if (O conjunto ainda existe?) then (Sim)
+  :Remove tracked do conjunto;
+
+  if (O conjunto ficou vazio?) then (Sim)
+    :Remove key do Map;
+  else (Não)
+    :Mantém o conjunto no Map;
+  endif
+else (Não)
+  :Não realiza limpeza adicional;
+endif
+
+:Adiciona tracked ao conjunto;
+
+:Retorna tracked;
+
+stop
+@enduml

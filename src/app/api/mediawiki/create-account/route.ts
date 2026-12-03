@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
-import {
-  createMediaWikiAccountForUser,
-  withAccountLease,
-} from "@/app/lib/mediawiki/account-services/account-service";
+import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/account-services/account-service";
 import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
 import { postgresClock } from "@/app/lib/mediawiki/account-services/helpers";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
 
 export async function POST() {
   try {
@@ -19,7 +18,7 @@ export async function POST() {
     );
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {
-    if (typeof err === "object" && err !== null && "digest" in err) {
+    if (isRedirectError(err)) {
       throw err;
     }
 
@@ -35,19 +34,7 @@ export async function POST() {
       );
     }
 
-    if (err instanceof Error) {
-      console.error("[POST /api/mediawiki/create-account]", {
-        name: err.name,
-        message: err.message,
-        stack: err.stack,
-        cause: err.cause,
-      });
-    } else {
-      console.error(
-        "[POST /api/mediawiki/create-account] Erro desconhecido:",
-        err,
-      );
-    }
+    console.error("[POST /api/mediawiki/create-account]", err);
 
     return NextResponse.json(
       { ok: false, error: "Erro interno ao processar a conta na wiki." },

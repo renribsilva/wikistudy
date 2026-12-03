@@ -1,0 +1,41 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - isTimeoutLikeError()
+
+start
+
+:Recebe err;
+
+if (err é instância de Error?) then (Não)
+  :Retorna false;
+  stop
+else (Sim)
+endif
+
+:Obtém err.code;
+
+if (err.name é TimeoutError ou AbortError?) then (Sim)
+  :Retorna true;
+  stop
+else (Não)
+endif
+
+if (err.code é 57014?) then (Sim)
+  :Retorna true;
+  stop
+else (Não)
+endif
+
+if (err.code é ER_STATEMENT_TIMEOUT?) then (Sim)
+  :Retorna true;
+  stop
+else (Não)
+endif
+
+if (err.code é PROTOCOL_SEQUENCE_TIMEOUT?) then (Sim)
+  :Retorna true;
+else (Não)
+  :Retorna false;
+endif
+
+stop
+@enduml

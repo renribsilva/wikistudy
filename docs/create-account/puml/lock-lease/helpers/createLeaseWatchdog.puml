@@ -1,0 +1,80 @@
+@startuml
+title app/lib/mediawiki/lock-lease/helpers/lock-helpers.ts - createLeaseWatchdog()
+
+start
+
+:Recebe as opções:
+- getLeaseExpiresAtMs;
+- getEstimatedDbNowMs;
+- isRenewing;
+- isInactive;
+- onExpire;
+
+:Inicializa renewalStartedPerfMs = null;
+:Inicializa renewalTimeoutId = null;
+:Inicializa expired = false;
+
+:Define clearRenewalTimeout();
+
+note right
+  - Se renewalTimeoutId não for null:
+    - Executa clearTimeout();
+    - Define renewalTimeoutId = null.
+end note
+
+:Define triggerExpire();
+
+note right
+  - Ignora se expired ou inactive;
+  - Define expired = true;
+  - Limpa renewalStartedPerfMs;
+  - Chama clearRenewalTimeout();
+  - Limpa watchdogTimer;
+  - Executa onExpire().
+end note
+
+:Define evaluate();
+
+note right
+  - Ignora se expired ou inactive;
+  - Obtém performance.now();
+  - Verifica timeout da renovação;
+  - Obtém horário estimado do DB
+    ou Date.now();
+  - Verifica margem de segurança
+    do lease;
+  - Se alguma condição for atingida,
+    chama triggerExpire().
+end note
+
+:Inicia watchdogTimer com
+setInterval(evaluate, WATCHDOG_CHECK_INTERVAL_MS);
+
+:Executa watchdogTimer.unref();
+
+:Retorna objeto LeaseWatchdog
+com os métodos disponíveis;
+
+note right
+  onRenewalStart():
+  - Ignora se expired ou inactive;
+  - Registra performance.now();
+  - Chama clearRenewalTimeout();
+  - Cria timeout de confirmação;
+  - Se o prazo acabar e ainda estiver
+    renovando, chama triggerExpire();
+  - Executa unref() no timeout.
+
+  onRenewalEnd():
+  - Define renewalStartedPerfMs = null;
+  - Chama clearRenewalTimeout().
+
+  stop():
+  - Define expired = true;
+  - Define renewalStartedPerfMs = null;
+  - Chama clearRenewalTimeout();
+  - Limpa watchdogTimer.
+end note
+
+stop
+@enduml
