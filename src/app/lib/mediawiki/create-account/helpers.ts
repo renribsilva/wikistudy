@@ -6,21 +6,22 @@ import {
 import { db } from "@/app/lib/database/db";
 import { and, eq, sql } from "drizzle-orm";
 import { FlowResult, LeaseGuard } from "../classes-types";
-import { decryptMwPassword } from "../pw-crypto";
-import { verifyNewlyCreatedMediaWikiAccount } from "./account-verification";
+import { decryptMwPassword } from "../auth-account/pw-crypto";
 import {
   fetchMediaWikiUserId,
   grantSysopGroupToColab,
+  hasSysopGroupInMediaWiki,
   loginBureaucratSession,
-} from "../mw-create-account-api";
+  lookupMediaWikiUser,
+} from "../auth-account/mw-bureau";
 import { persistAccountAndSyncRole } from "./account-persistence";
-import { MW_API_URL, parseMediaWikiJsonResponse, USER_AGENT } from "../mw-http";
-import { MW_REQUEST_TIMEOUT_MS, STALE_CREATING_MS } from "../times";
+import { STALE_CREATING_MS } from "../times";
 import {
   DistributedLockLostError,
   LockClock,
 } from "../lock-lease/classes-types";
 import { DbTransaction } from "./classes-types";
+import { verifyNewlyCreatedMediaWikiAccount } from "./helpers/account-flow-helpers";
 
 export async function runWithLease<T>(
   lease: LeaseGuard,
@@ -185,7 +186,7 @@ export async function isCreatingStaleWithLease(
       .where(
         and(
           eq(mediawikiAccountCreationLocks.userId, userId),
-          sql`${mediawikiAccountCreationLocks.expiresAt} > now()`,
+          sql`${mediawikiAccountCreationLocks.expiresAt} > clock_timestamp()`,
         ),
       )
       .for("update")
@@ -306,39 +307,93 @@ export async function recoverAlreadyCreatedPendingAccount(
     }
 
     const pendingMwUserId = extractPendingMwUserId(pendingAccount);
-    const fetchedMwUserId = await fetchMediaWikiUserIdBestEffort(
-      normalizedUsername,
-      lease,
-      `recoverAlreadyCreatedPendingAccount:${userId}`,
-    );
+    let mwUserId: number | null = null;
 
-    if (
-      pendingMwUserId !== null &&
-      fetchedMwUserId !== null &&
-      pendingMwUserId !== fetchedMwUserId
-    ) {
-      console.error(
-        "[MediaWiki] Divergência crítica entre mwUserId pendente e retornado pelo MediaWiki. Abortando recuperação:",
-        {
-          userId,
-          mwUsername: normalizedUsername,
-          pendingMwUserId,
-          fetchedMwUserId,
-        },
+    if (pendingMwUserId !== null) {
+      const identityLookup = await runWithLease(
+        lease,
+        () => lookupMediaWikiUser(normalizedUsername, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
       );
 
-      return {
-        status: 409,
-        body: {
-          ok: false,
-          error:
-            "A identidade da conta no MediaWiki diverge do registro pendente. A concessão de permissões foi bloqueada.",
-          authenticated: false,
-        },
-      };
-    }
+      if (identityLookup.status === "inconclusive") {
+        console.warn(
+          "[MediaWiki] Consulta de identidade inconclusiva no recovery; abortando recuperação:",
+          {
+            userId,
+            mwUsername: normalizedUsername,
+            pendingMwUserId,
+            reason: identityLookup.error,
+            fencingToken: lease.fencingToken.toString(),
+          },
+        );
 
-    const mwUserId: number | null = fetchedMwUserId ?? pendingMwUserId;
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error:
+              "Não foi possível confirmar a identidade da conta no MediaWiki para concluir a recuperação.",
+            authenticated: false,
+          },
+        };
+      }
+
+      if (identityLookup.status !== "found" || identityLookup.userId === null) {
+        console.warn(
+          "[MediaWiki] Identidade da conta não confirmada via lookup no recovery; abortando recuperação:",
+          {
+            userId,
+            mwUsername: normalizedUsername,
+            pendingMwUserId,
+            lookupStatus: identityLookup.status,
+            fetchedMwUserId:
+              identityLookup.status === "found" ? identityLookup.userId : null,
+            fencingToken: lease.fencingToken.toString(),
+          },
+        );
+
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error:
+              "Não foi possível confirmar o identificador da conta no MediaWiki para validar o registro pendente.",
+            authenticated: false,
+          },
+        };
+      }
+
+      if (identityLookup.userId !== pendingMwUserId) {
+        console.error(
+          "[MediaWiki] Divergência crítica entre mwUserId pendente e retornado pelo MediaWiki. Abortando recuperação:",
+          {
+            userId,
+            mwUsername: normalizedUsername,
+            pendingMwUserId,
+            fetchedMwUserId: identityLookup.userId,
+          },
+        );
+
+        return {
+          status: 409,
+          body: {
+            ok: false,
+            error:
+              "A identidade da conta no MediaWiki diverge do registro pendente. A concessão de permissões foi bloqueada.",
+            authenticated: false,
+          },
+        };
+      }
+
+      mwUserId = identityLookup.userId;
+    } else {
+      mwUserId = await fetchMediaWikiUserIdBestEffort(
+        normalizedUsername,
+        lease,
+        `recoverAlreadyCreatedPendingAccount:${userId}`,
+      );
+    }
 
     const bureaucratCookieJar = new Map<string, string>();
     const bureaucratLogin = await runWithLease(
@@ -505,96 +560,6 @@ export async function fetchMediaWikiUserIdBestEffort(
   }
 }
 
-export async function hasSysopGroupInMediaWiki(
-  username: string,
-  leaseSignal: AbortSignal,
-): Promise<{ ok: true; hasSysop: boolean } | { ok: false; error: string }> {
-  const url = new URL(MW_API_URL);
-  url.searchParams.set("action", "query");
-  url.searchParams.set("list", "users");
-  url.searchParams.set("ususers", username);
-  url.searchParams.set("usprop", "groups");
-  url.searchParams.set("format", "json");
-  url.searchParams.set("formatversion", "2");
-
-  const res = await fetch(url.toString(), {
-    method: "GET",
-    headers: { "User-Agent": USER_AGENT },
-    cache: "no-store",
-    signal: createRequestSignal(leaseSignal),
-  });
-
-  if (!res.ok) {
-    return {
-      ok: false,
-      error: `Falha ao consultar grupos do usuário no MediaWiki (HTTP ${res.status}).`,
-    };
-  }
-
-  const parsed = await parseMediaWikiJsonResponse(
-    res,
-    "consultar grupos do usuário no MediaWiki",
-  );
-  if (!parsed.ok) {
-    return { ok: false, error: parsed.error };
-  }
-
-  const data = parsed.data as {
-    query?: {
-      users?: Array<{
-        missing?: boolean;
-        groups?: string[];
-      }>;
-    };
-  };
-
-  const mwUser = data?.query?.users?.[0];
-  if (!mwUser || mwUser.missing) {
-    return {
-      ok: false,
-      error: `Usuário "${username}" não encontrado ao verificar grupos no MediaWiki.`,
-    };
-  }
-
-  const groups = Array.isArray(mwUser.groups) ? mwUser.groups : [];
-  return { ok: true, hasSysop: groups.includes("sysop") };
-}
-
-export function createRequestSignal(leaseSignal: AbortSignal): AbortSignal {
-  const timeoutSignal = AbortSignal.timeout(MW_REQUEST_TIMEOUT_MS);
-  if (typeof AbortSignal.any === "function") {
-    return AbortSignal.any([timeoutSignal, leaseSignal]);
-  }
-
-  const controller = new AbortController();
-
-  const onAbort = (sourceSignal: AbortSignal) => {
-    if (!controller.signal.aborted) {
-      controller.abort(sourceSignal.reason ?? new DistributedLockLostError());
-    }
-    timeoutSignal.removeEventListener("abort", handleTimeoutAbort);
-    leaseSignal.removeEventListener("abort", handleLeaseAbort);
-  };
-
-  const handleTimeoutAbort = () => onAbort(timeoutSignal);
-  const handleLeaseAbort = () => onAbort(leaseSignal);
-
-  if (timeoutSignal.aborted) {
-    handleTimeoutAbort();
-    return controller.signal;
-  }
-
-  if (leaseSignal.aborted) {
-    handleLeaseAbort();
-    return controller.signal;
-  }
-
-  timeoutSignal.addEventListener("abort", handleTimeoutAbort, { once: true });
-  leaseSignal.addEventListener("abort", handleLeaseAbort, { once: true });
-
-  return controller.signal;
-}
-
 export async function assertLeaseTokenActiveInTx(
   tx: DbTransaction,
   userId: string,
@@ -612,7 +577,7 @@ export async function assertLeaseTokenActiveInTx(
     .where(
       and(
         eq(mediawikiAccountCreationLocks.userId, userId),
-        sql`${mediawikiAccountCreationLocks.expiresAt} > now()`,
+        sql`${mediawikiAccountCreationLocks.expiresAt} > clock_timestamp()`,
       ),
     )
     .for("update")

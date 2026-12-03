@@ -1,0 +1,141 @@
+@startuml
+title executeCreateAccountFlow()
+
+start
+
+:[[runWithLease.svg runWithLease()]](confirmDbBefore);
+
+:Consulta mediawikiAccounts;
+
+if (Conta existente?) then (sim)
+
+  :Verifica credenciais com\n[[verifyExistingMediaWikiAccount.svg verifyExistingMediaWikiAccount()]];
+
+  if (Autenticação falhou?) then (sim)
+    :Retorna erro de verificação;
+    stop
+  endif
+
+  :Obtém mwUserId existente com\n[[normalizePositiveMwUserId.svg normalizePositiveMwUserId()]]\nou consulta com\n[[fetchMediaWikiUserIdBestEffort.svg fetchMediaWikiUserIdBestEffort()]];
+
+  :[[runWithLease.svg runWithLease()]](\n[[persistAccountAndSyncRole.svg persistAccountAndSyncRole()]]);
+
+  if (Persistência falhou?) then (sim)
+    :Retorna erro de persistência;
+    stop
+  endif
+
+  :[[runWithLease.svg runWithLease()]](\n[[clearPendingMediaWikiAccount.svg clearPendingMediaWikiAccount()]]);
+
+  :Retorna 200\nalreadyExists = true\nauthenticated = true;
+
+  stop
+endif
+
+:Consulta mediawikiAccountPending;
+
+:Interpreta status com\n[[parseMediawikiCreationStatus.svg parseMediawikiCreationStatus()]];
+
+if (Existe pendência com status inválido?) then (sim)
+  :Registra erro;
+  :Retorna 500;
+  stop
+endif
+
+if (Status CREATING?) then (sim)
+  :[[runWithLease.svg runWithLease()]](\n[[isCreatingStaleWithLease.svg isCreatingStaleWithLease()]]);
+else (não)
+  :creatingIsStale = false;
+endif
+
+:Verifica credenciais locais com\n[[hasCompleteLocalCredentialsSnapshot.svg hasCompleteLocalCredentialsSnapshot()]];
+
+if (Existe pendência?) then (sim)
+
+  switch (Status da pendência?)
+
+    case (CREATING)
+      if (Criação não está obsoleta?) then (sim)
+        :Retorna 409\nCriação em andamento;
+        stop
+      endif
+
+    case (CREATED)
+      if (Credenciais completas?) then (sim)
+        :[[recoverAlreadyCreatedPendingAccount.svg recoverAlreadyCreatedPendingAccount()]];
+        stop
+      endif
+
+    case (FAILED)
+      :[[runWithLease.svg runWithLease()]](\n[[setPendingStatus.svg setPendingStatus()]](PREPARED));
+
+      if (Reset falhou?) then (sim)
+        :Retorna 500;
+        stop
+      endif
+
+    case (UNKNOWN)
+    case (PREPARED)
+      :Continua;
+  endswitch
+
+endif
+
+:Calcula shouldDelegateReconcileToCreation;
+
+if (Deve delegar reconciliação?) then (sim)
+  :prepared = undefined;
+else (não)
+  :[[runWithLease.svg runWithLease()]](\n[[preparePendingMediaWikiAccount.svg preparePendingMediaWikiAccount()]]);
+
+  if (Preparação falhou?) then (sim)
+    :Retorna erro da preparação;
+    stop
+  endif
+endif
+
+:[[executeMediaWikiAccountCreation.svg executeMediaWikiAccountCreation()]];
+
+if (Criação ou recuperação falhou?) then (sim)
+  :Retorna erro da criação;
+  stop
+endif
+
+:Extrai username, password,\nalreadyVerified e recovered;
+
+:Obtém mwUserId com\n[[normalizePositiveMwUserId.svg normalizePositiveMwUserId()]]\nou consulta com\n[[fetchMediaWikiUserIdBestEffort.svg fetchMediaWikiUserIdBestEffort()]];
+
+if (alreadyVerified?) then (sim)
+  :Pula verificação de autenticação;
+else (não)
+  :[[runWithLease.svg runWithLease()]](\n[[verifyNewlyCreatedMediaWikiAccount.svg verifyNewlyCreatedMediaWikiAccount()]]);
+
+  if (Autenticação falhou?) then (sim)
+    :Retorna erro de verificação;
+    stop
+  endif
+endif
+
+:[[runWithLease.svg runWithLease()]](\n[[persistAccountAndSyncRole.svg persistAccountAndSyncRole()]]);
+
+if (Persistência falhou?) then (sim)
+  :Retorna erro de persistência;
+  stop
+endif
+
+:[[runWithLease.svg runWithLease()]](\n[[clearPendingMediaWikiAccount.svg clearPendingMediaWikiAccount()]]);
+
+:Retorna 201\nalreadyExists = false\nauthenticated = true;
+
+stop
+
+note right
+  Em qualquer ponto do fluxo:
+  DistributedLockLostError
+  é capturado pelo catch externo
+  e convertido em resposta HTTP 409.
+
+  Outros erros são propagados.
+end note
+
+@enduml

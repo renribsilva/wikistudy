@@ -1,104 +1,19 @@
 // Verifica se as credenciais do MediaWiki estão operacionais.
 import "server-only";
 
+import { MW_REQUEST_TIMEOUT_MS } from "../times";
+import { MwLoginResult } from "./classes-types";
 import {
   buildCookieHeader,
   extractCookieHeader,
-  isTimeoutOrAbortError,
+  handleResponseReadFailure,
   MW_API_URL,
   parseMediaWikiJsonResponse,
   USER_AGENT,
 } from "./mw-http";
-import { MW_REQUEST_TIMEOUT_MS } from "./times";
-
-export type MwLoginResult =
-  | { ok: true }
-  | { ok: false; status: number; error: string };
-
-const LEASE_ABORT_ERROR_MESSAGE =
-  "Operação cancelada porque o bloqueio de criação foi perdido ou expirado.";
-
-function createCombinedSignal(
-  timeoutMs: number,
-  externalSignal?: AbortSignal,
-): AbortSignal {
-  const timeoutSignal = AbortSignal.timeout(timeoutMs);
-
-  if (!externalSignal) {
-    return timeoutSignal;
-  }
-
-  if (typeof AbortSignal.any === "function") {
-    return AbortSignal.any([timeoutSignal, externalSignal]);
-  }
-
-  const controller = new AbortController();
-
-  const cleanup = () => {
-    timeoutSignal.removeEventListener("abort", handleTimeoutAbort);
-    externalSignal.removeEventListener("abort", handleExternalAbort);
-  };
-
-  const handleTimeoutAbort = () => {
-    if (!controller.signal.aborted) {
-      controller.abort(timeoutSignal.reason);
-    }
-    cleanup();
-  };
-
-  const handleExternalAbort = () => {
-    if (!controller.signal.aborted) {
-      controller.abort(
-        externalSignal.reason ?? new Error(LEASE_ABORT_ERROR_MESSAGE),
-      );
-    }
-    cleanup();
-  };
-
-  if (timeoutSignal.aborted) {
-    handleTimeoutAbort();
-    return controller.signal;
-  }
-
-  if (externalSignal.aborted) {
-    handleExternalAbort();
-    return controller.signal;
-  }
-
-  timeoutSignal.addEventListener("abort", handleTimeoutAbort, {
-    once: true,
-  });
-
-  externalSignal.addEventListener("abort", handleExternalAbort, {
-    once: true,
-  });
-
-  return controller.signal;
-}
-
-function handleResponseReadFailure(
-  externalSignal: AbortSignal | undefined,
-  requestSignal: AbortSignal,
-  context: string,
-): MwLoginResult {
-  if (externalSignal?.aborted) {
-    throw new DOMException("Operação cancelada.", "AbortError");
-  }
-
-  if (requestSignal.aborted && isTimeoutOrAbortError(requestSignal.reason)) {
-    return {
-      ok: false,
-      status: 504,
-      error: `Tempo limite ao ${context} no MediaWiki.`,
-    };
-  }
-
-  return {
-    ok: false,
-    status: 502,
-    error: `Falha de comunicação ao ${context} no MediaWiki.`,
-  };
-}
+import { createCombinedSignal } from "./helpers/auth-helpers";
+import { isTimeoutOrAbortError } from "./helpers/mw-http-helpers";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
 
 export async function verifyMediaWikiCredentials(
   username: string,
@@ -106,11 +21,7 @@ export async function verifyMediaWikiCredentials(
   externalSignal?: AbortSignal,
 ): Promise<MwLoginResult> {
   if (externalSignal?.aborted) {
-    return {
-      ok: false,
-      status: 409,
-      error: LEASE_ABORT_ERROR_MESSAGE,
-    };
+    throw new DistributedLockLostError();
   }
 
   const cookieJar = new Map<string, string>();
@@ -139,7 +50,7 @@ export async function verifyMediaWikiCredentials(
     });
   } catch (err) {
     if (externalSignal?.aborted) {
-      throw new DOMException("Operação cancelada.", "AbortError");
+      throw new DistributedLockLostError();
     }
 
     const timeout = isTimeoutOrAbortError(err);
@@ -154,7 +65,7 @@ export async function verifyMediaWikiCredentials(
   }
 
   if (externalSignal?.aborted) {
-    throw new DOMException("Operação cancelada.", "AbortError");
+    throw new DistributedLockLostError();
   }
 
   extractCookieHeader(tokenRes, cookieJar);
@@ -172,13 +83,23 @@ export async function verifyMediaWikiCredentials(
     "obter token de autenticação",
   );
 
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   if (parsedToken.ok === false) {
     if (parsedToken.failure === "transport") {
-      return handleResponseReadFailure(
+      const readFailure = handleResponseReadFailure(
         externalSignal,
         tokenSignal,
         "obter token de autenticação",
       );
+
+      if (externalSignal?.aborted) {
+        throw new DistributedLockLostError();
+      }
+
+      return readFailure;
     }
 
     return {
@@ -203,7 +124,7 @@ export async function verifyMediaWikiCredentials(
   }
 
   if (externalSignal?.aborted) {
-    throw new DOMException("Operação cancelada.", "AbortError");
+    throw new DistributedLockLostError();
   }
 
   const formBody = new URLSearchParams({
@@ -237,7 +158,7 @@ export async function verifyMediaWikiCredentials(
     });
   } catch (err) {
     if (externalSignal?.aborted) {
-      throw new DOMException("Operação cancelada.", "AbortError");
+      throw new DistributedLockLostError();
     }
 
     const timeout = isTimeoutOrAbortError(err);
@@ -252,7 +173,7 @@ export async function verifyMediaWikiCredentials(
   }
 
   if (externalSignal?.aborted) {
-    throw new DOMException("Operação cancelada.", "AbortError");
+    throw new DistributedLockLostError();
   }
 
   extractCookieHeader(loginRes, cookieJar);
@@ -270,13 +191,23 @@ export async function verifyMediaWikiCredentials(
     "autenticar conta no MediaWiki",
   );
 
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   if (parsedLogin.ok === false) {
     if (parsedLogin.failure === "transport") {
-      return handleResponseReadFailure(
+      const readFailure = handleResponseReadFailure(
         externalSignal,
         loginSignal,
         "autenticar conta",
       );
+
+      if (externalSignal?.aborted) {
+        throw new DistributedLockLostError();
+      }
+
+      return readFailure;
     }
 
     return {
@@ -330,6 +261,10 @@ export async function verifyMediaWikiCredentials(
       error:
         "A sessão autenticada no MediaWiki não corresponde ao usuário esperado.",
     };
+  }
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
   }
 
   console.info("[MediaWiki] Autenticação confirmada:", username);

@@ -1,0 +1,40 @@
+@startuml
+title createMediaWikiAccountForUser()
+
+start
+
+:lease.throwIfLostLocally();
+
+:activeEntry = inFlightAccountFlows.get(userId);
+
+if (Existe entrada ativa\ncom o mesmo fencingToken?) then (sim)
+  :Aguarda activeEntry.promise;
+  :lease.throwIfLostLocally();
+  :Retorna resultado compartilhado;
+  stop
+endif
+
+:promise = [[executeCreateAccountFlow.svg executeCreateAccountFlow()]];
+
+:Cria entry com fencingToken e promise;
+:inFlightAccountFlows.set(userId, entry);
+
+:Aguarda promise;
+
+if (A entrada atual ainda é entry?) then (sim)
+  :inFlightAccountFlows.delete(userId);
+else (não)
+  :Mantém entrada atual;
+endif
+
+:Retorna resultado;
+
+stop
+
+note right
+  Se a promise rejeitar, o erro é propagado.
+  O finally executa a verificação da entrada
+  e a remoção condicional antes da propagação.
+end note
+
+@enduml

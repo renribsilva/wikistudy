@@ -8,17 +8,13 @@ import {
   mediawikiAccounts,
 } from "@/app/lib/database/schema";
 import {
-  verifyExistingMediaWikiAccount,
-  verifyNewlyCreatedMediaWikiAccount,
-} from "./account-verification";
-import {
   clearPendingMediaWikiAccount,
   persistAccountAndSyncRole,
 } from "./account-persistence";
 import {
   preparePendingMediaWikiAccount,
   setPendingStatus,
-} from "../pending-account";
+} from "./account-pending";
 import { executeMediaWikiAccountCreation } from "./account-creation";
 import {
   fetchMediaWikiUserIdBestEffort,
@@ -31,6 +27,15 @@ import {
 } from "./helpers";
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
+import {
+  verifyExistingMediaWikiAccount,
+  verifyNewlyCreatedMediaWikiAccount,
+} from "./helpers/account-flow-helpers";
+import {
+  grantSysopGroupToColab,
+  hasSysopGroupInMediaWiki,
+  loginBureaucratSession,
+} from "../auth-account/mw-bureau";
 
 export type FlowResult = {
   status: number;
@@ -43,6 +48,36 @@ type InFlightEntry = {
 };
 
 const inFlightAccountFlows = new Map<string, InFlightEntry>();
+
+export async function createMediaWikiAccountForUser(
+  userId: string,
+  lease: LeaseGuard,
+): Promise<FlowResult> {
+  lease.throwIfLostLocally();
+
+  const activeEntry = inFlightAccountFlows.get(userId);
+  if (activeEntry && activeEntry.fencingToken === lease.fencingToken) {
+    const result = await activeEntry.promise;
+    lease.throwIfLostLocally();
+    return result;
+  }
+
+  const promise = executeCreateAccountFlow(userId, lease);
+  const entry: InFlightEntry = {
+    fencingToken: lease.fencingToken,
+    promise,
+  };
+
+  inFlightAccountFlows.set(userId, entry);
+
+  try {
+    return await promise;
+  } finally {
+    if (inFlightAccountFlows.get(userId) === entry) {
+      inFlightAccountFlows.delete(userId);
+    }
+  }
+}
 
 export async function executeCreateAccountFlow(
   userId: string,
@@ -87,6 +122,96 @@ export async function executeCreateAccountFlow(
             authenticated: false,
           },
         };
+      }
+
+      const bureaucratCookieJar = new Map<string, string>();
+      const bureaucratLogin = await runWithLease(
+        lease,
+        () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (bureaucratLogin.ok === false) {
+        return {
+          status: bureaucratLogin.status,
+          body: {
+            ok: false,
+            error: bureaucratLogin.error,
+            authenticated: false,
+            ...(bureaucratLogin.details !== undefined
+              ? { details: bureaucratLogin.details }
+              : {}),
+          },
+        };
+      }
+
+      const initialGroupsCheck = await runWithLease(
+        lease,
+        () =>
+          hasSysopGroupInMediaWiki(existingAccount.mwUsername, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (initialGroupsCheck.ok === false) {
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error: initialGroupsCheck.error,
+            authenticated: false,
+          },
+        };
+      }
+
+      if (!initialGroupsCheck.hasSysop) {
+        const sysopGrant = await runWithLease(
+          lease,
+          () =>
+            grantSysopGroupToColab(
+              existingAccount.mwUsername,
+              bureaucratCookieJar,
+              lease.signal,
+            ),
+          { confirmDbBefore: true, confirmDbAfter: true },
+        );
+
+        if (sysopGrant.ok === false) {
+          return {
+            status: 502,
+            body: {
+              ok: false,
+              error: sysopGrant.error,
+              authenticated: false,
+              ...(sysopGrant.details !== undefined
+                ? { details: sysopGrant.details }
+                : {}),
+            },
+          };
+        }
+
+        const confirmedGroupsCheck = await runWithLease(
+          lease,
+          () =>
+            hasSysopGroupInMediaWiki(existingAccount.mwUsername, lease.signal),
+          { confirmDbBefore: true, confirmDbAfter: true },
+        );
+
+        if (
+          confirmedGroupsCheck.ok === false ||
+          !confirmedGroupsCheck.hasSysop
+        ) {
+          return {
+            status: 502,
+            body: {
+              ok: false,
+              error:
+                confirmedGroupsCheck.ok === false
+                  ? confirmedGroupsCheck.error
+                  : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
+              authenticated: false,
+            },
+          };
+        }
       }
 
       const existingMwUserId = normalizePositiveMwUserId(
@@ -394,65 +519,5 @@ export async function executeCreateAccountFlow(
       };
     }
     throw err;
-  }
-}
-
-/**
-- Executa o fluxo de criação de uma conta MediaWiki para um usuário,
-- evitando execuções duplicadas dentro da mesma instância da aplicação.
- *
-- Utiliza o mapa `inFlightAccountFlows` para compartilhar a Promise de uma
-- operação já em andamento quando ela pertence ao mesmo usuário e utiliza
-- o mesmo fencing token.
- *
-- Caso não exista uma operação compatível, inicia uma nova execução e
-- registra sua Promise no mapa para permitir o compartilhamento com
-- chamadas concorrentes.
- *
-- A entrada é removida do mapa ao término da execução, desde que ainda
-- corresponda à entrada registrada por esta chamada. Isso evita que uma
-- operação anterior remova o registro de uma operação mais recente.
- *
-- @param userId - Identificador do usuário para o qual a conta MediaWiki será criada.
-- @param lease - Lease que autoriza a execução e fornece o fencing token utilizado
--                para identificar a geração atual da operação.
- *
-- @returns Uma Promise com o resultado do fluxo de criação da conta.
- *
-- @throws Caso o lease tenha sido perdido localmente antes da execução ou
--         durante a espera por uma operação compartilhada.
- *
-- @remarks
-- O compartilhamento de Promises é restrito à instância atual da aplicação.
-- A exclusividade entre diferentes instâncias é responsabilidade do lease
-- distribuído, não deste mecanismo em memória.
- */
-export async function createMediaWikiAccountForUser(
-  userId: string,
-  lease: LeaseGuard,
-): Promise<FlowResult> {
-  lease.throwIfLostLocally();
-
-  const activeEntry = inFlightAccountFlows.get(userId);
-  if (activeEntry && activeEntry.fencingToken === lease.fencingToken) {
-    const result = await activeEntry.promise;
-    lease.throwIfLostLocally();
-    return result;
-  }
-
-  const promise = executeCreateAccountFlow(userId, lease);
-  const entry: InFlightEntry = {
-    fencingToken: lease.fencingToken,
-    promise,
-  };
-
-  inFlightAccountFlows.set(userId, entry);
-
-  try {
-    return await promise;
-  } finally {
-    if (inFlightAccountFlows.get(userId) === entry) {
-      inFlightAccountFlows.delete(userId);
-    }
   }
 }

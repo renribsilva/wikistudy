@@ -3,94 +3,23 @@ import "server-only";
 import { and, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import {
-  mediawikiAccountCreationLocks,
-  mediawikiAccountPending,
   mediawikiAccounts,
   type UserRole,
   users,
 } from "@/app/lib/database/schema";
-import { encryptMwPassword } from "@/app/lib/mediawiki/pw-crypto";
+import { encryptMwPassword } from "@/app/lib/mediawiki/auth-account/pw-crypto";
 import { updateSession } from "../../session/session-cryto";
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
-import { DbTransaction } from "./classes-types";
 import { assertLeaseTokenActiveInTx } from "./helpers";
+import {
+  deletePendingAccountInsideTx,
+  normalizeMwUserIdToBigInt,
+} from "./helpers/account-persist-helpers";
 
 export type PersistAccountResult =
   | { ok: true; role: UserRole }
   | { ok: false; status: number; error: string };
-
-function normalizeMwUserIdToBigInt(
-  rawUserId: number | bigint | null | undefined,
-): bigint | null {
-  if (typeof rawUserId === "bigint") {
-    return rawUserId > BigInt(0) ? rawUserId : null;
-  }
-
-  if (typeof rawUserId === "number") {
-    return Number.isSafeInteger(rawUserId) && rawUserId > 0
-      ? BigInt(rawUserId)
-      : null;
-  }
-
-  return null;
-}
-
-async function deletePendingAccountInsideTx(
-  tx: DbTransaction,
-  userId: string,
-  lease: LeaseGuard,
-): Promise<void> {
-  await assertLeaseTokenActiveInTx(tx, userId, lease);
-
-  const [activeLock] = await tx
-    .select({
-      fencingToken: mediawikiAccountCreationLocks.fencingToken,
-    })
-    .from(mediawikiAccountCreationLocks)
-    .where(
-      and(
-        eq(mediawikiAccountCreationLocks.userId, userId),
-        sql`${mediawikiAccountCreationLocks.expiresAt} > now()`,
-      ),
-    )
-    .for("update")
-    .limit(1);
-
-  if (!activeLock || BigInt(activeLock.fencingToken) !== lease.fencingToken) {
-    throw new DistributedLockLostError();
-  }
-
-  // Garante que nunca apagaremos uma pendência criada/assumida por um fencingToken mais recente
-  const [newerPending] = await tx
-    .select({
-      lastFencingToken: mediawikiAccountPending.lastFencingToken,
-    })
-    .from(mediawikiAccountPending)
-    .where(eq(mediawikiAccountPending.userId, userId))
-    .for("update")
-    .limit(1);
-
-  if (
-    newerPending?.lastFencingToken !== null &&
-    newerPending?.lastFencingToken !== undefined &&
-    BigInt(newerPending.lastFencingToken) > lease.fencingToken
-  ) {
-    throw new DistributedLockLostError();
-  }
-
-  await tx
-    .delete(mediawikiAccountPending)
-    .where(
-      and(
-        eq(mediawikiAccountPending.userId, userId),
-        or(
-          isNull(mediawikiAccountPending.lastFencingToken),
-          lte(mediawikiAccountPending.lastFencingToken, lease.fencingToken),
-        ),
-      ),
-    );
-}
 
 export async function clearPendingMediaWikiAccount(
   userId: string,

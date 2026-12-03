@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
-import { reactivateMediaWikiAccount } from "@/app/lib/mediawiki/account-services/account-reactivation";
+import { reactivateMediaWikiAccount } from "@/app/lib/mediawiki/manage-account/account-reactivation";
 import { updateSession } from "@/app/lib/session/session-cryto";
 
 export async function POST() {

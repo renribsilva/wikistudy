@@ -1,21 +1,14 @@
 import "server-only";
 
-import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
-import {
-  mediawikiAccountCreationLocks,
-  mediawikiAccountPending,
-} from "@/app/lib/database/schema";
 import {
   buildCookieHeader,
   extractCookieHeader,
-  isTimeoutOrAbortError,
   MW_API_URL,
   parseMediaWikiJsonResponse,
   USER_AGENT,
-} from "@/app/lib/mediawiki/mw-http";
-import { verifyMediaWikiCredentials } from "@/app/lib/mediawiki/mw-auth";
-import { decryptMwPassword } from "@/app/lib/mediawiki/pw-crypto";
+} from "@/app/lib/mediawiki/auth-account/mw-http";
+import { verifyMediaWikiCredentials } from "@/app/lib/mediawiki/auth-account/mw-auth";
+import { decryptMwPassword } from "@/app/lib/mediawiki/auth-account/pw-crypto";
 import {
   findPendingAccountByUserId,
   persistPendingStatusOrThrow,
@@ -23,20 +16,29 @@ import {
   recordPendingStatusBestEffort,
   resolveValidatedPreparedAccount,
   updatePendingAccountUsernameInDb,
-} from "@/app/lib/mediawiki/pending-account";
+} from "@/app/lib/mediawiki/create-account/account-pending";
 import {
-  fetchMediaWikiUserId,
   grantSysopGroupToColab,
   isExplicitCreationRejection,
   isUsernameAlreadyExistsError,
   loginBureaucratSession,
   lookupMediaWikiUser,
   resolveCanonicalUsername,
-} from "@/app/lib/mediawiki/mw-create-account-api";
+} from "@/app/lib/mediawiki/auth-account/mw-bureau";
 import { LeaseGuard } from "../classes-types";
-import { STALE_CREATING_MS } from "../times";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
-import { createRequestSignal } from "./helpers";
+import { isTimeoutOrAbortError } from "../auth-account/helpers/mw-http-helpers";
+import { createRequestSignal } from "../auth-account/helpers/auth-helpers";
+import {
+  ensureSysopAndReconcileAccount,
+  extractSnapshotFencingToken,
+  extractSnapshotMwUserId,
+  fetchMediaWikiUserIdBestEffort,
+  hasMissingLocalCredentialsSnapshot,
+  isStaleCreatingSnapshot,
+  normalizeMediaWikiUsernameForComparison,
+  runExternalWithLease,
+} from "./helpers/account-creation-helpers";
 
 export type CreatedMwAccount = {
   username: string;
@@ -54,255 +56,6 @@ export const inFlightAccountCreations = new Map<
   string,
   Promise<CreateMwAccountResult>
 >();
-
-function parseFencingToken(candidate: unknown): bigint | null {
-  if (typeof candidate === "bigint") {
-    return candidate > BigInt(0) ? candidate : null;
-  }
-
-  if (typeof candidate === "number") {
-    if (!Number.isSafeInteger(candidate) || candidate <= 0) {
-      return null;
-    }
-    return BigInt(candidate);
-  }
-
-  if (typeof candidate === "string") {
-    const trimmed = candidate.trim();
-    if (!/^\d+$/.test(trimmed)) {
-      return null;
-    }
-    try {
-      const parsed = BigInt(trimmed);
-      return parsed > BigInt(0) ? parsed : null;
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
-}
-
-function extractSnapshotFencingToken(snapshot: unknown): bigint | null {
-  if (!snapshot || typeof snapshot !== "object") {
-    return null;
-  }
-  const record = snapshot as {
-    fencingToken?: unknown;
-    leaseFencingToken?: unknown;
-    lockFencingToken?: unknown;
-  };
-  return parseFencingToken(
-    record.fencingToken ?? record.leaseFencingToken ?? record.lockFencingToken,
-  );
-}
-
-async function reconcilePendingAccountAsCreatedInTx(
-  userId: string,
-  username: string,
-  lease: LeaseGuard,
-): Promise<void> {
-  lease.throwIfLostLocally();
-
-  await db.transaction(async (tx) => {
-    lease.throwIfLostLocally();
-
-    const lockRows = await tx
-      .select({
-        fencingToken: mediawikiAccountCreationLocks.fencingToken,
-      })
-      .from(mediawikiAccountCreationLocks)
-      .where(
-        and(
-          eq(mediawikiAccountCreationLocks.userId, userId),
-          sql`${mediawikiAccountCreationLocks.expiresAt} > now()`,
-        ),
-      )
-      .for("update")
-      .limit(1);
-
-    lease.throwIfLostLocally();
-
-    const activeToken = parseFencingToken(lockRows[0]?.fencingToken);
-    if (!activeToken || activeToken !== lease.fencingToken) {
-      throw new DistributedLockLostError();
-    }
-
-    const updatedRows = await tx
-      .update(mediawikiAccountPending)
-      .set({
-        mwUsername: username,
-        status: "CREATED",
-        lastFencingToken: lease.fencingToken,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(mediawikiAccountPending.userId, userId),
-          or(
-            isNull(mediawikiAccountPending.lastFencingToken),
-            lte(mediawikiAccountPending.lastFencingToken, lease.fencingToken),
-          ),
-        ),
-      )
-      .returning({ userId: mediawikiAccountPending.userId });
-
-    if (updatedRows.length === 0) {
-      throw new DistributedLockLostError();
-    }
-  });
-}
-
-async function runExternalWithLease<T>(
-  lease: LeaseGuard,
-  operation: () => Promise<T>,
-  options?: { confirmDbBefore?: boolean; confirmDbAfter?: boolean },
-): Promise<T> {
-  lease.throwIfLostLocally();
-  if (options?.confirmDbBefore) {
-    await lease.assertActiveInDb();
-  }
-
-  try {
-    const result = await operation();
-    lease.throwIfLostLocally();
-    if (options?.confirmDbAfter) {
-      await lease.assertActiveInDb();
-    }
-    return result;
-  } catch (err) {
-    if (err instanceof DistributedLockLostError || lease.signal.aborted) {
-      throw new DistributedLockLostError();
-    }
-    lease.throwIfLostLocally();
-    throw err;
-  }
-}
-
-async function fetchMediaWikiUserIdBestEffort(
-  username: string,
-  lease: LeaseGuard,
-): Promise<number | null> {
-  try {
-    return await runExternalWithLease(
-      lease,
-      () => fetchMediaWikiUserId(username, lease.signal),
-      { confirmDbAfter: true },
-    );
-  } catch (err) {
-    if (err instanceof DistributedLockLostError || lease.signal.aborted) {
-      throw new DistributedLockLostError();
-    }
-    console.warn(
-      "[MediaWiki] Falha não bloqueante ao obter mwUserId; prosseguindo com null:",
-      {
-        username,
-        fencingToken: lease.fencingToken.toString(),
-        error: err instanceof Error ? err.message : String(err),
-      },
-    );
-    return null;
-  }
-}
-
-function isStaleCreatingSnapshot(
-  snapshot: unknown,
-  currentFencingToken?: bigint,
-): boolean {
-  if (!snapshot || typeof snapshot !== "object") {
-    return false;
-  }
-  const record = snapshot as {
-    status?: unknown;
-    updatedAt?: unknown;
-    createdAt?: unknown;
-  };
-  if (record.status !== "CREATING") {
-    return false;
-  }
-
-  const snapshotToken = extractSnapshotFencingToken(snapshot);
-  if (
-    snapshotToken !== null &&
-    currentFencingToken !== undefined &&
-    currentFencingToken > snapshotToken
-  ) {
-    return true;
-  }
-
-  const rawDate = record.updatedAt ?? record.createdAt;
-  if (!rawDate) {
-    return false;
-  }
-
-  const timestamp =
-    rawDate instanceof Date
-      ? rawDate.getTime()
-      : typeof rawDate === "string" || typeof rawDate === "number"
-        ? new Date(rawDate).getTime()
-        : Number.NaN;
-
-  if (Number.isNaN(timestamp)) {
-    return false;
-  }
-
-  return Date.now() - timestamp >= STALE_CREATING_MS;
-}
-
-function hasMissingLocalCredentialsSnapshot(snapshot: unknown): boolean {
-  if (!snapshot || typeof snapshot !== "object") {
-    return false;
-  }
-  const record = snapshot as {
-    status?: unknown;
-    mwUsername?: unknown;
-    mwPasswordEncrypted?: unknown;
-  };
-  const hasUsername =
-    typeof record.mwUsername === "string" &&
-    record.mwUsername.trim().length > 0;
-  const hasEncryptedPassword =
-    typeof record.mwPasswordEncrypted === "string" &&
-    record.mwPasswordEncrypted.trim().length > 0;
-
-  return (
-    (record.status === "CREATED" || record.status === "UNKNOWN") &&
-    (!hasUsername || !hasEncryptedPassword)
-  );
-}
-
-function normalizeMediaWikiUsernameForComparison(username: string): string {
-  const collapsed = username.trim().replace(/_/g, " ").replace(/\s+/g, " ");
-  if (!collapsed) {
-    return "";
-  }
-  return collapsed.charAt(0).toUpperCase() + collapsed.slice(1);
-}
-
-function extractSnapshotMwUserId(snapshot: unknown): number | null {
-  if (!snapshot || typeof snapshot !== "object") {
-    return null;
-  }
-  const record = snapshot as { mwUserId?: unknown; mw_user_id?: unknown };
-  const candidate = record.mwUserId ?? record.mw_user_id;
-  if (
-    typeof candidate === "number" &&
-    Number.isSafeInteger(candidate) &&
-    candidate > 0
-  ) {
-    return candidate;
-  }
-  if (typeof candidate === "string") {
-    const trimmed = candidate.trim();
-    if (/^\d+$/.test(trimmed)) {
-      const parsed = Number(trimmed);
-      if (Number.isSafeInteger(parsed) && parsed > 0) {
-        return parsed;
-      }
-    }
-  }
-  return null;
-}
 
 export async function executeMediaWikiAccountCreation(
   userId: string,
@@ -396,6 +149,7 @@ export async function executeMediaWikiAccountCreation(
 
   if (shouldReconcile && pendingSnapshot) {
     const sourceStatus = String(pendingSnapshot.status ?? "UNKNOWN");
+    const priorMwUserId = extractSnapshotMwUserId(pendingSnapshot);
     const persistedUsername =
       typeof pendingSnapshot.mwUsername === "string" &&
       pendingSnapshot.mwUsername.trim().length > 0
@@ -442,34 +196,24 @@ export async function executeMediaWikiAccountCreation(
 
         if (priorAuthCheck.ok) {
           console.info(
-            `[MediaWiki] Conta anterior reconciliada com credencial própria a partir de estado ${sourceStatus}:`,
+            `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
             {
               userId,
               username: persistedUsername,
+              priorMwUserId,
               fencingToken: lease.fencingToken.toString(),
               snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
             },
           );
-          await reconcilePendingAccountAsCreatedInTx(
+
+          return await ensureSysopAndReconcileAccount({
             userId,
-            persistedUsername,
+            username: persistedUsername,
+            password: persistedPassword,
+            expectedMwUserId: priorMwUserId,
             lease,
-          );
-
-          const mwUserId = await fetchMediaWikiUserIdBestEffort(
-            persistedUsername,
-            lease,
-          );
-
-          return {
-            ok: true,
-            account: {
-              username: persistedUsername,
-              password: persistedPassword,
-              mwUserId,
-              alreadyVerified: true,
-            },
-          };
+            logContext: `priorAuthCheck:${sourceStatus}`,
+          });
         }
       }
 
@@ -487,34 +231,24 @@ export async function executeMediaWikiAccountCreation(
 
         if (currentAuthCheck.ok) {
           console.info(
-            `[MediaWiki] Conta da preparação atual reconciliada a partir de estado ${sourceStatus}:`,
+            `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
             {
               userId,
               username: requestedUsername,
+              priorMwUserId,
               fencingToken: lease.fencingToken.toString(),
               snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
             },
           );
-          await reconcilePendingAccountAsCreatedInTx(
+
+          return await ensureSysopAndReconcileAccount({
             userId,
-            requestedUsername,
+            username: requestedUsername,
+            password,
+            expectedMwUserId: priorMwUserId,
             lease,
-          );
-
-          const mwUserId = await fetchMediaWikiUserIdBestEffort(
-            requestedUsername,
-            lease,
-          );
-
-          return {
-            ok: true,
-            account: {
-              username: requestedUsername,
-              password,
-              mwUserId,
-              alreadyVerified: true,
-            },
-          };
+            logContext: `currentAuthCheck:${sourceStatus}`,
+          });
         }
       }
 
@@ -529,7 +263,6 @@ export async function executeMediaWikiAccountCreation(
       const normalizedPersistedUsername = persistedUsername
         ? normalizeMediaWikiUsernameForComparison(persistedUsername)
         : "";
-      const priorMwUserId = extractSnapshotMwUserId(pendingSnapshot);
 
       for (const candidate of candidates) {
         const lookup = await runExternalWithLease(
@@ -992,26 +725,13 @@ export async function executeMediaWikiAccountCreation(
     );
 
     if (verified.ok) {
-      await reconcilePendingAccountAsCreatedInTx(
+      return await ensureSysopAndReconcileAccount({
         userId,
-        resolvedUsername,
+        username: resolvedUsername,
+        password,
         lease,
-      );
-
-      const mwUserId = await fetchMediaWikiUserIdBestEffort(
-        resolvedUsername,
-        lease,
-      );
-
-      return {
-        ok: true,
-        account: {
-          username: resolvedUsername,
-          password,
-          mwUserId,
-          alreadyVerified: true,
-        },
-      };
+        logContext: "usernameAlreadyExists:verified",
+      });
     }
 
     const latestPending = await runExternalWithLease(

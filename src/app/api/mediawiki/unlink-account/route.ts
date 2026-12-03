@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
-import { disconnectMediaWikiAccount } from "@/app/lib/mediawiki/account-services/account-disconnection";
+import { disconnectMediaWikiAccount } from "@/app/lib/mediawiki/manage-account/account-disconnection";
 import { updateSession } from "@/app/lib/session/session-cryto";
 
 export async function POST() {

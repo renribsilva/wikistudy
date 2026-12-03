@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
-import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/account-services/account-service";
+import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/create-account/account-flow";
 import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
-import { postgresClock } from "@/app/lib/mediawiki/account-services/helpers";
+import { postgresClock } from "@/app/lib/mediawiki/create-account/helpers";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
 

@@ -3,13 +3,17 @@ import "server-only";
 import {
   buildCookieHeader,
   extractCookieHeader,
-  isTimeoutOrAbortError,
   MW_API_URL,
   parseMediaWikiJsonResponse,
   USER_AGENT,
-} from "@/app/lib/mediawiki/mw-http";
-import { DistributedLockLostError } from "./lock-lease/classes-types";
-import { createRequestSignal } from "./account-services/helpers";
+} from "@/app/lib/mediawiki/auth-account/mw-http";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
+import { createRequestSignal } from "./helpers/auth-helpers";
+import { isTimeoutOrAbortError } from "./helpers/mw-http-helpers";
+
+export type HasSysopGroupResult =
+  | { ok: true; hasSysop: boolean }
+  | { ok: false; error: string; inconclusive: boolean };
 
 export function isUsernameAlreadyExistsError(createaccount?: {
   status?: string;
@@ -77,6 +81,10 @@ export async function fetchMediaWikiUserId(
   username: string,
   leaseSignal: AbortSignal,
 ): Promise<number | null> {
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   const userQueryUrl = new URL(MW_API_URL);
   userQueryUrl.searchParams.set("action", "query");
   userQueryUrl.searchParams.set("list", "users");
@@ -84,13 +92,19 @@ export async function fetchMediaWikiUserId(
   userQueryUrl.searchParams.set("format", "json");
   userQueryUrl.searchParams.set("formatversion", "2");
 
+  const requestSignal = createRequestSignal(leaseSignal);
+
   try {
     const res = await fetch(userQueryUrl.toString(), {
       method: "GET",
       headers: { "User-Agent": USER_AGENT },
       cache: "no-store",
-      signal: createRequestSignal(leaseSignal),
+      signal: requestSignal,
     });
+
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
 
     if (!res.ok) {
       console.warn(
@@ -104,11 +118,25 @@ export async function fetchMediaWikiUserId(
       res,
       "consultar userid de conta existente",
     );
+
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
     if (!parsed.ok) {
-      console.warn("[MediaWiki] Falha ao parsear resposta de list=users:", {
-        username,
-        error: parsed.error,
-      });
+      const isReadTimeout =
+        requestSignal.aborted && isTimeoutOrAbortError(requestSignal.reason);
+
+      console.warn(
+        isReadTimeout
+          ? "[MediaWiki] Timeout durante leitura da resposta de list=users:"
+          : "[MediaWiki] Falha ao parsear resposta de list=users:",
+        {
+          username,
+          timeout: isReadTimeout,
+          error: parsed.error,
+        },
+      );
       return null;
     }
 
@@ -126,15 +154,28 @@ export async function fetchMediaWikiUserId(
       return null;
     }
 
-    return typeof mwUser.userid === "number" ? mwUser.userid : null;
+    const userId = mwUser.userid;
+
+    return typeof userId === "number" &&
+      Number.isSafeInteger(userId) &&
+      userId > 0
+      ? userId
+      : null;
   } catch (err) {
     if (leaseSignal.aborted) {
       throw new DistributedLockLostError();
     }
-    console.warn("[MediaWiki] Erro ao consultar userid via list=users:", {
-      username,
-      err,
-    });
+    const isTimeout = isTimeoutOrAbortError(err);
+    console.warn(
+      isTimeout
+        ? "[MediaWiki] Timeout ao consultar userid via list=users:"
+        : "[MediaWiki] Erro ao consultar userid via list=users:",
+      {
+        username,
+        timeout: isTimeout,
+        err,
+      },
+    );
     return null;
   }
 }
@@ -145,6 +186,10 @@ export async function loginBureaucratSession(
 ): Promise<
   { ok: true } | { ok: false; status: number; error: string; details?: unknown }
 > {
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   const bureaucratUsername = process.env.MW_BUREAUCRAT_USERNAME?.trim();
   const bureaucratPassword = process.env.MW_BUREAUCRAT_PASSWORD;
 
@@ -164,13 +209,15 @@ export async function loginBureaucratSession(
   loginTokenUrl.searchParams.set("format", "json");
   loginTokenUrl.searchParams.set("formatversion", "2");
 
+  const tokenSignal = createRequestSignal(leaseSignal);
+
   let loginTokenRes: Response;
   try {
     loginTokenRes = await fetch(loginTokenUrl.toString(), {
       method: "GET",
       headers: { "User-Agent": USER_AGENT },
       cache: "no-store",
-      signal: createRequestSignal(leaseSignal),
+      signal: tokenSignal,
     });
   } catch (fetchErr) {
     if (leaseSignal.aborted) {
@@ -184,6 +231,10 @@ export async function loginBureaucratSession(
         ? "Tempo limite esgotado ao obter token de login do burocrata."
         : "Falha de rede ao obter token de login do burocrata.",
     };
+  }
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
   }
 
   extractCookieHeader(loginTokenRes, cookieJar);
@@ -200,11 +251,21 @@ export async function loginBureaucratSession(
     loginTokenRes,
     "obter token de login do burocrata",
   );
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   if (!parsedLoginToken.ok) {
+    const isReadTimeout =
+      tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason);
+
     return {
       ok: false,
-      status: 502,
-      error: parsedLoginToken.error,
+      status: isReadTimeout ? 504 : 502,
+      error: isReadTimeout
+        ? "Tempo limite esgotado ao ler token de login do burocrata."
+        : parsedLoginToken.error,
     };
   }
 
@@ -222,6 +283,10 @@ export async function loginBureaucratSession(
     };
   }
 
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   const loginBody = new URLSearchParams({
     action: "login",
     lgname: bureaucratUsername,
@@ -232,6 +297,7 @@ export async function loginBureaucratSession(
   });
 
   const cookieHeaderBeforeLogin = buildCookieHeader(cookieJar);
+  const loginSignal = createRequestSignal(leaseSignal);
 
   let loginRes: Response;
   try {
@@ -244,7 +310,7 @@ export async function loginBureaucratSession(
       },
       body: loginBody.toString(),
       cache: "no-store",
-      signal: createRequestSignal(leaseSignal),
+      signal: loginSignal,
     });
   } catch (fetchErr) {
     if (leaseSignal.aborted) {
@@ -258,6 +324,10 @@ export async function loginBureaucratSession(
         ? "Tempo limite esgotado ao autenticar burocrata no MediaWiki."
         : "Falha de rede ao autenticar burocrata no MediaWiki.",
     };
+  }
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
   }
 
   extractCookieHeader(loginRes, cookieJar);
@@ -274,11 +344,21 @@ export async function loginBureaucratSession(
     loginRes,
     "autenticar burocrata",
   );
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   if (!parsedLogin.ok) {
+    const isReadTimeout =
+      loginSignal.aborted && isTimeoutOrAbortError(loginSignal.reason);
+
     return {
       ok: false,
-      status: 502,
-      error: parsedLogin.error,
+      status: isReadTimeout ? 504 : 502,
+      error: isReadTimeout
+        ? "Tempo limite esgotado ao ler resposta de autenticação do burocrata."
+        : parsedLogin.error,
     };
   }
 
@@ -297,6 +377,10 @@ export async function loginBureaucratSession(
     };
   }
 
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   return { ok: true };
 }
 
@@ -305,6 +389,10 @@ export async function grantSysopGroupToColab(
   cookieJar: Map<string, string>,
   leaseSignal: AbortSignal,
 ): Promise<{ ok: true } | { ok: false; error: string; details?: unknown }> {
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   const authedCookieHeader = buildCookieHeader(cookieJar);
 
   const tokenUrl = new URL(MW_API_URL);
@@ -313,6 +401,8 @@ export async function grantSysopGroupToColab(
   tokenUrl.searchParams.set("type", "userrights");
   tokenUrl.searchParams.set("format", "json");
   tokenUrl.searchParams.set("formatversion", "2");
+
+  const tokenSignal = createRequestSignal(leaseSignal);
 
   let tokenRes: Response;
   try {
@@ -323,7 +413,7 @@ export async function grantSysopGroupToColab(
         ...(authedCookieHeader ? { Cookie: authedCookieHeader } : {}),
       },
       cache: "no-store",
-      signal: createRequestSignal(leaseSignal),
+      signal: tokenSignal,
     });
   } catch (fetchErr) {
     if (leaseSignal.aborted) {
@@ -336,6 +426,10 @@ export async function grantSysopGroupToColab(
         ? "Tempo limite esgotado ao obter token userrights para colab."
         : "Falha de rede ao obter token userrights para colab.",
     };
+  }
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
   }
 
   extractCookieHeader(tokenRes, cookieJar);
@@ -351,8 +445,21 @@ export async function grantSysopGroupToColab(
     tokenRes,
     "obter token userrights para colab",
   );
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   if (!parsedToken.ok) {
-    return { ok: false, error: parsedToken.error };
+    const isReadTimeout =
+      tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason);
+
+    return {
+      ok: false,
+      error: isReadTimeout
+        ? "Tempo limite esgotado ao ler token userrights para colab."
+        : parsedToken.error,
+    };
   }
 
   const rightsToken = (
@@ -367,6 +474,10 @@ export async function grantSysopGroupToColab(
     };
   }
 
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   const formBody = new URLSearchParams({
     action: "userrights",
     user: targetUsername,
@@ -375,6 +486,8 @@ export async function grantSysopGroupToColab(
     format: "json",
     formatversion: "2",
   });
+
+  const rightsSignal = createRequestSignal(leaseSignal);
 
   let rightsRes: Response;
   try {
@@ -389,7 +502,7 @@ export async function grantSysopGroupToColab(
       },
       body: formBody.toString(),
       cache: "no-store",
-      signal: createRequestSignal(leaseSignal),
+      signal: rightsSignal,
     });
   } catch (fetchErr) {
     if (leaseSignal.aborted) {
@@ -402,6 +515,10 @@ export async function grantSysopGroupToColab(
         ? "Tempo limite esgotado ao atribuir grupo sysop ao colab no MediaWiki."
         : "Falha de rede ao atribuir grupo sysop ao colab no MediaWiki.",
     };
+  }
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
   }
 
   extractCookieHeader(rightsRes, cookieJar);
@@ -417,8 +534,21 @@ export async function grantSysopGroupToColab(
     rightsRes,
     "atribuir grupo sysop ao colab",
   );
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   if (!parsedRights.ok) {
-    return { ok: false, error: parsedRights.error };
+    const isReadTimeout =
+      rightsSignal.aborted && isTimeoutOrAbortError(rightsSignal.reason);
+
+    return {
+      ok: false,
+      error: isReadTimeout
+        ? "Tempo limite esgotado ao ler resposta de atribuição do grupo sysop ao colab."
+        : parsedRights.error,
+    };
   }
 
   const rightsData = parsedRights.data as {
@@ -436,6 +566,10 @@ export async function grantSysopGroupToColab(
     };
   }
 
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   const groupsUrl = new URL(MW_API_URL);
   groupsUrl.searchParams.set("action", "query");
   groupsUrl.searchParams.set("list", "users");
@@ -445,6 +579,7 @@ export async function grantSysopGroupToColab(
   groupsUrl.searchParams.set("formatversion", "2");
 
   const groupsCookieHeader = buildCookieHeader(cookieJar);
+  const groupsSignal = createRequestSignal(leaseSignal);
 
   let groupsRes: Response;
   try {
@@ -455,7 +590,7 @@ export async function grantSysopGroupToColab(
         ...(groupsCookieHeader ? { Cookie: groupsCookieHeader } : {}),
       },
       cache: "no-store",
-      signal: createRequestSignal(leaseSignal),
+      signal: groupsSignal,
     });
   } catch (fetchErr) {
     if (leaseSignal.aborted) {
@@ -468,6 +603,10 @@ export async function grantSysopGroupToColab(
         ? "Tempo limite esgotado ao confirmar grupo sysop do usuário no MediaWiki."
         : "Falha de rede ao confirmar grupo sysop do usuário no MediaWiki.",
     };
+  }
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
   }
 
   extractCookieHeader(groupsRes, cookieJar);
@@ -483,8 +622,21 @@ export async function grantSysopGroupToColab(
     groupsRes,
     "confirmar grupo sysop do usuário",
   );
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   if (!parsedGroups.ok) {
-    return { ok: false, error: parsedGroups.error };
+    const isReadTimeout =
+      groupsSignal.aborted && isTimeoutOrAbortError(groupsSignal.reason);
+
+    return {
+      ok: false,
+      error: isReadTimeout
+        ? "Tempo limite esgotado ao ler grupos do usuário no MediaWiki."
+        : parsedGroups.error,
+    };
   }
 
   const groupsData = parsedGroups.data as {
@@ -492,7 +644,7 @@ export async function grantSysopGroupToColab(
       users?: Array<{
         name?: string;
         missing?: boolean;
-        groups?: string[];
+        groups?: unknown;
       }>;
     };
     error?: { code?: string; info?: string };
@@ -517,7 +669,18 @@ export async function grantSysopGroupToColab(
     };
   }
 
-  const groups = Array.isArray(mwUser.groups) ? mwUser.groups : [];
+  if (
+    !Array.isArray(mwUser.groups) ||
+    !mwUser.groups.every((group): group is string => typeof group === "string")
+  ) {
+    return {
+      ok: false,
+      error: `Resposta de grupos inválida ou incompleta para "${targetUsername}".`,
+      details: groupsData,
+    };
+  }
+
+  const groups = mwUser.groups;
   if (!groups.includes("sysop")) {
     return {
       ok: false,
@@ -528,6 +691,10 @@ export async function grantSysopGroupToColab(
         userrights: rightsData.userrights,
       },
     };
+  }
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
   }
 
   return { ok: true };
@@ -542,6 +709,10 @@ export async function lookupMediaWikiUser(
   username: string,
   leaseSignal: AbortSignal,
 ): Promise<MediaWikiUserLookupResult> {
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
   const userQueryUrl = new URL(MW_API_URL);
   userQueryUrl.searchParams.set("action", "query");
   userQueryUrl.searchParams.set("list", "users");
@@ -549,13 +720,19 @@ export async function lookupMediaWikiUser(
   userQueryUrl.searchParams.set("format", "json");
   userQueryUrl.searchParams.set("formatversion", "2");
 
+  const requestSignal = createRequestSignal(leaseSignal);
+
   try {
     const res = await fetch(userQueryUrl.toString(), {
       method: "GET",
       headers: { "User-Agent": USER_AGENT },
       cache: "no-store",
-      signal: createRequestSignal(leaseSignal),
+      signal: requestSignal,
     });
+
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
 
     if (!res.ok) {
       return {
@@ -568,10 +745,20 @@ export async function lookupMediaWikiUser(
       res,
       "consultar existência de conta no MediaWiki",
     );
+
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
     if (!parsed.ok) {
+      const isReadTimeout =
+        requestSignal.aborted && isTimeoutOrAbortError(requestSignal.reason);
+
       return {
         status: "inconclusive",
-        error: parsed.error,
+        error: isReadTimeout
+          ? `Tempo limite esgotado ao ler resposta ao consultar usuário "${username}" no MediaWiki.`
+          : parsed.error,
       };
     }
 
@@ -635,14 +822,176 @@ export async function lookupMediaWikiUser(
       };
     }
 
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
     return { status: "found", userId };
   } catch (err) {
     if (leaseSignal.aborted) {
       throw new DistributedLockLostError();
     }
+
+    const isTimeout = isTimeoutOrAbortError(err);
+
     return {
       status: "inconclusive",
-      error: err instanceof Error ? err.message : String(err),
+      error: isTimeout
+        ? `Tempo limite esgotado ao consultar usuário "${username}" no MediaWiki.`
+        : err instanceof Error
+          ? err.message
+          : String(err),
+    };
+  }
+}
+
+export async function hasSysopGroupInMediaWiki(
+  username: string,
+  leaseSignal: AbortSignal,
+): Promise<HasSysopGroupResult> {
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  const url = new URL(MW_API_URL);
+  url.searchParams.set("action", "query");
+  url.searchParams.set("list", "users");
+  url.searchParams.set("ususers", username);
+  url.searchParams.set("usprop", "groups");
+  url.searchParams.set("format", "json");
+  url.searchParams.set("formatversion", "2");
+
+  const requestSignal = createRequestSignal(leaseSignal);
+
+  try {
+    const res = await fetch(url.toString(), {
+      method: "GET",
+      headers: { "User-Agent": USER_AGENT },
+      cache: "no-store",
+      signal: requestSignal,
+    });
+
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        inconclusive: true,
+        error: `Falha ao consultar grupos do usuário no MediaWiki (HTTP ${res.status}).`,
+      };
+    }
+
+    const parsed = await parseMediaWikiJsonResponse(
+      res,
+      "consultar grupos do usuário no MediaWiki",
+    );
+
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    if (!parsed.ok) {
+      const isReadTimeout =
+        requestSignal.aborted && isTimeoutOrAbortError(requestSignal.reason);
+
+      return {
+        ok: false,
+        inconclusive: true,
+        error: isReadTimeout
+          ? `Tempo limite esgotado ao ler grupos do usuário "${username}" no MediaWiki.`
+          : parsed.error,
+      };
+    }
+
+    const data = parsed.data as {
+      query?: {
+        users?: Array<{
+          missing?: boolean;
+          groups?: unknown;
+        }>;
+      };
+      error?: {
+        code?: string;
+        info?: string;
+      };
+    };
+
+    if (data.error) {
+      return {
+        ok: false,
+        inconclusive: true,
+        error:
+          data.error.info ??
+          `Erro da API do MediaWiki (${data.error.code ?? "unknown"}).`,
+      };
+    }
+
+    const users = data.query?.users;
+
+    if (!Array.isArray(users) || users.length === 0) {
+      return {
+        ok: false,
+        inconclusive: true,
+        error:
+          "Resposta do MediaWiki sem entradas válidas em query.users ao consultar grupos.",
+      };
+    }
+
+    const mwUser = users[0];
+
+    if (!mwUser || typeof mwUser !== "object") {
+      return {
+        ok: false,
+        inconclusive: true,
+        error:
+          "Entrada inválida em query.users[0] ao consultar grupos no MediaWiki.",
+      };
+    }
+
+    if (mwUser.missing === true) {
+      return {
+        ok: false,
+        inconclusive: false,
+        error: `Usuário "${username}" não encontrado ao verificar grupos no MediaWiki.`,
+      };
+    }
+
+    if (
+      !Array.isArray(mwUser.groups) ||
+      !mwUser.groups.every(
+        (group): group is string => typeof group === "string",
+      )
+    ) {
+      return {
+        ok: false,
+        inconclusive: true,
+        error: `Resposta de grupos inválida ou incompleta para o usuário "${username}" no MediaWiki.`,
+      };
+    }
+
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    return {
+      ok: true,
+      hasSysop: mwUser.groups.includes("sysop"),
+    };
+  } catch (err) {
+    if (leaseSignal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    const isTimeout = isTimeoutOrAbortError(err);
+
+    return {
+      ok: false,
+      inconclusive: true,
+      error: isTimeout
+        ? `Tempo limite esgotado ao consultar grupos do usuário "${username}" no MediaWiki.`
+        : `Falha de rede ao consultar grupos do usuário "${username}" no MediaWiki.`,
     };
   }
 }

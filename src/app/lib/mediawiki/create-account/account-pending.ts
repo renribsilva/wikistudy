@@ -9,15 +9,15 @@ import {
 import {
   decryptMwPassword,
   encryptMwPassword,
-} from "@/app/lib/mediawiki/pw-crypto";
+} from "@/app/lib/mediawiki/auth-account/pw-crypto";
 import {
   generateMwPassword,
   toValidMwUsername,
-} from "@/app/lib/mediawiki/mw-credentials";
-import { LeaseGuard } from "./classes-types";
-import { DistributedLockLostError } from "./lock-lease/classes-types";
-import { DbTransaction } from "./account-services/classes-types";
-import { assertLeaseTokenActiveInTx } from "./account-services/helpers";
+} from "@/app/lib/mediawiki/auth-account/mw-credentials";
+import { LeaseGuard } from "../classes-types";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
+import { DbTransaction } from "./classes-types";
+import { assertLeaseTokenActiveInTx } from "./helpers";
 
 export type PendingMediaWikiAccount = Awaited<
   ReturnType<typeof findPendingAccountByUserId>
@@ -50,7 +50,7 @@ function toBigIntOrNull(candidate: unknown): bigint | null {
     return null;
   }
   if (typeof candidate === "bigint") {
-    return candidate;
+    return candidate > BigInt(0) ? candidate : null;
   }
   if (typeof candidate === "number" && Number.isSafeInteger(candidate)) {
     return BigInt(candidate);
@@ -219,6 +219,19 @@ export async function recordPendingStatusBestEffort(
           dbError: res.error,
         },
       );
+      return;
+    }
+
+    if (!res.updated) {
+      console.warn(
+        "[MediaWiki] Atualização best-effort de estado pendente não aplicada (registro ausente ou fencing token superado):",
+        {
+          userId,
+          status,
+          fencingToken: lease.fencingToken.toString(),
+          context,
+        },
+      );
     }
   } catch (err) {
     if (err instanceof DistributedLockLostError) {
@@ -274,14 +287,21 @@ export async function updatePendingAccountUsernameInDb(
 
 export async function preparePendingMediaWikiAccount(
   userId: string,
-  lease?: LeaseGuard,
+  lease: LeaseGuard,
 ): Promise<PreparedMwAccount> {
-  const fencingToken = lease?.fencingToken;
+  lease.throwIfLostLocally();
+  await lease.assertActiveInDb();
+
+  const fencingToken = lease.fencingToken;
 
   let existingPending: PendingMediaWikiAccount;
   try {
     existingPending = await findPendingAccountByUserId(userId);
+    await lease.assertActiveInDb();
   } catch (err) {
+    if (err instanceof DistributedLockLostError) {
+      throw err;
+    }
     console.error(
       "[MediaWiki] Falha ao consultar credencial pendente no banco:",
       err,
@@ -295,11 +315,8 @@ export async function preparePendingMediaWikiAccount(
 
   if (existingPending) {
     const existingToken = toBigIntOrNull(existingPending.lastFencingToken);
-    if (
-      fencingToken !== undefined &&
-      existingToken !== null &&
-      existingToken > fencingToken
-    ) {
+    if (existingToken !== null && existingToken > fencingToken) {
+      await lease.assertActiveInDb();
       return {
         ok: false,
         status: 409,
@@ -308,28 +325,23 @@ export async function preparePendingMediaWikiAccount(
     }
 
     try {
-      if (lease !== undefined) {
-        await lease.assertActiveInDb();
-      }
       const password = decryptMwPassword(existingPending.mwPasswordEncrypted);
-      if (lease !== undefined) {
-        const fenceRes = await updatePendingAccountWithFence(userId, lease, {});
-        if (fenceRes.ok === false) {
-          return {
-            ok: false,
-            status: 500,
-            error: "Falha ao preparar credenciais da conta MediaWiki.",
-          };
-        }
-        if (!fenceRes.updated) {
-          return {
-            ok: false,
-            status: 409,
-            error: "Registro pendente já gerenciado por execução mais recente.",
-          };
-        }
-        await lease.assertActiveInDb();
+      const fenceRes = await updatePendingAccountWithFence(userId, lease, {});
+      if (fenceRes.ok === false) {
+        return {
+          ok: false,
+          status: 500,
+          error: "Falha ao preparar credenciais da conta MediaWiki.",
+        };
       }
+      if (!fenceRes.updated) {
+        return {
+          ok: false,
+          status: 409,
+          error: "Registro pendente já gerenciado por execução mais recente.",
+        };
+      }
+      await lease.assertActiveInDb();
       return {
         ok: true,
         username: existingPending.mwUsername,
@@ -356,40 +368,31 @@ export async function preparePendingMediaWikiAccount(
   const candidateEncrypted = encryptMwPassword(candidatePassword);
 
   try {
-    if (lease !== undefined) {
-      const fenceRes = await db.transaction(async (tx) => {
-        await assertLeaseTokenActiveInTx(tx, userId, lease);
-        await insertPendingAccountIfAbsent(
-          userId,
-          candidateUsername,
-          candidateEncrypted,
-          lease.fencingToken,
-          tx,
-        );
-        return await runUpdatePendingInTx(tx, userId, lease, {});
-      });
-
-      if (fenceRes.ok === false) {
-        return {
-          ok: false,
-          status: 500,
-          error: "Falha ao preparar credenciais da conta MediaWiki.",
-        };
-      }
-      if (!fenceRes.updated) {
-        return {
-          ok: false,
-          status: 409,
-          error: "Registro pendente já gerenciado por execução mais recente.",
-        };
-      }
-    } else {
+    const fenceRes = await db.transaction(async (tx) => {
+      await assertLeaseTokenActiveInTx(tx, userId, lease);
       await insertPendingAccountIfAbsent(
         userId,
         candidateUsername,
         candidateEncrypted,
-        undefined,
+        lease.fencingToken,
+        tx,
       );
+      return await runUpdatePendingInTx(tx, userId, lease, {});
+    });
+
+    if (fenceRes.ok === false) {
+      return {
+        ok: false,
+        status: 500,
+        error: "Falha ao preparar credenciais da conta MediaWiki.",
+      };
+    }
+    if (!fenceRes.updated) {
+      return {
+        ok: false,
+        status: 409,
+        error: "Registro pendente já gerenciado por execução mais recente.",
+      };
     }
   } catch (err) {
     if (err instanceof DistributedLockLostError) {
@@ -409,7 +412,11 @@ export async function preparePendingMediaWikiAccount(
   let persistedPending: PendingMediaWikiAccount;
   try {
     persistedPending = await findPendingAccountByUserId(userId);
+    await lease.assertActiveInDb();
   } catch (err) {
+    if (err instanceof DistributedLockLostError) {
+      throw err;
+    }
     console.error(
       "[MediaWiki] Falha ao recuperar credencial pendente após inserção:",
       err,
@@ -430,11 +437,7 @@ export async function preparePendingMediaWikiAccount(
   }
 
   const persistedToken = toBigIntOrNull(persistedPending.lastFencingToken);
-  if (
-    fencingToken !== undefined &&
-    persistedToken !== null &&
-    persistedToken > fencingToken
-  ) {
+  if (persistedToken !== null && persistedToken > fencingToken) {
     return {
       ok: false,
       status: 409,

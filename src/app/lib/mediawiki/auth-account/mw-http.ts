@@ -1,5 +1,30 @@
-// Comunicação HTTP, cookies e interpretação de respostas.
-import "server-only";
+import { MwLoginResult } from "../auth-account/classes-types";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
+import { isTimeoutOrAbortError } from "./helpers/mw-http-helpers";
+
+export function handleResponseReadFailure(
+  externalSignal: AbortSignal | undefined,
+  requestSignal: AbortSignal,
+  context: string,
+): MwLoginResult {
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  if (requestSignal.aborted && isTimeoutOrAbortError(requestSignal.reason)) {
+    return {
+      ok: false,
+      status: 504,
+      error: `Tempo limite ao ${context} no MediaWiki.`,
+    };
+  }
+
+  return {
+    ok: false,
+    status: 502,
+    error: `Falha de comunicação ao ${context} no MediaWiki.`,
+  };
+}
 
 const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
 
@@ -100,7 +125,6 @@ export function extractCookieHeader(
     const expiredDate = isExpiredByDate ? Date.parse(isExpiredByDate[1]) : NaN;
 
     if (
-      !value ||
       isZeroMaxAge ||
       (!Number.isNaN(expiredDate) && expiredDate <= Date.now())
     ) {
@@ -110,11 +134,4 @@ export function extractCookieHeader(
 
     cookieJar.set(name, value);
   }
-}
-
-export function isTimeoutOrAbortError(err: unknown): boolean {
-  return (
-    err instanceof Error &&
-    (err.name === "TimeoutError" || err.name === "AbortError")
-  );
 }
