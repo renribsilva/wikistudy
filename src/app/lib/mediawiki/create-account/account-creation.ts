@@ -41,23 +41,14 @@ import {
 } from "./helpers/account-creation-helpers";
 import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
 import { runWithLease } from "./helpers/account-flow-helpers";
-import { MediaWikiAuthenticationResult } from "../auth-account/helpers/classes-types";
-
-export type CreatedMwAccount = {
-  username: string;
-  password: string;
-  mwUserId: number | null;
-  alreadyVerified?: boolean;
-  recovered?: boolean;
-};
-
-export type CreateMwAccountResult =
-  | { ok: true; account: CreatedMwAccount }
-  | { ok: false; status: number; error: string; details?: unknown };
+import {
+  MediaWikiAccountDetails,
+  MediaWikiAuthenticationResult,
+} from "../auth-account/helpers/classes-types";
 
 export const inFlightAccountCreations = new Map<
   string,
-  Promise<CreateMwAccountResult>
+  Promise<MediaWikiAccountDetails>
 >();
 
 export async function executeMediaWikiAccountCreation(

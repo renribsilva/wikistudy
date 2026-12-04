@@ -13,10 +13,10 @@ import {
 } from "../../auth-account/mw-bureau";
 import { STALE_CREATING_MS } from "../../times";
 import { recordPendingStatusBestEffort } from "../account-pending";
-import type { CreateMwAccountResult } from "../account-creation";
 import { loginBureaucratSession } from "../../auth-account/mw-auth";
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { runWithLease } from "./account-flow-helpers";
+import { MediaWikiAuthenticationResult } from "../../auth-account/helpers/classes-types";
 
 function parseFencingToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
@@ -228,7 +228,7 @@ export async function ensureSysopAndReconcileAccount(params: {
   expectedMwUserId?: number | null;
   lease: LeaseGuard;
   logContext: string;
-}): Promise<CreateMwAccountResult> {
+}): Promise<MediaWikiAuthenticationResult> {
   const {
     userId,
     username,
@@ -262,6 +262,8 @@ export async function ensureSysopAndReconcileAccount(params: {
 
       return {
         ok: false,
+        stage: "login",
+        failure: "transport",
         status: 502,
         error:
           "Não foi possível confirmar a identidade da conta no MediaWiki antes de concluir a reconciliação.",
@@ -284,6 +286,8 @@ export async function ensureSysopAndReconcileAccount(params: {
 
       return {
         ok: false,
+        stage: "login",
+        failure: "rejected",
         status: 502,
         error:
           "Não foi possível confirmar o identificador da conta no MediaWiki para validar o registro anterior.",
@@ -304,6 +308,8 @@ export async function ensureSysopAndReconcileAccount(params: {
 
       return {
         ok: false,
+        stage: "login",
+        failure: "rejected",
         status: 409,
         error:
           "A identidade da conta no MediaWiki diverge do registro pendente. A concessão de permissões foi bloqueada.",
@@ -329,6 +335,8 @@ export async function ensureSysopAndReconcileAccount(params: {
     }
     return {
       ok: false,
+      stage: "login",
+      failure: "rejected",
       status: bureaucratLogin.status,
       error: bureaucratLogin.error,
     };
@@ -343,6 +351,8 @@ export async function ensureSysopAndReconcileAccount(params: {
   if (initialGroupsCheck.ok === false) {
     return {
       ok: false,
+      stage: "login",
+      failure: "transport",
       status: 502,
       error: initialGroupsCheck.error,
     };
@@ -358,6 +368,8 @@ export async function ensureSysopAndReconcileAccount(params: {
     if (sysopGrant.ok === false) {
       return {
         ok: false,
+        stage: "login",
+        failure: "rejected",
         status: 502,
         error: sysopGrant.error,
       };
@@ -372,6 +384,8 @@ export async function ensureSysopAndReconcileAccount(params: {
     if (confirmedGroupsCheck.ok === false || !confirmedGroupsCheck.hasSysop) {
       return {
         ok: false,
+        stage: "login",
+        failure: "rejected",
         status: 502,
         error:
           confirmedGroupsCheck.ok === false
@@ -408,6 +422,7 @@ export async function ensureSysopAndReconcileAccount(params: {
 
   return {
     ok: true,
+    authenticatedUsername: username,
     account: {
       username,
       password,
