@@ -1,5 +1,6 @@
 import { performance } from "node:perf_hooks";
 import {
+  CLOCK_READ_OPERATION_TIMEOUT_MS,
   CREATION_LOCK_GRACE_MARGIN_MS,
   CREATION_LOCK_RENEW_INTERVAL_MS,
   CREATION_LOCK_TTL_MS,
@@ -10,6 +11,7 @@ import {
   StartLockRenewalLoopOptions,
 } from "./classes-types";
 import {
+  awaitWithAbortSignal,
   createLeaseWatchdog,
   hasPendingLockRenewals,
   renewDistributedCreationLock,
@@ -60,11 +62,41 @@ export function startLockRenewalLoop(
   };
 
   const readDbNowAndSync = async (): Promise<number> => {
+    if (controller.signal.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    const timeoutSignal = AbortSignal.timeout(CLOCK_READ_OPERATION_TIMEOUT_MS);
+
+    const combinedSignal = AbortSignal.any([controller.signal, timeoutSignal]);
+
     const beforePerfMs = performance.now();
-    const dbNowMs = await clock.nowMs();
-    const afterPerfMs = performance.now();
-    syncDbClockReference(dbNowMs, beforePerfMs, afterPerfMs);
-    return dbNowMs;
+
+    try {
+      const dbNowMs = await awaitWithAbortSignal(clock.nowMs(), combinedSignal);
+
+      if (controller.signal.aborted) {
+        throw new DistributedLockLostError();
+      }
+
+      const afterPerfMs = performance.now();
+
+      syncDbClockReference(dbNowMs, beforePerfMs, afterPerfMs);
+
+      return dbNowMs;
+    } catch (err) {
+      if (controller.signal.aborted) {
+        throw new DistributedLockLostError();
+      }
+
+      if (timeoutSignal.aborted) {
+        throw new Error(
+          `Timeout ao consultar o relógio PostgreSQL (${CLOCK_READ_OPERATION_TIMEOUT_MS} ms).`,
+        );
+      }
+
+      throw err;
+    }
   };
 
   const getEstimatedDbNowMs = () =>

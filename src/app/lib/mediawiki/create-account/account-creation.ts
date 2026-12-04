@@ -480,13 +480,16 @@ export async function executeMediaWikiAccountCreation(
   await lease.assertActiveInDb();
   await persistPendingStatusOrThrow(userId, "CREATING", lease);
 
+  const createReturnUrl =
+    process.env.MEDIAWIKI_URL?.trim() || "https://servidor.tailf574d3.ts.net";
+
   const formBody = new URLSearchParams({
     action: "createaccount",
     username: requestedUsername,
     password,
     retype: password,
     createtoken: createToken,
-    createreturnurl: "https://servidor.tailf574d3.ts.net",
+    createreturnurl: createReturnUrl,
     format: "json",
     formatversion: "2",
   });
@@ -672,6 +675,29 @@ export async function executeMediaWikiAccountCreation(
     createData?.createaccount?.username,
     requestedUsername,
   );
+
+  if (status === "UI" || status === "REDIRECT") {
+    const reason =
+      status === "UI"
+        ? "createaccount_requires_ui"
+        : "createaccount_requires_redirect";
+
+    await recordPendingStatusBestEffort(userId, "FAILED", lease, reason);
+
+    return {
+      ok: false,
+      status: 422,
+      error:
+        status === "UI"
+          ? "A criação de conta no MediaWiki exige etapas adicionais de interface (UI) não suportadas neste fluxo."
+          : "A criação de conta no MediaWiki exige redirecionamento externo (REDIRECT) não suportado neste fluxo.",
+      details: {
+        status,
+        username: resolvedUsername,
+        mwResponse: createData,
+      },
+    };
+  }
 
   if (status === "PASS") {
     lease.throwIfLostLocally();

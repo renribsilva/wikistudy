@@ -14,7 +14,7 @@ import {
   lookupMediaWikiUser,
 } from "../auth-account/mw-bureau";
 import { persistAccountAndSyncRole } from "./account-persistence";
-import { STALE_CREATING_MS } from "../times";
+import { CLOCK_READ_STATEMENT_TIMEOUT_MS, STALE_CREATING_MS } from "../times";
 import {
   DistributedLockLostError,
   LockClock,
@@ -598,9 +598,19 @@ export async function assertLeaseTokenActiveInTx(
 //Resultado confirmado com api/test-db-clock
 export const postgresClock: LockClock = {
   async nowMs(): Promise<number> {
-    const result = await db.execute(
-      sql`SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS now_ms`,
-    );
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(
+        sql`SELECT set_config(
+          'statement_timeout',
+          ${String(CLOCK_READ_STATEMENT_TIMEOUT_MS)},
+          true
+        )`,
+      );
+
+      return tx.execute(
+        sql`SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS now_ms`,
+      );
+    });
 
     const parsed = Number(result.rows[0]?.now_ms);
 

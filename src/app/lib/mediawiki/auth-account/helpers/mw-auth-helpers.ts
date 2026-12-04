@@ -9,6 +9,9 @@ import {
   USER_AGENT,
 } from "../mw-http";
 import { isTimeoutOrAbortError } from "./mw-http-helpers";
+import { sql } from "drizzle-orm";
+import { db } from "@/app/lib/database/db";
+import { mediawikiAccountAttempts as t } from "@/app/lib/database/schema";
 
 const LEASE_ABORT_ERROR_MESSAGE =
   "Operação cancelada porque o bloqueio de criação foi perdido ou expirado.";
@@ -360,4 +363,25 @@ export async function authenticateMediaWikiAccount(
     ok: true,
     authenticatedUsername,
   };
+}
+
+export async function consumeAttempt(
+  userId: string,
+  max_attempts: number,
+): Promise<boolean> {
+  const expired = sql`${t.windowStart} <= now() - interval '1 hour'`;
+
+  const [row] = await db
+    .insert(t)
+    .values({ userId })
+    .onConflictDoUpdate({
+      target: t.userId,
+      set: {
+        attempts: sql`CASE WHEN ${expired} THEN 1 ELSE ${t.attempts} + 1 END`,
+        windowStart: sql`CASE WHEN ${expired} THEN now() ELSE ${t.windowStart} END`,
+      },
+    })
+    .returning({ attempts: t.attempts });
+
+  return row.attempts <= max_attempts;
 }

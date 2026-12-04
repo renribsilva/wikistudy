@@ -34,6 +34,7 @@ import {
 import {
   grantSysopGroupToColab,
   hasSysopGroupInMediaWiki,
+  lookupMediaWikiUser,
 } from "../auth-account/mw-bureau";
 import { loginBureaucratSession } from "../auth-account/mw-auth";
 
@@ -217,14 +218,60 @@ export async function executeCreateAccountFlow(
       const existingMwUserId = normalizePositiveMwUserId(
         (existingAccount as { mwUserId?: unknown }).mwUserId,
       );
-      const mwUserId =
-        existingMwUserId ??
-        (await fetchMediaWikiUserIdBestEffort(
+
+      let mwUserId: number | null;
+
+      if (existingMwUserId !== null) {
+        const lookup = await runWithLease(
+          lease,
+          () => lookupMediaWikiUser(existingAccount.mwUsername, lease.signal),
+          { confirmDbBefore: true, confirmDbAfter: true },
+        );
+
+        if (lookup.status === "inconclusive") {
+          return {
+            status: 502,
+            body: {
+              ok: false,
+              error:
+                "Não foi possível confirmar o identificador da conta existente no MediaWiki.",
+              authenticated: false,
+              details: {
+                username: existingAccount.mwUsername,
+                expectedMwUserId: existingMwUserId,
+                lookupError: lookup.error,
+              },
+            },
+          };
+        }
+
+        if (lookup.status !== "found" || lookup.userId !== existingMwUserId) {
+          return {
+            status: 409,
+            body: {
+              ok: false,
+              error:
+                "O identificador da conta no MediaWiki não corresponde ao registro vinculado na WikiStudy.",
+              authenticated: false,
+              details: {
+                username: existingAccount.mwUsername,
+                expectedMwUserId: existingMwUserId,
+                actualMwUserId:
+                  lookup.status === "found" ? lookup.userId : null,
+                lookupStatus: lookup.status,
+              },
+            },
+          };
+        }
+
+        mwUserId = lookup.userId;
+      } else {
+        mwUserId = await fetchMediaWikiUserIdBestEffort(
           existingAccount.mwUsername,
           lease,
           `existingAccount:${userId}`,
-        ));
-
+        );
+      }
       const persisted = await runWithLease(
         lease,
         () =>

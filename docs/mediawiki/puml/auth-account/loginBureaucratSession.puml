@@ -1,0 +1,91 @@
+@startuml
+title loginBureaucratSession
+
+start
+
+:Recebe cookieJar e leaseSignal;
+
+if (leaseSignal.aborted?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+:Lê MW_BUREAUCRAT_USERNAME e MW_BUREAUCRAT_PASSWORD;
+
+if (Credenciais configuradas?) then (Não)
+  :Retorna erro HTTP 500;
+  stop
+endif
+
+:Chama [[authenticateMediaWikiAccount()]]
+com:
+- bureaucratUsername;
+- bureaucratPassword;
+- cookieJar;
+- leaseSignal;
+
+if (leaseSignal.aborted?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+if (Autenticação falhou?) then (Sim)
+
+  if (failure == "timeout"?) then (Sim)
+    :Retorna erro HTTP 504;
+    note right
+      Mensagem conforme o estágio:
+      - obtenção do token;
+      - autenticação do burocrata.
+    end note
+    stop
+  endif
+
+  if (failure == "missing-token"?) then (Sim)
+    :Retorna erro HTTP 400;
+    :Inclui details;
+    stop
+  endif
+
+  if (failure == "rejected"?) then (Sim)
+    :Retorna erro HTTP 401;
+    :Usa reason, error ou mensagem padrão;
+    :Inclui details;
+    stop
+  endif
+
+  if (failure == "http"?) then (Sim)
+    :Retorna erro HTTP 502;
+    :Inclui o estágio e o status HTTP;
+    stop
+  endif
+
+  if (parseFailureKind existe?) then (Sim)
+    :Retorna erro HTTP 502;
+    :Usa result.error;
+    stop
+  endif
+
+  :Retorna erro HTTP 502;
+  :Mensagem de falha de rede conforme o estágio;
+  stop
+endif
+
+:Normaliza authenticatedUsername e bureaucratUsername;
+
+if (Os nomes normalizados são iguais?) then (Não)
+  :Registra aviso no console;
+  :Retorna erro HTTP 401;
+  :Sessão não corresponde à conta de burocrata esperada;
+  stop
+endif
+
+if (leaseSignal.aborted?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+:Retorna { ok: true };
+
+stop
+@enduml

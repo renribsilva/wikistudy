@@ -1,16 +1,34 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
 import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/create-account/account-flow";
 import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
 import { postgresClock } from "@/app/lib/mediawiki/create-account/helpers";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
+import { consumeAttempt } from "@/app/lib/mediawiki/auth-account/helpers/mw-auth-helpers";
+import { validateRequestOrigin } from "./helpers";
 
-export async function POST() {
+const MAX_ATTEMPTS = 10;
+
+export async function POST(req: NextRequest) {
+  const originError = validateRequestOrigin(req);
+  if (originError) return originError;
+
   try {
     // Se não houver sessão válida, verifySession()
     // já redireciona para /login ou / conforme sua DAL
     const { userId } = await verifySession();
+
+    if (!(await consumeAttempt(userId, MAX_ATTEMPTS))) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "TOO_MANY_ATTEMPTS",
+          error: "Limite de tentativas atingido. Tente novamente mais tarde.",
+        },
+        { status: 429 },
+      );
+    }
 
     const result = await withAccountLease(
       userId,

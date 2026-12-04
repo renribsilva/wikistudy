@@ -1,4 +1,4 @@
-import { CREATION_LOCK_TTL_MS } from "../times";
+import { CREATION_LOCK_TTL_MS, LEASE_STOP_WAIT_MS } from "../times";
 import {
   AcquiredLock,
   LeaseGuard,
@@ -52,7 +52,9 @@ export async function withAccountLease<T>(
   } finally {
     if (stopLoop) {
       try {
-        await stopLoop({ waitForInFlightMs: Infinity });
+        await stopLoop({
+          waitForInFlightMs: LEASE_STOP_WAIT_MS,
+        });
       } catch (stopErr) {
         if (!hasPrimaryError) {
           primaryError = stopErr;

@@ -97,7 +97,7 @@ function combineAbortSignals(signals: Array<AbortSignal | undefined>): {
   };
 }
 
-function awaitWithAbortSignal<T>(
+export function awaitWithAbortSignal<T>(
   promise: Promise<T>,
   abortSignal: AbortSignal,
 ): Promise<T> {
