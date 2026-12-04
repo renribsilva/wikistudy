@@ -123,6 +123,7 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason ?? err);
 
+    // Falha no fetch do token: retorna timeout se o sinal indicou tempo esgotado, ou transport para falha de rede/aborto local.
     return {
       ok: false,
       stage: "token",
@@ -130,8 +131,7 @@ export async function authenticateMediaWikiAccount(
       error: timedOut
         ? "Tempo limite esgotado ao obter token de login."
         : "Falha de comunicação ao obter token de login.",
-      signal: tokenSignal,
-      context: tokenContext,
+      status: timedOut ? 504 : 502,
     };
   }
 
@@ -142,12 +142,13 @@ export async function authenticateMediaWikiAccount(
   extractCookieHeader(tokenRes, cookieJar);
 
   if (!tokenRes.ok) {
+    // Resposta HTTP não-2xx ao buscar o logintoken.
     return {
       ok: false,
       stage: "token",
       failure: "http",
-      status: tokenRes.status,
       error: `Falha ao obter token de login (HTTP ${tokenRes.status}).`,
+      status: tokenRes.status,
     };
   }
 
@@ -161,16 +162,15 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason);
 
+    // Falha ao ler/parsear o JSON do token (ou timeout durante a leitura do corpo).
     return {
       ok: false,
       stage: "token",
       failure: timedOut ? "timeout" : "transport",
       error: timedOut
         ? "Tempo limite esgotado ao ler token de login."
-        : parsedToken.error,
-      signal: tokenSignal,
-      context: tokenContext,
-      parseFailureKind: parsedToken.failure,
+        : "Falha ao ler/parsear o JSON do token.",
+      status: timedOut ? 504 : 502,
     };
   }
 
@@ -181,12 +181,13 @@ export async function authenticateMediaWikiAccount(
   const loginToken = tokenData.query?.tokens?.logintoken;
 
   if (!loginToken) {
+    // Payload JSON válido, mas sem logintoken na estrutura esperada.
     return {
       ok: false,
       stage: "token",
       failure: "missing-token",
-      error: "Não foi possível obter logintoken.",
-      details: tokenData,
+      error: "Payload JSON válido, mas sem logintoken na estrutura esperada.",
+      status: 502,
     };
   }
 
@@ -231,6 +232,7 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       loginSignal.aborted && isTimeoutOrAbortError(loginSignal.reason ?? err);
 
+    // Falha no fetch do clientlogin: distingue timeout de falha de comunicação/transporte.
     return {
       ok: false,
       stage: "login",
@@ -238,8 +240,7 @@ export async function authenticateMediaWikiAccount(
       error: timedOut
         ? "Tempo limite esgotado ao autenticar no MediaWiki."
         : "Falha de comunicação durante a autenticação no MediaWiki.",
-      signal: loginSignal,
-      context: loginContext,
+      status: timedOut ? 504 : 502,
     };
   }
 
@@ -250,12 +251,13 @@ export async function authenticateMediaWikiAccount(
   extractCookieHeader(loginRes, cookieJar);
 
   if (!loginRes.ok) {
+    // Resposta HTTP não-2xx na requisição de clientlogin.
     return {
       ok: false,
       stage: "login",
       failure: "http",
-      status: loginRes.status,
       error: `Falha na requisição de autenticação (HTTP ${loginRes.status}).`,
+      status: loginRes.status,
     };
   }
 
@@ -269,16 +271,15 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       loginSignal.aborted && isTimeoutOrAbortError(loginSignal.reason);
 
+    // Falha ao ler/parsear o JSON da resposta de clientlogin (ou timeout na leitura).
     return {
       ok: false,
       stage: "login",
       failure: timedOut ? "timeout" : "transport",
       error: timedOut
         ? "Tempo limite esgotado ao ler resposta de autenticação."
-        : parsedLogin.error,
-      signal: loginSignal,
-      context: loginContext,
-      parseFailureKind: parsedLogin.failure,
+        : "Falha ao ler/parsear o JSON da resposta de clientlogin.",
+      status: timedOut ? 504 : 502,
     };
   }
 
@@ -300,6 +301,7 @@ export async function authenticateMediaWikiAccount(
   const status = clientLogin?.status;
 
   if (status === "UI" || status === "CONTINUE") {
+    // MediaWiki exige passo interativo adicional (ex.: 2FA/desafio); rejeita login não concluído.
     return {
       ok: false,
       stage: "login",
@@ -307,14 +309,12 @@ export async function authenticateMediaWikiAccount(
       error:
         clientLogin?.message ??
         `Autenticação exige etapa adicional no MediaWiki (status: ${status}, por exemplo 2FA/verificação interativa).`,
-      details: loginData,
-      result: status,
-      reason: clientLogin?.messagecode ?? status,
-      message: clientLogin?.message,
+      status: 401,
     };
   }
 
   if (status !== "PASS") {
+    // Autenticação falhou ou retornou status diferente de PASS (ex.: FAIL ou ausente).
     return {
       ok: false,
       stage: "login",
@@ -322,26 +322,21 @@ export async function authenticateMediaWikiAccount(
       error:
         clientLogin?.message ??
         `Autenticação não confirmada (status: ${status ?? "desconhecido"}).`,
-      details: loginData,
-      result: status,
-      reason: clientLogin?.messagecode,
-      message: clientLogin?.message,
+      status: 401,
     };
   }
 
   const authenticatedUsername = clientLogin?.username?.trim();
 
   if (!authenticatedUsername) {
+    // Status veio como PASS, mas sem username válido na resposta.
     return {
       ok: false,
       stage: "login",
       failure: "rejected",
       error:
         "A resposta de autenticação do MediaWiki (clientlogin) não incluiu o nome de usuário (username).",
-      details: loginData,
-      result: status,
-      reason: clientLogin?.messagecode,
-      message: clientLogin?.message,
+      status: 401,
     };
   }
 
@@ -349,6 +344,7 @@ export async function authenticateMediaWikiAccount(
     throw new DistributedLockLostError();
   }
 
+  // Autenticação concluída com sucesso e nome de usuário confirmado.
   return {
     ok: true,
     authenticatedUsername,

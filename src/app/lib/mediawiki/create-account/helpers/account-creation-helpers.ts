@@ -265,12 +265,6 @@ export async function ensureSysopAndReconcileAccount(params: {
         status: 502,
         error:
           "Não foi possível confirmar a identidade da conta no MediaWiki antes de concluir a reconciliação.",
-        details: {
-          username,
-          expectedMwUserId,
-          reason: "identity_lookup_inconclusive",
-          lookupError: identityLookup.error,
-        },
       };
     }
 
@@ -293,11 +287,6 @@ export async function ensureSysopAndReconcileAccount(params: {
         status: 502,
         error:
           "Não foi possível confirmar o identificador da conta no MediaWiki para validar o registro anterior.",
-        details: {
-          username,
-          expectedMwUserId,
-          reason: "identity_lookup_missing_userid",
-        },
       };
     }
 
@@ -318,12 +307,6 @@ export async function ensureSysopAndReconcileAccount(params: {
         status: 409,
         error:
           "A identidade da conta no MediaWiki diverge do registro pendente. A concessão de permissões foi bloqueada.",
-        details: {
-          username,
-          expectedMwUserId,
-          fetchedMwUserId: identityLookup.userId,
-          reason: "mw_userid_mismatch",
-        },
       };
     }
   }
@@ -348,9 +331,6 @@ export async function ensureSysopAndReconcileAccount(params: {
       ok: false,
       status: bureaucratLogin.status,
       error: bureaucratLogin.error,
-      ...(bureaucratLogin.details !== undefined
-        ? { details: bureaucratLogin.details }
-        : {}),
     };
   }
 
@@ -380,9 +360,6 @@ export async function ensureSysopAndReconcileAccount(params: {
         ok: false,
         status: 502,
         error: sysopGrant.error,
-        ...(sysopGrant.details !== undefined
-          ? { details: sysopGrant.details }
-          : {}),
       };
     }
 

@@ -41,6 +41,7 @@ import {
 } from "./helpers/account-creation-helpers";
 import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
 import { runWithLease } from "./helpers/account-flow-helpers";
+import { MediaWikiAuthenticationResult } from "../auth-account/helpers/classes-types";
 
 export type CreatedMwAccount = {
   username: string;
@@ -63,7 +64,7 @@ export async function executeMediaWikiAccountCreation(
   userId: string,
   lease: LeaseGuard,
   preparedAccount?: PreparedMwAccount,
-): Promise<CreateMwAccountResult> {
+): Promise<MediaWikiAuthenticationResult> {
   lease.throwIfLostLocally();
   await lease.assertActiveInDb();
 
@@ -101,6 +102,8 @@ export async function executeMediaWikiAccountCreation(
       );
       return {
         ok: false,
+        stage: "login",
+        failure: "rejected",
         status: prepared.status,
         error: prepared.error,
       };
@@ -145,7 +148,6 @@ export async function executeMediaWikiAccountCreation(
     }
 
     const candidateUsernameForLookup = requestedUsername || fallbackUsername;
-    // Use candidateUsernameForLookup para consultas/logs sem tratar credencial não confirmada como válida.
     void candidateUsernameForLookup;
   }
 
@@ -208,7 +210,7 @@ export async function executeMediaWikiAccountCreation(
             },
           );
 
-          return await ensureSysopAndReconcileAccount({
+          await ensureSysopAndReconcileAccount({
             userId,
             username: persistedUsername,
             password: persistedPassword,
@@ -216,6 +218,26 @@ export async function executeMediaWikiAccountCreation(
             lease,
             logContext: `priorAuthCheck:${sourceStatus}`,
           });
+
+          const mwUserId =
+            priorMwUserId ??
+            (await fetchMediaWikiUserIdBestEffort(
+              persistedUsername,
+              lease,
+              "executeMediaWikiAccountCreation:priorAuthCheck",
+            ));
+
+          return {
+            ok: true,
+            authenticatedUsername: persistedUsername,
+            account: {
+              username: persistedUsername,
+              password: persistedPassword,
+              mwUserId,
+              alreadyVerified: true,
+              recovered: true,
+            },
+          };
         }
       }
 
@@ -243,7 +265,7 @@ export async function executeMediaWikiAccountCreation(
             },
           );
 
-          return await ensureSysopAndReconcileAccount({
+          await ensureSysopAndReconcileAccount({
             userId,
             username: requestedUsername,
             password,
@@ -251,6 +273,26 @@ export async function executeMediaWikiAccountCreation(
             lease,
             logContext: `currentAuthCheck:${sourceStatus}`,
           });
+
+          const mwUserId =
+            priorMwUserId ??
+            (await fetchMediaWikiUserIdBestEffort(
+              requestedUsername,
+              lease,
+              "executeMediaWikiAccountCreation:currentAuthCheck",
+            ));
+
+          return {
+            ok: true,
+            authenticatedUsername: requestedUsername,
+            account: {
+              username: requestedUsername,
+              password,
+              mwUserId,
+              alreadyVerified: true,
+              recovered: true,
+            },
+          };
         }
       }
 
@@ -287,15 +329,11 @@ export async function executeMediaWikiAccountCreation(
 
           return {
             ok: false,
+            stage: "login",
+            failure: "transport",
             status: 502,
             error:
               "Não foi possível confirmar se a conta já existe no MediaWiki antes de prosseguir com a criação.",
-            details: {
-              username: candidate,
-              sourceStatus,
-              reason: "user_lookup_inconclusive",
-              lookupError: lookup.error,
-            },
           };
         }
 
@@ -334,18 +372,12 @@ export async function executeMediaWikiAccountCreation(
 
           return {
             ok: false,
+            stage: "login",
+            failure: "rejected",
             status: 409,
             error: isPriorOperationUser
               ? "A conta já existe no MediaWiki a partir de tentativa anterior, mas não há credencial válida daquela tentativa para concluir a vinculação."
               : `O nome de usuário "${candidate}" já existe no MediaWiki e não pode ser reivindicado sem credencial válida.`,
-            details: {
-              username: candidate,
-              mwUserId,
-              sourceStatus,
-              reason: isPriorOperationUser
-                ? "prior_account_missing_valid_local_credentials"
-                : "external_account_exists_unverified",
-            },
           };
         }
       }
@@ -353,6 +385,8 @@ export async function executeMediaWikiAccountCreation(
       if (!password) {
         return {
           ok: false,
+          stage: "login",
+          failure: "rejected",
           status: 500,
           error:
             "Falha ao recuperar credenciais locais para concluir a reconciliação da conta MediaWiki.",
@@ -382,9 +416,10 @@ export async function executeMediaWikiAccountCreation(
     }
     return {
       ok: false,
+      stage: "login",
+      failure: "rejected",
       status: authSession.status,
       error: authSession.error,
-      details: authSession.details,
     };
   }
 
@@ -418,6 +453,8 @@ export async function executeMediaWikiAccountCreation(
     const isTimeout = isTimeoutOrAbortError(fetchErr);
     return {
       ok: false,
+      stage: "token",
+      failure: isTimeout ? "timeout" : "transport",
       status: isTimeout ? 504 : 502,
       error: isTimeout
         ? "Tempo limite esgotado ao obter token no MediaWiki."
@@ -431,7 +468,9 @@ export async function executeMediaWikiAccountCreation(
   if (!tokenRes.ok) {
     return {
       ok: false,
-      status: 502,
+      stage: "token",
+      failure: "http",
+      status: tokenRes.status,
       error: `Falha ao obter token no MediaWiki (HTTP ${tokenRes.status}).`,
     };
   }
@@ -446,6 +485,8 @@ export async function executeMediaWikiAccountCreation(
   if (!parsedToken.ok) {
     return {
       ok: false,
+      stage: "token",
+      failure: "transport",
       status: 502,
       error: parsedToken.error,
     };
@@ -471,6 +512,8 @@ export async function executeMediaWikiAccountCreation(
     );
     return {
       ok: false,
+      stage: "token",
+      failure: "missing-token",
       status: 400,
       error: "Não foi possível obter token de criação de conta.",
     };
@@ -541,6 +584,8 @@ export async function executeMediaWikiAccountCreation(
     }
     return {
       ok: false,
+      stage: "login",
+      failure: isTimeout ? "timeout" : "transport",
       status: isTimeout ? 504 : 502,
       error: isTimeout
         ? "Tempo limite esgotado ao criar conta no MediaWiki. A credencial pendente foi mantida para nova tentativa."
@@ -577,6 +622,8 @@ export async function executeMediaWikiAccountCreation(
       );
       return {
         ok: false,
+        stage: "login",
+        failure: "http",
         status: createRes.status,
         error: `Criação de conta rejeitada pelo MediaWiki (HTTP ${createRes.status}).`,
       };
@@ -590,7 +637,9 @@ export async function executeMediaWikiAccountCreation(
     );
     return {
       ok: false,
-      status: 502,
+      stage: "login",
+      failure: "http",
+      status: createRes.status,
       error: `Falha ao criar conta no MediaWiki (HTTP ${createRes.status}).`,
     };
   }
@@ -627,6 +676,8 @@ export async function executeMediaWikiAccountCreation(
 
     return {
       ok: false,
+      stage: "login",
+      failure: "transport",
       status: 502,
       error:
         "Não foi possível confirmar o resultado da criação da conta no MediaWiki. A operação será reconciliada na próxima tentativa.",
@@ -654,6 +705,8 @@ export async function executeMediaWikiAccountCreation(
     );
     return {
       ok: false,
+      stage: "login",
+      failure: "transport",
       status: 502,
       error: parsedCreate.error,
     };
@@ -686,16 +739,13 @@ export async function executeMediaWikiAccountCreation(
 
     return {
       ok: false,
+      stage: "login",
+      failure: "rejected",
       status: 422,
       error:
         status === "UI"
           ? "A criação de conta no MediaWiki exige etapas adicionais de interface (UI) não suportadas neste fluxo."
           : "A criação de conta no MediaWiki exige redirecionamento externo (REDIRECT) não suportado neste fluxo.",
-      details: {
-        status,
-        username: resolvedUsername,
-        mwResponse: createData,
-      },
     };
   }
 
@@ -730,9 +780,10 @@ export async function executeMediaWikiAccountCreation(
     if (sysopGrant.ok === false) {
       return {
         ok: false,
+        stage: "login",
+        failure: "rejected",
         status: 502,
         error: sysopGrant.error,
-        details: sysopGrant.details,
       };
     }
 
@@ -740,6 +791,7 @@ export async function executeMediaWikiAccountCreation(
     await lease.assertActiveInDb();
     return {
       ok: true,
+      authenticatedUsername: resolvedUsername,
       account: {
         username: resolvedUsername,
         password,
@@ -757,13 +809,31 @@ export async function executeMediaWikiAccountCreation(
     );
 
     if (verified.ok) {
-      return await ensureSysopAndReconcileAccount({
+      await ensureSysopAndReconcileAccount({
         userId,
         username: resolvedUsername,
         password,
         lease,
         logContext: "usernameAlreadyExists:verified",
       });
+
+      const mwUserId = await fetchMediaWikiUserIdBestEffort(
+        resolvedUsername,
+        lease,
+        "executeMediaWikiAccountCreation:usernameAlreadyExists",
+      );
+
+      return {
+        ok: true,
+        authenticatedUsername: resolvedUsername,
+        account: {
+          username: resolvedUsername,
+          password,
+          mwUserId,
+          alreadyVerified: true,
+          recovered: true,
+        },
+      };
     }
 
     const latestPending = await runWithLease(
@@ -786,13 +856,10 @@ export async function executeMediaWikiAccountCreation(
       );
       return {
         ok: false,
+        stage: "login",
+        failure: "rejected",
         status: 409,
         error: `O nome de usuário "${resolvedUsername}" já existe no MediaWiki a partir de tentativa anterior, mas a credencial atual não corresponde à conta.`,
-        details: {
-          username: resolvedUsername,
-          reason: "prior_account_credential_mismatch",
-          mwResponse: createData,
-        },
       };
     }
 
@@ -804,13 +871,10 @@ export async function executeMediaWikiAccountCreation(
     );
     return {
       ok: false,
+      stage: "login",
+      failure: "rejected",
       status: 409,
       error: `O nome de usuário "${resolvedUsername}" já está em uso no MediaWiki.`,
-      details: {
-        username: resolvedUsername,
-        reason: "username_already_exists_unverified",
-        mwResponse: createData,
-      },
     };
   }
 
@@ -823,11 +887,12 @@ export async function executeMediaWikiAccountCreation(
     );
     return {
       ok: false,
+      stage: "login",
+      failure: "rejected",
       status: 400,
       error:
         createData?.createaccount?.message ??
         "Criação de conta rejeitada pelo MediaWiki.",
-      details: createData,
     };
   }
 
@@ -839,10 +904,11 @@ export async function executeMediaWikiAccountCreation(
   );
   return {
     ok: false,
+    stage: "login",
+    failure: "rejected",
     status: 502,
     error:
       createData?.createaccount?.message ??
       "Resposta inesperada do MediaWiki ao criar conta.",
-    details: createData,
   };
 }
