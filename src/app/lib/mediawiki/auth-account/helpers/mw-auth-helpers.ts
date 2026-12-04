@@ -228,18 +228,19 @@ export async function authenticateMediaWikiAccount(
   }
 
   const loginBody = new URLSearchParams({
-    action: "login",
-    lgname: username,
-    lgpassword: password,
-    lgtoken: loginToken,
+    action: "clientlogin",
+    username,
+    password,
+    logintoken: loginToken,
+    loginreturnurl: MW_API_URL,
     format: "json",
     formatversion: "2",
   });
 
-  // Segunda requisição: autenticação.
+  // Segunda requisição: autenticação via clientlogin.
   const cookieHeaderBeforeLogin = buildCookieHeader(cookieJar);
   const loginSignal = createCombinedSignal(timeoutMs, externalSignal);
-  const loginContext = "autenticar no MediaWiki";
+  const loginContext = "autenticar no MediaWiki (clientlogin)";
 
   let loginRes: Response;
 
@@ -314,32 +315,54 @@ export async function authenticateMediaWikiAccount(
     };
   }
 
-  const loginData = parsedLogin.data as {
-    login?: {
-      result?: string;
-      lgusername?: string;
-      reason?: string;
+  type ClientLoginResponse = {
+    clientlogin?: {
+      status?: "PASS" | "UI" | "CONTINUE" | "FAIL" | string;
+      username?: string;
       message?: string;
+      messagecode?: string;
+      requests?: Array<{
+        id?: string;
+        metadata?: Record<string, unknown>;
+      }>;
     };
   };
 
-  if (loginData.login?.result !== "Success") {
+  const loginData = parsedLogin.data as ClientLoginResponse;
+  const clientLogin = loginData.clientlogin;
+  const status = clientLogin?.status;
+
+  if (status === "UI" || status === "CONTINUE") {
     return {
       ok: false,
       stage: "login",
       failure: "rejected",
       error:
-        loginData.login?.reason ??
-        loginData.login?.message ??
-        `Autenticação não confirmada (resultado: ${loginData.login?.result ?? "desconhecido"}).`,
+        clientLogin?.message ??
+        `Autenticação exige etapa adicional no MediaWiki (status: ${status}, por exemplo 2FA/verificação interativa).`,
       details: loginData,
-      result: loginData.login?.result,
-      reason: loginData.login?.reason,
-      message: loginData.login?.message,
+      result: status,
+      reason: clientLogin?.messagecode ?? status,
+      message: clientLogin?.message,
     };
   }
 
-  const authenticatedUsername = loginData.login?.lgusername?.trim();
+  if (status !== "PASS") {
+    return {
+      ok: false,
+      stage: "login",
+      failure: "rejected",
+      error:
+        clientLogin?.message ??
+        `Autenticação não confirmada (status: ${status ?? "desconhecido"}).`,
+      details: loginData,
+      result: status,
+      reason: clientLogin?.messagecode,
+      message: clientLogin?.message,
+    };
+  }
+
+  const authenticatedUsername = clientLogin?.username?.trim();
 
   if (!authenticatedUsername) {
     return {
@@ -347,11 +370,11 @@ export async function authenticateMediaWikiAccount(
       stage: "login",
       failure: "rejected",
       error:
-        "A resposta de autenticação do MediaWiki não incluiu o nome de usuário (lgusername).",
+        "A resposta de autenticação do MediaWiki (clientlogin) não incluiu o nome de usuário (username).",
       details: loginData,
-      result: loginData.login?.result,
-      reason: loginData.login?.reason,
-      message: loginData.login?.message,
+      result: status,
+      reason: clientLogin?.messagecode,
+      message: clientLogin?.message,
     };
   }
 

@@ -86,6 +86,27 @@ export async function persistAccountAndSyncRole(
       if (upserted.length === 0) {
         throw new DistributedLockLostError();
       }
+    } else if (mwUserIdBigInt !== null) {
+      const updatedAccount = await tx
+        .update(mediawikiAccounts)
+        .set({
+          mwUserId: mwUserIdUpdateExpr,
+          lastFencingToken: lease.fencingToken,
+        })
+        .where(
+          and(
+            eq(mediawikiAccounts.userId, userId),
+            or(
+              isNull(mediawikiAccounts.lastFencingToken),
+              lte(mediawikiAccounts.lastFencingToken, lease.fencingToken),
+            ),
+          ),
+        )
+        .returning({ userId: mediawikiAccounts.userId });
+
+      if (updatedAccount.length === 0) {
+        throw new DistributedLockLostError();
+      }
     }
 
     const [updatedUser] = await tx

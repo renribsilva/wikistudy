@@ -5,10 +5,7 @@ import { MwLoginResult } from "./classes-types";
 import { handleResponseReadFailure } from "./mw-http";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { authenticateMediaWikiAccount } from "./helpers/mw-auth-helpers";
-
-function normalizeMediaWikiUsername(value: string): string {
-  return value.trim().replaceAll("_", " ").toLowerCase();
-}
+import { normalizeMediaWikiUsernameForComparison } from "../create-account/helpers/account-creation-helpers";
 
 export async function loginBureaucratSession(
   cookieJar: Map<string, string>,
@@ -106,8 +103,8 @@ export async function loginBureaucratSession(
   }
 
   if (
-    normalizeMediaWikiUsername(result.authenticatedUsername) !==
-    normalizeMediaWikiUsername(bureaucratUsername)
+    normalizeMediaWikiUsernameForComparison(result.authenticatedUsername) !==
+    normalizeMediaWikiUsernameForComparison(bureaucratUsername)
   ) {
     console.warn(
       "[MediaWiki] Usuário autenticado na sessão de burocrata diverge do esperado:",
@@ -241,8 +238,8 @@ export async function verifyMediaWikiCredentials(
   }
 
   if (
-    normalizeMediaWikiUsername(result.authenticatedUsername) !==
-    normalizeMediaWikiUsername(username)
+    normalizeMediaWikiUsernameForComparison(result.authenticatedUsername) !==
+    normalizeMediaWikiUsernameForComparison(username)
   ) {
     console.warn("[MediaWiki] Usuário autenticado diverge do esperado:", {
       expectedUsername: username,
