@@ -10,10 +10,10 @@ import {
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { isTimeoutOrAbortError } from "./helpers/mw-http-helpers";
 import { createRequestSignal } from "./helpers/mw-auth-helpers";
-
-export type HasSysopGroupResult =
-  | { ok: true; hasSysop: boolean }
-  | { ok: false; error: string; inconclusive: boolean };
+import {
+  HasSysopGroupResult,
+  MediaWikiUserLookupResult,
+} from "./classes-types";
 
 export function isUsernameAlreadyExistsError(createaccount?: {
   status?: string;
@@ -495,11 +495,6 @@ export async function grantSysopGroupToColab(
 
   return { ok: true };
 }
-
-export type MediaWikiUserLookupResult =
-  | { status: "found"; userId: number | null }
-  | { status: "not_found" }
-  | { status: "inconclusive"; error: string };
 
 export async function lookupMediaWikiUser(
   username: string,

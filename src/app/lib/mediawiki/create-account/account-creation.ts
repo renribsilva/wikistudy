@@ -35,12 +35,12 @@ import {
   ensureSysopAndReconcileAccount,
   extractSnapshotFencingToken,
   extractSnapshotMwUserId,
-  fetchMediaWikiUserIdBestEffort,
   hasMissingLocalCredentialsSnapshot,
   isStaleCreatingSnapshot,
   normalizeMediaWikiUsernameForComparison,
   runExternalWithLease,
 } from "./helpers/account-creation-helpers";
+import { fetchMediaWikiUserIdBestEffort } from "./helpers";
 
 export type CreatedMwAccount = {
   username: string;
@@ -715,7 +715,11 @@ export async function executeMediaWikiAccountCreation(
 
     const mwUserId =
       apiUserId ??
-      (await fetchMediaWikiUserIdBestEffort(resolvedUsername, lease));
+      (await fetchMediaWikiUserIdBestEffort(
+        resolvedUsername,
+        lease,
+        "executeMediaWikiAccountCreation",
+      ));
 
     const sysopGrant = await runExternalWithLease(
       lease,

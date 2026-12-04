@@ -7,7 +7,6 @@ import {
 import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { DistributedLockLostError } from "../../lock-lease/classes-types";
 import {
-  fetchMediaWikiUserId,
   grantSysopGroupToColab,
   hasSysopGroupInMediaWiki,
   lookupMediaWikiUser,
@@ -16,6 +15,7 @@ import { STALE_CREATING_MS } from "../../times";
 import { recordPendingStatusBestEffort } from "../account-pending";
 import type { CreateMwAccountResult } from "../account-creation";
 import { loginBureaucratSession } from "../../auth-account/mw-auth";
+import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 
 function parseFencingToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
@@ -142,32 +142,6 @@ export async function runExternalWithLease<T>(
     }
     lease.throwIfLostLocally();
     throw err;
-  }
-}
-
-export async function fetchMediaWikiUserIdBestEffort(
-  username: string,
-  lease: LeaseGuard,
-): Promise<number | null> {
-  try {
-    return await runExternalWithLease(
-      lease,
-      () => fetchMediaWikiUserId(username, lease.signal),
-      { confirmDbAfter: true },
-    );
-  } catch (err) {
-    if (err instanceof DistributedLockLostError || lease.signal.aborted) {
-      throw new DistributedLockLostError();
-    }
-    console.warn(
-      "[MediaWiki] Falha não bloqueante ao obter mwUserId; prosseguindo com null:",
-      {
-        username,
-        fencingToken: lease.fencingToken.toString(),
-        error: err instanceof Error ? err.message : String(err),
-      },
-    );
-    return null;
   }
 }
 
@@ -460,7 +434,12 @@ export async function ensureSysopAndReconcileAccount(params: {
   await reconcilePendingAccountAsCreatedInTx(userId, username, lease);
 
   const mwUserId =
-    expectedMwUserId ?? (await fetchMediaWikiUserIdBestEffort(username, lease));
+    expectedMwUserId ??
+    (await fetchMediaWikiUserIdBestEffort(
+      username,
+      lease,
+      "ensureSysopAndReconcileAccount",
+    ));
 
   lease.throwIfLostLocally();
   await lease.assertActiveInDb();

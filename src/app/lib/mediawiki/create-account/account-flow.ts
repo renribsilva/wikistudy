@@ -16,18 +16,16 @@ import {
   setPendingStatus,
 } from "./account-pending";
 import { executeMediaWikiAccountCreation } from "./account-creation";
+import { fetchMediaWikiUserIdBestEffort } from "./helpers";
+import { LeaseGuard } from "../classes-types";
+import { DistributedLockLostError } from "../lock-lease/classes-types";
 import {
-  fetchMediaWikiUserIdBestEffort,
   hasCompleteLocalCredentialsSnapshot,
   isCreatingStaleWithLease,
   normalizePositiveMwUserId,
   parseMediawikiCreationStatus,
   recoverAlreadyCreatedPendingAccount,
   runWithLease,
-} from "./helpers";
-import { LeaseGuard } from "../classes-types";
-import { DistributedLockLostError } from "../lock-lease/classes-types";
-import {
   verifyExistingMediaWikiAccount,
   verifyNewlyCreatedMediaWikiAccount,
 } from "./helpers/account-flow-helpers";

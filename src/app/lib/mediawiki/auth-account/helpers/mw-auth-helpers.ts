@@ -12,46 +12,13 @@ import { isTimeoutOrAbortError } from "./mw-http-helpers";
 import { sql } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { mediawikiAccountAttempts as t } from "@/app/lib/database/schema";
+import {
+  AuthenticateMediaWikiAccountParams,
+  MediaWikiAuthenticationResult,
+} from "./classes-types";
 
 const LEASE_ABORT_ERROR_MESSAGE =
   "Operação cancelada porque o bloqueio de criação foi perdido ou expirado.";
-
-type AuthenticateMediaWikiAccountParams = {
-  username: string;
-  password: string;
-  cookieJar: Map<string, string>;
-  externalSignal?: AbortSignal;
-  timeoutMs?: number;
-};
-
-type ParseMediaWikiJsonResult = Awaited<
-  ReturnType<typeof parseMediaWikiJsonResponse>
->;
-
-type MediaWikiParseFailureKind = Extract<
-  ParseMediaWikiJsonResult,
-  { ok: false }
->["failure"];
-
-type MediaWikiAuthenticationResult =
-  | {
-      ok: true;
-      authenticatedUsername: string;
-    }
-  | {
-      ok: false;
-      stage: "token" | "login";
-      failure: "timeout" | "transport" | "http" | "missing-token" | "rejected";
-      error: string;
-      status?: number;
-      details?: unknown;
-      signal?: AbortSignal;
-      context?: string;
-      parseFailureKind?: MediaWikiParseFailureKind;
-      result?: string;
-      reason?: string;
-      message?: string;
-    };
 
 export function createCombinedSignal(
   timeoutMs: number,

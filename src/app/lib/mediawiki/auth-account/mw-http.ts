@@ -2,6 +2,10 @@ import { MwLoginResult } from "../auth-account/classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { isTimeoutOrAbortError } from "./helpers/mw-http-helpers";
 
+const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
+export const MW_API_URL = `${MEDIAWIKI_URL.replace(/\/$/, "")}/api.php`;
+export const USER_AGENT = "WikiStudyNextJS/1.0";
+
 export function handleResponseReadFailure(
   externalSignal: AbortSignal | undefined,
   requestSignal: AbortSignal,
@@ -25,11 +29,6 @@ export function handleResponseReadFailure(
     error: `Falha de comunicação ao ${context} no MediaWiki.`,
   };
 }
-
-const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
-
-export const MW_API_URL = `${MEDIAWIKI_URL.replace(/\/$/, "")}/api.php`;
-export const USER_AGENT = "WikiStudyNextJS/1.0";
 
 export type ParsedJsonResult =
   | { ok: true; data: Record<string, unknown>; error?: undefined }

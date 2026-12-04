@@ -8,10 +8,7 @@ import {
   type UserRole,
   users,
 } from "@/app/lib/database/schema";
-
-export type DisconnectResult =
-  | { ok: true; role: UserRole }
-  | { ok: false; status: number; error: string };
+import { DisconnectResult } from "./classes-types";
 
 /**
  * Desativa o acesso de colaborador no WikiStudy mantendo o registro da conta

@@ -4,10 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { mediawikiAccounts, users } from "@/app/lib/database/schema";
 import { verifyExistingMediaWikiAccount } from "../create-account/helpers/account-flow-helpers";
-
-type ReactivateResult =
-  | { ok: true; role: "colab"; mwUsername: string }
-  | { ok: false; status: number; error: string };
+import { ReactivateResult } from "./classes-types";
 
 export async function reactivateMediaWikiAccount(
   userId: string,

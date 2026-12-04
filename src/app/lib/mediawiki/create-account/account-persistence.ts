@@ -11,7 +11,7 @@ import { encryptMwPassword } from "@/app/lib/mediawiki/auth-account/helpers/mw-p
 import { updateSession } from "../../session/session-cryto";
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
-import { assertLeaseTokenActiveInTx } from "./helpers";
+import { assertLeaseTokenActiveInTx } from "./account-fetch";
 import {
   deletePendingAccountInsideTx,
   normalizeMwUserIdToBigInt,

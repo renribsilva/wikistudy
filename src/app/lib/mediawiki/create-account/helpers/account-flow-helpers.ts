@@ -1,10 +1,535 @@
 import { DistributedLockLostError } from "../../lock-lease/classes-types";
-import { verifyMediaWikiCredentials } from "../../auth-account/mw-auth";
+import {
+  loginBureaucratSession,
+  verifyMediaWikiCredentials,
+} from "../../auth-account/mw-auth";
 import { decryptMwPassword } from "../../auth-account/helpers/mw-pw-crypto";
+import { LeaseGuard } from "../../classes-types";
+import {
+  MEDIAWIKI_CREATION_STATUSES,
+  mediawikiAccountCreationLocks,
+  MediawikiCreationStatus,
+} from "@/app/lib/database/schema";
+import { db } from "@/app/lib/database/db";
+import { and, eq, sql } from "drizzle-orm";
+import { STALE_CREATING_MS } from "../../times";
+import { FlowResult } from "../account-flow";
+import {
+  grantSysopGroupToColab,
+  hasSysopGroupInMediaWiki,
+  lookupMediaWikiUser,
+} from "../../auth-account/mw-bureau";
+import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
+import { persistAccountAndSyncRole } from "../account-persistence";
 
 export type VerifyAccountResult =
   | { ok: true }
   | { ok: false; status: number; error: string };
+
+function parsePositiveBigIntToken(candidate: unknown): bigint | null {
+  if (typeof candidate === "bigint") {
+    return candidate > BigInt(0) ? candidate : null;
+  }
+
+  if (typeof candidate === "number") {
+    if (!Number.isSafeInteger(candidate) || candidate <= 0) {
+      return null;
+    }
+    return BigInt(candidate);
+  }
+
+  if (typeof candidate === "string") {
+    const trimmed = candidate.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      return null;
+    }
+    try {
+      const parsed = BigInt(trimmed);
+      return parsed > BigInt(0) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+function extractPendingFencingToken(
+  pendingAccount: Record<string, unknown>,
+): bigint | null {
+  const candidate =
+    pendingAccount.fencingToken ??
+    pendingAccount.leaseFencingToken ??
+    pendingAccount.lockFencingToken ??
+    pendingAccount.lastFencingToken;
+
+  return parsePositiveBigIntToken(candidate);
+}
+
+function hasExpiredSnapshotAge(
+  pendingAccount: Record<string, unknown>,
+): boolean {
+  const rawDate = pendingAccount.updatedAt ?? pendingAccount.createdAt;
+  if (!rawDate) {
+    return false;
+  }
+
+  const timestamp =
+    rawDate instanceof Date
+      ? rawDate.getTime()
+      : typeof rawDate === "string" || typeof rawDate === "number"
+        ? new Date(rawDate).getTime()
+        : Number.NaN;
+
+  if (Number.isNaN(timestamp)) {
+    return false;
+  }
+
+  return Date.now() - timestamp >= STALE_CREATING_MS;
+}
+
+function extractPendingMwUserId(
+  pendingAccount: Record<string, unknown>,
+): number | null {
+  const candidate = pendingAccount.mwUserId ?? pendingAccount.mw_user_id;
+  return normalizePositiveMwUserId(candidate);
+}
+
+export async function runWithLease<T>(
+  lease: LeaseGuard,
+  operation: () => Promise<T>,
+  options?: { confirmDbBefore?: boolean; confirmDbAfter?: boolean },
+): Promise<T> {
+  lease.throwIfLostLocally();
+  if (options?.confirmDbBefore) {
+    await lease.assertActiveInDb();
+  }
+
+  try {
+    const result = await operation();
+    lease.throwIfLostLocally();
+    if (options?.confirmDbAfter) {
+      await lease.assertActiveInDb();
+    }
+    return result;
+  } catch (err) {
+    if (err instanceof DistributedLockLostError || lease.signal.aborted) {
+      throw new DistributedLockLostError();
+    }
+    lease.throwIfLostLocally();
+    throw err;
+  }
+}
+
+export function normalizePositiveMwUserId(candidate: unknown): number | null {
+  if (typeof candidate === "number") {
+    return Number.isSafeInteger(candidate) && candidate > 0 ? candidate : null;
+  }
+
+  if (typeof candidate === "string") {
+    const trimmed = candidate.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      return null;
+    }
+    const parsed = Number(trimmed);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  }
+
+  return null;
+}
+
+export function parseMediawikiCreationStatus(
+  rawStatus: unknown,
+): MediawikiCreationStatus | null {
+  if (typeof rawStatus !== "string") {
+    return null;
+  }
+  return (MEDIAWIKI_CREATION_STATUSES as readonly string[]).includes(rawStatus)
+    ? (rawStatus as MediawikiCreationStatus)
+    : null;
+}
+
+export function hasCompleteLocalCredentialsSnapshot(
+  pendingAccount: unknown,
+): boolean {
+  if (!pendingAccount || typeof pendingAccount !== "object") {
+    return false;
+  }
+  const record = pendingAccount as {
+    mwUsername?: unknown;
+    mwPasswordEncrypted?: unknown;
+  };
+  const hasUsername =
+    typeof record.mwUsername === "string" &&
+    record.mwUsername.trim().length > 0;
+  const hasEncryptedPassword =
+    typeof record.mwPasswordEncrypted === "string" &&
+    record.mwPasswordEncrypted.trim().length > 0;
+
+  return hasUsername && hasEncryptedPassword;
+}
+
+export async function isCreatingStaleWithLease(
+  userId: string,
+  pendingAccount: Record<string, unknown>,
+  lease: LeaseGuard,
+): Promise<boolean> {
+  lease.throwIfLostLocally();
+
+  const pendingToken = extractPendingFencingToken(pendingAccount);
+
+  return db.transaction(async (tx) => {
+    lease.throwIfLostLocally();
+
+    const activeLockRows = await tx
+      .select({
+        fencingToken: mediawikiAccountCreationLocks.fencingToken,
+      })
+      .from(mediawikiAccountCreationLocks)
+      .where(
+        and(
+          eq(mediawikiAccountCreationLocks.userId, userId),
+          sql`${mediawikiAccountCreationLocks.expiresAt} > clock_timestamp()`,
+        ),
+      )
+      .for("update")
+      .limit(1);
+
+    lease.throwIfLostLocally();
+
+    const dbLockToken = parsePositiveBigIntToken(
+      activeLockRows[0]?.fencingToken,
+    );
+
+    // Registro legado sem fencingToken: exige que o lock ativo pertença
+    // à execução atual e que o snapshot tenha atingido a idade mínima.
+    if (pendingToken === null) {
+      return (
+        dbLockToken === lease.fencingToken &&
+        hasExpiredSnapshotAge(pendingAccount)
+      );
+    }
+
+    // Se houver lock ativo correspondente ao mesmo token, a operação ainda está em andamento
+    // mesmo que a chamada externa tenha ultrapassado STALE_CREATING_MS.
+    if (dbLockToken !== null && dbLockToken === pendingToken) {
+      return false;
+    }
+
+    // A execução atual possui um token mais recente que o registrado
+    // na pendência e é a detentora do lock ativo no banco.
+    if (lease.fencingToken > pendingToken) {
+      return dbLockToken === lease.fencingToken;
+    }
+
+    // Se existe qualquer lock ativo com token diferente do pendente,
+    // não podemos declarar a execução obsoleta apenas pela idade.
+    // É necessário aguardar a resolução desse lock.
+    if (dbLockToken !== null) {
+      return false;
+    }
+
+    // Não existe lock ativo. A recuperação depende da idade do registro.
+    return hasExpiredSnapshotAge(pendingAccount);
+  });
+}
+
+export async function recoverAlreadyCreatedPendingAccount(
+  userId: string,
+  pendingAccount: {
+    mwUsername: string;
+    mwPasswordEncrypted: string;
+  } & Record<string, unknown>,
+  lease: LeaseGuard,
+): Promise<FlowResult> {
+  await runWithLease(lease, async () => undefined, { confirmDbBefore: true });
+
+  const normalizedUsername = pendingAccount.mwUsername.trim();
+  if (!normalizedUsername) {
+    return {
+      status: 400,
+      body: {
+        ok: false,
+        error: "Nome de usuário MediaWiki pendente inválido para recuperação.",
+        authenticated: false,
+      },
+    };
+  }
+
+  console.info(
+    "[MediaWiki] Conta pendente já criada encontrada. Iniciando recuperação:",
+    {
+      userId,
+      mwUsername: normalizedUsername,
+      fencingToken: lease.fencingToken.toString(),
+    },
+  );
+
+  let decryptedPassword = "";
+
+  try {
+    try {
+      decryptedPassword = decryptMwPassword(pendingAccount.mwPasswordEncrypted);
+    } catch (err) {
+      console.error(
+        "[MediaWiki] Falha ao descriptografar senha pendente no recovery:",
+        err,
+      );
+
+      return {
+        status: 500,
+        body: {
+          ok: false,
+          error:
+            "Não foi possível recuperar a credencial pendente da conta MediaWiki.",
+          authenticated: false,
+        },
+      };
+    }
+
+    const verification = await runWithLease(
+      lease,
+      () =>
+        verifyNewlyCreatedMediaWikiAccount(
+          normalizedUsername,
+          decryptedPassword,
+          lease.signal,
+        ),
+      { confirmDbAfter: true },
+    );
+
+    if (verification.ok === false) {
+      return {
+        status: verification.status,
+        body: {
+          ok: false,
+          error: verification.error,
+          authenticated: false,
+        },
+      };
+    }
+
+    const pendingMwUserId = extractPendingMwUserId(pendingAccount);
+    let mwUserId: number | null = null;
+
+    if (pendingMwUserId !== null) {
+      const identityLookup = await runWithLease(
+        lease,
+        () => lookupMediaWikiUser(normalizedUsername, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (identityLookup.status === "inconclusive") {
+        console.warn(
+          "[MediaWiki] Consulta de identidade inconclusiva no recovery; abortando recuperação:",
+          {
+            userId,
+            mwUsername: normalizedUsername,
+            pendingMwUserId,
+            reason: identityLookup.error,
+            fencingToken: lease.fencingToken.toString(),
+          },
+        );
+
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error:
+              "Não foi possível confirmar a identidade da conta no MediaWiki para concluir a recuperação.",
+            authenticated: false,
+          },
+        };
+      }
+
+      if (identityLookup.status !== "found" || identityLookup.userId === null) {
+        console.warn(
+          "[MediaWiki] Identidade da conta não confirmada via lookup no recovery; abortando recuperação:",
+          {
+            userId,
+            mwUsername: normalizedUsername,
+            pendingMwUserId,
+            lookupStatus: identityLookup.status,
+            fetchedMwUserId:
+              identityLookup.status === "found" ? identityLookup.userId : null,
+            fencingToken: lease.fencingToken.toString(),
+          },
+        );
+
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error:
+              "Não foi possível confirmar o identificador da conta no MediaWiki para validar o registro pendente.",
+            authenticated: false,
+          },
+        };
+      }
+
+      if (identityLookup.userId !== pendingMwUserId) {
+        console.error(
+          "[MediaWiki] Divergência crítica entre mwUserId pendente e retornado pelo MediaWiki. Abortando recuperação:",
+          {
+            userId,
+            mwUsername: normalizedUsername,
+            pendingMwUserId,
+            fetchedMwUserId: identityLookup.userId,
+          },
+        );
+
+        return {
+          status: 409,
+          body: {
+            ok: false,
+            error:
+              "A identidade da conta no MediaWiki diverge do registro pendente. A concessão de permissões foi bloqueada.",
+            authenticated: false,
+          },
+        };
+      }
+
+      mwUserId = identityLookup.userId;
+    } else {
+      mwUserId = await fetchMediaWikiUserIdBestEffort(
+        normalizedUsername,
+        lease,
+        `recoverAlreadyCreatedPendingAccount:${userId}`,
+      );
+    }
+
+    const bureaucratCookieJar = new Map<string, string>();
+    const bureaucratLogin = await runWithLease(
+      lease,
+      () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+
+    if (bureaucratLogin.ok === false) {
+      return {
+        status: bureaucratLogin.status,
+        body: {
+          ok: false,
+          error: bureaucratLogin.error,
+          authenticated: false,
+          ...(bureaucratLogin.details !== undefined
+            ? { details: bureaucratLogin.details }
+            : {}),
+        },
+      };
+    }
+
+    const initialGroupsCheck = await runWithLease(
+      lease,
+      () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+
+    if (initialGroupsCheck.ok === false) {
+      return {
+        status: 502,
+        body: {
+          ok: false,
+          error: initialGroupsCheck.error,
+          authenticated: false,
+        },
+      };
+    }
+
+    if (!initialGroupsCheck.hasSysop) {
+      const sysopGrant = await runWithLease(
+        lease,
+        () =>
+          grantSysopGroupToColab(
+            normalizedUsername,
+            bureaucratCookieJar,
+            lease.signal,
+          ),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (sysopGrant.ok === false) {
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error: sysopGrant.error,
+            authenticated: false,
+            ...(sysopGrant.details !== undefined
+              ? { details: sysopGrant.details }
+              : {}),
+          },
+        };
+      }
+
+      const confirmedGroupsCheck = await runWithLease(
+        lease,
+        () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (confirmedGroupsCheck.ok === false || !confirmedGroupsCheck.hasSysop) {
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            error:
+              confirmedGroupsCheck.ok === false
+                ? confirmedGroupsCheck.error
+                : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
+            authenticated: false,
+          },
+        };
+      }
+    }
+
+    const persisted = await runWithLease(
+      lease,
+      () =>
+        persistAccountAndSyncRole(
+          {
+            userId,
+            mwUsername: normalizedUsername,
+            plainPassword: decryptedPassword,
+            mwUserId,
+          },
+          lease,
+        ),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+
+    if (persisted.ok === false) {
+      return {
+        status: persisted.status,
+        body: {
+          ok: false,
+          error: persisted.error,
+        },
+      };
+    }
+
+    console.info(
+      "[MediaWiki] Conta pendente recuperada, permissão sysop confirmada, persistida e pendência removida atomicamente.",
+      { userId },
+    );
+    return {
+      status: 201,
+      body: {
+        ok: true,
+        alreadyExists: false,
+        recovered: true,
+        authenticated: true,
+        username: normalizedUsername,
+        mwUsername: normalizedUsername,
+        ...(mwUserId !== null ? { mwUserId } : {}),
+        role: persisted.role,
+        message: "Conta pendente recuperada e vinculada com sucesso.",
+      },
+    };
+  } finally {
+    decryptedPassword = "";
+  }
+}
 
 export async function verifyNewlyCreatedMediaWikiAccount(
   mwUsername: string,
