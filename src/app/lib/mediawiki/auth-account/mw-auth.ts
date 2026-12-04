@@ -2,10 +2,10 @@
 import "server-only";
 
 import { MwLoginResult } from "./classes-types";
-import { handleResponseReadFailure } from "./mw-http";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { authenticateMediaWikiAccount } from "./helpers/mw-auth-helpers";
 import { normalizeMediaWikiUsernameForComparison } from "../create-account/helpers/account-creation-helpers";
+import { isTimeoutOrAbortError } from "./helpers/mw-http-helpers";
 
 export async function loginBureaucratSession(
   cookieJar: Map<string, string>,
@@ -160,6 +160,7 @@ export async function verifyMediaWikiCredentials(
           result.stage === "token"
             ? "Tempo limite ao solicitar token de autenticação do MediaWiki."
             : "Tempo limite ao autenticar no MediaWiki.",
+        failure: "timeout",
       };
     }
 
@@ -169,17 +170,28 @@ export async function verifyMediaWikiCredentials(
       result.signal &&
       result.context
     ) {
-      const readFailure = handleResponseReadFailure(
-        externalSignal,
-        result.signal,
-        result.context,
-      );
-
       if (externalSignal?.aborted) {
         throw new DistributedLockLostError();
       }
 
-      return readFailure;
+      if (
+        result.signal.aborted &&
+        isTimeoutOrAbortError(result.signal.reason)
+      ) {
+        return {
+          ok: false,
+          status: 504,
+          error: `Tempo limite ao ${result.context} no MediaWiki.`,
+          failure: "timeout",
+        };
+      }
+
+      return {
+        ok: false,
+        status: 502,
+        error: `Falha de comunicação ao ${result.context} no MediaWiki.`,
+        failure: "transport",
+      };
     }
 
     if (result.failure === "transport" && result.parseFailureKind) {
@@ -187,6 +199,7 @@ export async function verifyMediaWikiCredentials(
         ok: false,
         status: 502,
         error: result.error,
+        failure: "transport",
       };
     }
 
@@ -195,6 +208,7 @@ export async function verifyMediaWikiCredentials(
         ok: false,
         status: 502,
         error: "O MediaWiki não forneceu o token de autenticação.",
+        failure: "missing-token",
       };
     }
 
@@ -206,6 +220,7 @@ export async function verifyMediaWikiCredentials(
           result.stage === "token"
             ? `Falha ao obter token de login (HTTP ${result.status ?? 502}).`
             : `Falha na requisição de autenticação (HTTP ${result.status ?? 502}).`,
+        failure: "http",
       };
     }
 
@@ -224,6 +239,7 @@ export async function verifyMediaWikiCredentials(
           result.message ??
           result.error ??
           `O MediaWiki não confirmou a autenticação (resultado: ${result.result ?? "desconhecido"}).`,
+        failure: "rejected",
       };
     }
 
@@ -234,6 +250,7 @@ export async function verifyMediaWikiCredentials(
         result.stage === "token"
           ? "Falha de comunicação com o MediaWiki."
           : "Falha de comunicação durante a autenticação no MediaWiki.",
+      failure: "transport",
     };
   }
 
@@ -251,6 +268,7 @@ export async function verifyMediaWikiCredentials(
       status: 401,
       error:
         "A sessão autenticada no MediaWiki não corresponde ao usuário esperado.",
+      failure: "username-mismatch",
     };
   }
 

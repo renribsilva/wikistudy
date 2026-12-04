@@ -17,7 +17,7 @@ import {
 } from "./account-pending";
 import { executeMediaWikiAccountCreation } from "./account-creation";
 import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
-import { LeaseGuard } from "../classes-types";
+import { FlowResult, LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import {
   hasCompleteLocalCredentialsSnapshot,
@@ -26,8 +26,7 @@ import {
   parseMediawikiCreationStatus,
   recoverAlreadyCreatedPendingAccount,
   runWithLease,
-  verifyExistingMediaWikiAccount,
-  verifyNewlyCreatedMediaWikiAccount,
+  verifyMediaWikiAccount,
 } from "./helpers/account-flow-helpers";
 import {
   grantSysopGroupToColab,
@@ -35,11 +34,6 @@ import {
   lookupMediaWikiUser,
 } from "../auth-account/mw-bureau";
 import { loginBureaucratSession } from "../auth-account/mw-auth";
-
-export type FlowResult = {
-  status: number;
-  body: Record<string, unknown>;
-};
 
 type InFlightEntry = {
   fencingToken: bigint;
@@ -104,10 +98,13 @@ export async function executeCreateAccountFlow(
       const verification = await runWithLease(
         lease,
         () =>
-          verifyExistingMediaWikiAccount(
+          verifyMediaWikiAccount(
             existingAccount.mwUsername,
             existingAccount.mwPasswordEncrypted,
-            lease.signal,
+            {
+              encrypted: true,
+              signal: lease.signal,
+            },
           ),
         { confirmDbAfter: true },
       );
@@ -117,8 +114,8 @@ export async function executeCreateAccountFlow(
           status: verification.status,
           body: {
             ok: false,
+            code: "ACCOUNT_VERIFICATION_FAILED",
             error: verification.error,
-            authenticated: false,
           },
         };
       }
@@ -135,11 +132,8 @@ export async function executeCreateAccountFlow(
           status: bureaucratLogin.status,
           body: {
             ok: false,
+            code: "BUREAUCRAT_LOGIN_FAILED",
             error: bureaucratLogin.error,
-            authenticated: false,
-            ...(bureaucratLogin.details !== undefined
-              ? { details: bureaucratLogin.details }
-              : {}),
           },
         };
       }
@@ -156,8 +150,8 @@ export async function executeCreateAccountFlow(
           status: 502,
           body: {
             ok: false,
+            code: "SYSOP_GROUP_CHECK_FAILED",
             error: initialGroupsCheck.error,
-            authenticated: false,
           },
         };
       }
@@ -179,11 +173,8 @@ export async function executeCreateAccountFlow(
             status: 502,
             body: {
               ok: false,
+              code: "SYSOP_GROUP_GRANT_FAILED",
               error: sysopGrant.error,
-              authenticated: false,
-              ...(sysopGrant.details !== undefined
-                ? { details: sysopGrant.details }
-                : {}),
             },
           };
         }
@@ -203,11 +194,11 @@ export async function executeCreateAccountFlow(
             status: 502,
             body: {
               ok: false,
+              code: "SYSOP_GROUP_CONFIRMATION_FAILED",
               error:
                 confirmedGroupsCheck.ok === false
                   ? confirmedGroupsCheck.error
                   : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
-              authenticated: false,
             },
           };
         }
@@ -231,14 +222,9 @@ export async function executeCreateAccountFlow(
             status: 502,
             body: {
               ok: false,
+              code: "ACCOUNT_USER_ID_LOOKUP_FAILED",
               error:
                 "Não foi possível confirmar o identificador da conta existente no MediaWiki.",
-              authenticated: false,
-              details: {
-                username: existingAccount.mwUsername,
-                expectedMwUserId: existingMwUserId,
-                lookupError: lookup.error,
-              },
             },
           };
         }
@@ -248,16 +234,9 @@ export async function executeCreateAccountFlow(
             status: 409,
             body: {
               ok: false,
+              code: "ACCOUNT_USER_ID_MISMATCH",
               error:
                 "O identificador da conta no MediaWiki não corresponde ao registro vinculado na WikiStudy.",
-              authenticated: false,
-              details: {
-                username: existingAccount.mwUsername,
-                expectedMwUserId: existingMwUserId,
-                actualMwUserId:
-                  lookup.status === "found" ? lookup.userId : null,
-                lookupStatus: lookup.status,
-              },
             },
           };
         }
@@ -270,6 +249,7 @@ export async function executeCreateAccountFlow(
           `existingAccount:${userId}`,
         );
       }
+
       const persisted = await runWithLease(
         lease,
         () =>
@@ -289,6 +269,7 @@ export async function executeCreateAccountFlow(
           status: persisted.status,
           body: {
             ok: false,
+            code: "ACCOUNT_PERSIST_FAILED",
             error: persisted.error,
           },
         };
@@ -314,10 +295,11 @@ export async function executeCreateAccountFlow(
         status: 200,
         body: {
           ok: true,
+          code: "ACCOUNT_ALREADY_LINKED",
           alreadyExists: true,
+          recovered: false,
           authenticated: true,
           username: existingAccount.mwUsername,
-          mwUsername: existingAccount.mwUsername,
           ...(mwUserId !== null ? { mwUserId } : {}),
           role: persisted.role,
           message: "Autenticação no MediaWiki confirmada.",
@@ -347,6 +329,7 @@ export async function executeCreateAccountFlow(
         status: 500,
         body: {
           ok: false,
+          code: "INVALID_PENDING_STATUS",
           error: "Estado inconsistente na pendência de conta MediaWiki.",
         },
       };
@@ -377,6 +360,7 @@ export async function executeCreateAccountFlow(
               status: 409,
               body: {
                 ok: false,
+                code: "CREATION_IN_PROGRESS",
                 error:
                   "Já existe uma criação de conta MediaWiki em andamento para este usuário.",
               },
@@ -409,6 +393,7 @@ export async function executeCreateAccountFlow(
               status: 500,
               body: {
                 ok: false,
+                code: "PENDING_RESET_FAILED",
                 error:
                   "Não foi possível reiniciar o estado pendente após falha anterior.",
               },
@@ -442,6 +427,7 @@ export async function executeCreateAccountFlow(
         status: prepared.status,
         body: {
           ok: false,
+          code: "PENDING_PREPARE_FAILED",
           error: prepared.error,
         },
       };
@@ -458,10 +444,8 @@ export async function executeCreateAccountFlow(
         status: created.status,
         body: {
           ok: false,
+          code: "ACCOUNT_CREATION_FAILED",
           error: created.error,
-          ...(created.details !== undefined
-            ? { details: created.details }
-            : {}),
         },
       };
     }
@@ -480,7 +464,11 @@ export async function executeCreateAccountFlow(
       const verification = await runWithLease(
         lease,
         () =>
-          verifyNewlyCreatedMediaWikiAccount(username, password, lease.signal),
+          verifyMediaWikiAccount(username, password, {
+            signal: lease.signal,
+            failureMessage:
+              "A conta foi criada, mas a autenticação no MediaWiki falhou.",
+          }),
         { confirmDbAfter: true },
       );
 
@@ -489,8 +477,8 @@ export async function executeCreateAccountFlow(
           status: verification.status,
           body: {
             ok: false,
+            code: "POST_CREATION_VERIFICATION_FAILED",
             error: verification.error,
-            authenticated: false,
           },
         };
       }
@@ -516,6 +504,7 @@ export async function executeCreateAccountFlow(
         status: persisted.status,
         body: {
           ok: false,
+          code: "ACCOUNT_PERSIST_FAILED",
           error: persisted.error,
         },
       };
@@ -534,15 +523,17 @@ export async function executeCreateAccountFlow(
 
     console.info("[MediaWiki] Processo concluído com sucesso.");
 
+    const isRecovered = Boolean(recovered);
+
     return {
       status: 201,
       body: {
         ok: true,
+        code: isRecovered ? "ACCOUNT_RECOVERED" : "ACCOUNT_CREATED",
         alreadyExists: false,
-        recovered: Boolean(recovered),
+        recovered: isRecovered,
         authenticated: true,
         username,
-        mwUsername: username,
         ...(mwUserId !== null ? { mwUserId } : {}),
         role: persisted.role,
         message: "Conta criada, vinculada e autenticada com sucesso.",
@@ -558,6 +549,7 @@ export async function executeCreateAccountFlow(
         status: 409,
         body: {
           ok: false,
+          code: "DISTRIBUTED_LOCK_LOST",
           error:
             "A operação perdeu o lock de execução ou foi substituída por outra tentativa.",
         },

@@ -1,6 +1,17 @@
 export type MwLoginResult =
   | { ok: true }
-  | { ok: false; status: number; error: string };
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      failure:
+        | "timeout"
+        | "transport"
+        | "missing-token"
+        | "http"
+        | "rejected"
+        | "username-mismatch";
+    };
 
 export type HasSysopGroupResult =
   | { ok: true; hasSysop: boolean }

@@ -16,6 +16,7 @@ import { recordPendingStatusBestEffort } from "../account-pending";
 import type { CreateMwAccountResult } from "../account-creation";
 import { loginBureaucratSession } from "../../auth-account/mw-auth";
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
+import { runWithLease } from "./account-flow-helpers";
 
 function parseFencingToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
@@ -117,32 +118,6 @@ export async function reconcilePendingAccountAsCreatedInTx(
       throw new DistributedLockLostError();
     }
   });
-}
-
-export async function runExternalWithLease<T>(
-  lease: LeaseGuard,
-  operation: () => Promise<T>,
-  options?: { confirmDbBefore?: boolean; confirmDbAfter?: boolean },
-): Promise<T> {
-  lease.throwIfLostLocally();
-  if (options?.confirmDbBefore) {
-    await lease.assertActiveInDb();
-  }
-
-  try {
-    const result = await operation();
-    lease.throwIfLostLocally();
-    if (options?.confirmDbAfter) {
-      await lease.assertActiveInDb();
-    }
-    return result;
-  } catch (err) {
-    if (err instanceof DistributedLockLostError || lease.signal.aborted) {
-      throw new DistributedLockLostError();
-    }
-    lease.throwIfLostLocally();
-    throw err;
-  }
 }
 
 export function isStaleCreatingSnapshot(
@@ -267,7 +242,7 @@ export async function ensureSysopAndReconcileAccount(params: {
   await lease.assertActiveInDb();
 
   if (expectedMwUserId !== null && expectedMwUserId !== undefined) {
-    const identityLookup = await runExternalWithLease(
+    const identityLookup = await runWithLease(
       lease,
       () => lookupMediaWikiUser(username, lease.signal),
       { confirmDbBefore: true, confirmDbAfter: true },
@@ -354,7 +329,7 @@ export async function ensureSysopAndReconcileAccount(params: {
   }
 
   const bureaucratCookieJar = new Map<string, string>();
-  const bureaucratLogin = await runExternalWithLease(
+  const bureaucratLogin = await runWithLease(
     lease,
     () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
     { confirmDbBefore: true, confirmDbAfter: true },
@@ -379,7 +354,7 @@ export async function ensureSysopAndReconcileAccount(params: {
     };
   }
 
-  const initialGroupsCheck = await runExternalWithLease(
+  const initialGroupsCheck = await runWithLease(
     lease,
     () => hasSysopGroupInMediaWiki(username, lease.signal),
     { confirmDbBefore: true, confirmDbAfter: true },
@@ -394,7 +369,7 @@ export async function ensureSysopAndReconcileAccount(params: {
   }
 
   if (!initialGroupsCheck.hasSysop) {
-    const sysopGrant = await runExternalWithLease(
+    const sysopGrant = await runWithLease(
       lease,
       () => grantSysopGroupToColab(username, bureaucratCookieJar, lease.signal),
       { confirmDbBefore: true, confirmDbAfter: true },
@@ -411,7 +386,7 @@ export async function ensureSysopAndReconcileAccount(params: {
       };
     }
 
-    const confirmedGroupsCheck = await runExternalWithLease(
+    const confirmedGroupsCheck = await runWithLease(
       lease,
       () => hasSysopGroupInMediaWiki(username, lease.signal),
       { confirmDbBefore: true, confirmDbAfter: true },

@@ -4,7 +4,7 @@ import {
   verifyMediaWikiCredentials,
 } from "../../auth-account/mw-auth";
 import { decryptMwPassword } from "../../auth-account/helpers/mw-pw-crypto";
-import { LeaseGuard } from "../../classes-types";
+import { FlowResult, LeaseGuard } from "../../classes-types";
 import {
   MEDIAWIKI_CREATION_STATUSES,
   mediawikiAccountCreationLocks,
@@ -13,7 +13,6 @@ import {
 import { db } from "@/app/lib/database/db";
 import { and, eq, sql } from "drizzle-orm";
 import { STALE_CREATING_MS } from "../../times";
-import { FlowResult } from "../account-flow";
 import {
   grantSysopGroupToColab,
   hasSysopGroupInMediaWiki,
@@ -24,7 +23,19 @@ import { persistAccountAndSyncRole } from "../account-persistence";
 
 export type VerifyAccountResult =
   | { ok: true }
-  | { ok: false; status: number; error: string };
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      failure:
+        | "credential-decryption"
+        | "timeout"
+        | "transport"
+        | "missing-token"
+        | "http"
+        | "rejected"
+        | "username-mismatch";
+    };
 
 function parsePositiveBigIntToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
@@ -250,8 +261,8 @@ export async function recoverAlreadyCreatedPendingAccount(
       status: 400,
       body: {
         ok: false,
+        code: "INVALID_PENDING_USERNAME",
         error: "Nome de usuário MediaWiki pendente inválido para recuperação.",
-        authenticated: false,
       },
     };
   }
@@ -280,9 +291,9 @@ export async function recoverAlreadyCreatedPendingAccount(
         status: 500,
         body: {
           ok: false,
+          code: "PENDING_PASSWORD_DECRYPT_FAILED",
           error:
             "Não foi possível recuperar a credencial pendente da conta MediaWiki.",
-          authenticated: false,
         },
       };
     }
@@ -290,11 +301,10 @@ export async function recoverAlreadyCreatedPendingAccount(
     const verification = await runWithLease(
       lease,
       () =>
-        verifyNewlyCreatedMediaWikiAccount(
-          normalizedUsername,
-          decryptedPassword,
-          lease.signal,
-        ),
+        verifyMediaWikiAccount(normalizedUsername, decryptedPassword, {
+          encrypted: true,
+          signal: lease.signal,
+        }),
       { confirmDbAfter: true },
     );
 
@@ -303,8 +313,8 @@ export async function recoverAlreadyCreatedPendingAccount(
         status: verification.status,
         body: {
           ok: false,
+          code: "ACCOUNT_VERIFICATION_FAILED",
           error: verification.error,
-          authenticated: false,
         },
       };
     }
@@ -335,9 +345,9 @@ export async function recoverAlreadyCreatedPendingAccount(
           status: 502,
           body: {
             ok: false,
+            code: "ACCOUNT_USER_ID_LOOKUP_FAILED",
             error:
               "Não foi possível confirmar a identidade da conta no MediaWiki para concluir a recuperação.",
-            authenticated: false,
           },
         };
       }
@@ -360,9 +370,9 @@ export async function recoverAlreadyCreatedPendingAccount(
           status: 502,
           body: {
             ok: false,
+            code: "ACCOUNT_USER_ID_NOT_FOUND",
             error:
               "Não foi possível confirmar o identificador da conta no MediaWiki para validar o registro pendente.",
-            authenticated: false,
           },
         };
       }
@@ -382,9 +392,9 @@ export async function recoverAlreadyCreatedPendingAccount(
           status: 409,
           body: {
             ok: false,
+            code: "ACCOUNT_USER_ID_MISMATCH",
             error:
               "A identidade da conta no MediaWiki diverge do registro pendente. A concessão de permissões foi bloqueada.",
-            authenticated: false,
           },
         };
       }
@@ -410,11 +420,8 @@ export async function recoverAlreadyCreatedPendingAccount(
         status: bureaucratLogin.status,
         body: {
           ok: false,
+          code: "BUREAUCRAT_LOGIN_FAILED",
           error: bureaucratLogin.error,
-          authenticated: false,
-          ...(bureaucratLogin.details !== undefined
-            ? { details: bureaucratLogin.details }
-            : {}),
         },
       };
     }
@@ -430,8 +437,8 @@ export async function recoverAlreadyCreatedPendingAccount(
         status: 502,
         body: {
           ok: false,
+          code: "SYSOP_GROUP_CHECK_FAILED",
           error: initialGroupsCheck.error,
-          authenticated: false,
         },
       };
     }
@@ -453,11 +460,8 @@ export async function recoverAlreadyCreatedPendingAccount(
           status: 502,
           body: {
             ok: false,
+            code: "SYSOP_GROUP_GRANT_FAILED",
             error: sysopGrant.error,
-            authenticated: false,
-            ...(sysopGrant.details !== undefined
-              ? { details: sysopGrant.details }
-              : {}),
           },
         };
       }
@@ -473,11 +477,11 @@ export async function recoverAlreadyCreatedPendingAccount(
           status: 502,
           body: {
             ok: false,
+            code: "SYSOP_GROUP_CONFIRMATION_FAILED",
             error:
               confirmedGroupsCheck.ok === false
                 ? confirmedGroupsCheck.error
                 : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
-            authenticated: false,
           },
         };
       }
@@ -503,6 +507,7 @@ export async function recoverAlreadyCreatedPendingAccount(
         status: persisted.status,
         body: {
           ok: false,
+          code: "ACCOUNT_PERSIST_FAILED",
           error: persisted.error,
         },
       };
@@ -516,11 +521,11 @@ export async function recoverAlreadyCreatedPendingAccount(
       status: 201,
       body: {
         ok: true,
+        code: "ACCOUNT_RECOVERED",
         alreadyExists: false,
         recovered: true,
         authenticated: true,
         username: normalizedUsername,
-        mwUsername: normalizedUsername,
         ...(mwUserId !== null ? { mwUserId } : {}),
         role: persisted.role,
         message: "Conta pendente recuperada e vinculada com sucesso.",
@@ -531,81 +536,31 @@ export async function recoverAlreadyCreatedPendingAccount(
   }
 }
 
-export async function verifyNewlyCreatedMediaWikiAccount(
+export async function verifyMediaWikiAccount(
   mwUsername: string,
   password: string,
-  signal: AbortSignal,
+  options: {
+    encrypted?: boolean;
+    signal?: AbortSignal;
+    failureMessage?: string;
+  } = {},
 ): Promise<VerifyAccountResult> {
-  if (signal.aborted) {
-    throw new DistributedLockLostError();
-  }
+  const { encrypted = false, signal, failureMessage } = options;
 
-  console.info("[MediaWiki] Verificando login da conta recém-criada.");
-
-  try {
-    const authentication = await verifyMediaWikiCredentials(
-      mwUsername,
-      password,
-      signal,
-    );
-
-    if (signal.aborted) {
-      throw new DistributedLockLostError();
-    }
-
-    if (authentication.ok === false) {
-      console.error("[MediaWiki] Login da conta recém-criada falhou:", {
-        username: mwUsername,
-        error: authentication.error,
-      });
-
-      return {
-        ok: false,
-        status: authentication.status,
-        error: "A conta foi criada, mas a autenticação no MediaWiki falhou.",
-      };
-    }
-
-    console.info("[MediaWiki] Login da conta recém-criada confirmado.");
-
-    return { ok: true };
-  } catch (err) {
-    if (err instanceof DistributedLockLostError || signal.aborted) {
-      throw new DistributedLockLostError();
-    }
-    throw err;
-  }
-}
-
-export async function verifyExistingMediaWikiAccount(
-  mwUsername: string,
-  mwPasswordEncrypted: string,
-  signal?: AbortSignal,
-): Promise<VerifyAccountResult> {
   if (signal?.aborted) {
     throw new DistributedLockLostError();
   }
 
-  let decryptedPassword: string;
+  let decryptedPassword: string | undefined;
 
   try {
-    decryptedPassword = decryptMwPassword(mwPasswordEncrypted);
-  } catch (err) {
-    console.error("[MediaWiki] Falha ao descriptografar senha:", err);
+    const plainPassword = encrypted
+      ? (decryptedPassword = decryptMwPassword(password))
+      : password;
 
-    return {
-      ok: false,
-      status: 500,
-      error:
-        "Não foi possível recuperar a credencial da conta MediaWiki. Verifique a chave de criptografia.",
-    };
-  }
-
-  try {
-    // Auth-account
     const authentication = await verifyMediaWikiCredentials(
       mwUsername,
-      decryptedPassword,
+      plainPassword,
       signal,
     );
 
@@ -617,7 +572,8 @@ export async function verifyExistingMediaWikiAccount(
       return {
         ok: false,
         status: authentication.status,
-        error: authentication.error,
+        error: failureMessage ?? authentication.error,
+        failure: authentication.failure,
       };
     }
 
@@ -626,8 +582,21 @@ export async function verifyExistingMediaWikiAccount(
     if (err instanceof DistributedLockLostError || signal?.aborted) {
       throw new DistributedLockLostError();
     }
+
+    if (encrypted && decryptedPassword === undefined) {
+      return {
+        ok: false,
+        status: 500,
+        error:
+          "Não foi possível recuperar a credencial da conta MediaWiki. Verifique a chave de criptografia.",
+        failure: "credential-decryption",
+      };
+    }
+
     throw err;
   } finally {
-    decryptedPassword = "";
+    if (decryptedPassword !== undefined) {
+      decryptedPassword = "";
+    }
   }
 }

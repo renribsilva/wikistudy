@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { mediawikiAccounts, users } from "@/app/lib/database/schema";
-import { verifyExistingMediaWikiAccount } from "../create-account/helpers/account-flow-helpers";
+import { verifyMediaWikiAccount } from "../create-account/helpers/account-flow-helpers";
 import { ReactivateResult } from "./classes-types";
 
 export async function reactivateMediaWikiAccount(
@@ -29,10 +29,13 @@ export async function reactivateMediaWikiAccount(
     };
   }
 
-  const verification = await verifyExistingMediaWikiAccount(
+  const verification = await verifyMediaWikiAccount(
     mwUsername,
     mwPasswordEncrypted,
-    signal,
+    {
+      encrypted: true,
+      signal: signal,
+    },
   );
 
   if (verification.ok === false) {

@@ -38,9 +38,9 @@ import {
   hasMissingLocalCredentialsSnapshot,
   isStaleCreatingSnapshot,
   normalizeMediaWikiUsernameForComparison,
-  runExternalWithLease,
 } from "./helpers/account-creation-helpers";
 import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
+import { runWithLease } from "./helpers/account-flow-helpers";
 
 export type CreatedMwAccount = {
   username: string;
@@ -67,7 +67,7 @@ export async function executeMediaWikiAccountCreation(
   lease.throwIfLostLocally();
   await lease.assertActiveInDb();
 
-  const pendingSnapshot = await runExternalWithLease(
+  const pendingSnapshot = await runWithLease(
     lease,
     () => findPendingAccountByUserId(userId),
     { confirmDbAfter: true },
@@ -86,7 +86,7 @@ export async function executeMediaWikiAccountCreation(
   let password = "";
 
   if (!shouldReconcile) {
-    const prepared: PreparedMwAccount = await runExternalWithLease(
+    const prepared: PreparedMwAccount = await runWithLease(
       lease,
       () => resolveValidatedPreparedAccount(userId, lease, preparedAccount),
       { confirmDbAfter: true },
@@ -118,7 +118,7 @@ export async function executeMediaWikiAccountCreation(
     }
 
     try {
-      const resolved = await runExternalWithLease(
+      const resolved = await runWithLease(
         lease,
         () => resolveValidatedPreparedAccount(userId, lease, preparedAccount),
         { confirmDbAfter: true },
@@ -185,7 +185,7 @@ export async function executeMediaWikiAccountCreation(
 
     try {
       if (persistedUsername && persistedPassword) {
-        const priorAuthCheck = await runExternalWithLease(
+        const priorAuthCheck = await runWithLease(
           lease,
           () =>
             verifyMediaWikiCredentials(
@@ -220,7 +220,7 @@ export async function executeMediaWikiAccountCreation(
       }
 
       if (requestedUsername && password) {
-        const currentAuthCheck = await runExternalWithLease(
+        const currentAuthCheck = await runWithLease(
           lease,
           () =>
             verifyMediaWikiCredentials(
@@ -267,7 +267,7 @@ export async function executeMediaWikiAccountCreation(
         : "";
 
       for (const candidate of candidates) {
-        const lookup = await runExternalWithLease(
+        const lookup = await runWithLease(
           lease,
           () => lookupMediaWikiUser(candidate, lease.signal),
           { confirmDbAfter: true },
@@ -365,7 +365,7 @@ export async function executeMediaWikiAccountCreation(
 
   const cookieJar = new Map<string, string>();
 
-  const authSession = await runExternalWithLease(
+  const authSession = await runWithLease(
     lease,
     () => loginBureaucratSession(cookieJar, lease.signal),
     { confirmDbAfter: true },
@@ -436,7 +436,7 @@ export async function executeMediaWikiAccountCreation(
     };
   }
 
-  const parsedToken = await runExternalWithLease(
+  const parsedToken = await runWithLease(
     lease,
     () =>
       parseMediaWikiJsonResponse(tokenRes, "obter token de criação de conta"),
@@ -721,7 +721,7 @@ export async function executeMediaWikiAccountCreation(
         "executeMediaWikiAccountCreation",
       ));
 
-    const sysopGrant = await runExternalWithLease(
+    const sysopGrant = await runWithLease(
       lease,
       () => grantSysopGroupToColab(resolvedUsername, cookieJar, lease.signal),
       { confirmDbBefore: true, confirmDbAfter: true },
@@ -749,7 +749,7 @@ export async function executeMediaWikiAccountCreation(
   }
 
   if (isUsernameAlreadyExistsError(createData?.createaccount)) {
-    const verified = await runExternalWithLease(
+    const verified = await runWithLease(
       lease,
       () =>
         verifyMediaWikiCredentials(resolvedUsername, password, lease.signal),
@@ -766,7 +766,7 @@ export async function executeMediaWikiAccountCreation(
       });
     }
 
-    const latestPending = await runExternalWithLease(
+    const latestPending = await runWithLease(
       lease,
       () => findPendingAccountByUserId(userId),
       { confirmDbAfter: true },
