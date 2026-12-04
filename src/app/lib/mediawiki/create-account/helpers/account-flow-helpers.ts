@@ -302,7 +302,6 @@ export async function recoverAlreadyCreatedPendingAccount(
       lease,
       () =>
         verifyMediaWikiAccount(normalizedUsername, decryptedPassword, {
-          encrypted: true,
           signal: lease.signal,
         }),
       { confirmDbAfter: true },
