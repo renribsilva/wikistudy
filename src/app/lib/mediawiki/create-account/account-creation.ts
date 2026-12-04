@@ -41,21 +41,13 @@ import {
 } from "./helpers/account-creation-helpers";
 import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
 import { runWithLease } from "./helpers/account-flow-helpers";
-import {
-  MediaWikiAccountDetails,
-  MediaWikiAuthenticationResult,
-} from "../auth-account/helpers/classes-types";
-
-export const inFlightAccountCreations = new Map<
-  string,
-  Promise<MediaWikiAccountDetails>
->();
+import { MediaWikiAccountCreationResult } from "../auth-account/helpers/classes-types";
 
 export async function executeMediaWikiAccountCreation(
   userId: string,
   lease: LeaseGuard,
   preparedAccount?: PreparedMwAccount,
-): Promise<MediaWikiAuthenticationResult> {
+): Promise<MediaWikiAccountCreationResult> {
   lease.throwIfLostLocally();
   await lease.assertActiveInDb();
 
@@ -201,7 +193,7 @@ export async function executeMediaWikiAccountCreation(
             },
           );
 
-          await ensureSysopAndReconcileAccount({
+          const reconciliation = await ensureSysopAndReconcileAccount({
             userId,
             username: persistedUsername,
             password: persistedPassword,
@@ -210,7 +202,18 @@ export async function executeMediaWikiAccountCreation(
             logContext: `priorAuthCheck:${sourceStatus}`,
           });
 
+          if (reconciliation.ok === false) {
+            return {
+              ok: false,
+              stage: "login",
+              failure: "rejected",
+              status: reconciliation.status,
+              error: reconciliation.error,
+            };
+          }
+
           const mwUserId =
+            reconciliation.account?.mwUserId ??
             priorMwUserId ??
             (await fetchMediaWikiUserIdBestEffort(
               persistedUsername,
@@ -256,7 +259,7 @@ export async function executeMediaWikiAccountCreation(
             },
           );
 
-          await ensureSysopAndReconcileAccount({
+          const reconciliation = await ensureSysopAndReconcileAccount({
             userId,
             username: requestedUsername,
             password,
@@ -265,7 +268,18 @@ export async function executeMediaWikiAccountCreation(
             logContext: `currentAuthCheck:${sourceStatus}`,
           });
 
+          if (reconciliation.ok === false) {
+            return {
+              ok: false,
+              stage: "login",
+              failure: "rejected",
+              status: reconciliation.status,
+              error: reconciliation.error,
+            };
+          }
+
           const mwUserId =
+            reconciliation.account?.mwUserId ??
             priorMwUserId ??
             (await fetchMediaWikiUserIdBestEffort(
               requestedUsername,
@@ -800,7 +814,7 @@ export async function executeMediaWikiAccountCreation(
     );
 
     if (verified.ok) {
-      await ensureSysopAndReconcileAccount({
+      const reconciliation = await ensureSysopAndReconcileAccount({
         userId,
         username: resolvedUsername,
         password,
@@ -808,11 +822,23 @@ export async function executeMediaWikiAccountCreation(
         logContext: "usernameAlreadyExists:verified",
       });
 
-      const mwUserId = await fetchMediaWikiUserIdBestEffort(
-        resolvedUsername,
-        lease,
-        "executeMediaWikiAccountCreation:usernameAlreadyExists",
-      );
+      if (reconciliation.ok === false) {
+        return {
+          ok: false,
+          stage: "login",
+          failure: "rejected",
+          status: reconciliation.status,
+          error: reconciliation.error,
+        };
+      }
+
+      const mwUserId =
+        reconciliation.account?.mwUserId ??
+        (await fetchMediaWikiUserIdBestEffort(
+          resolvedUsername,
+          lease,
+          "executeMediaWikiAccountCreation:usernameAlreadyExists",
+        ));
 
       return {
         ok: true,

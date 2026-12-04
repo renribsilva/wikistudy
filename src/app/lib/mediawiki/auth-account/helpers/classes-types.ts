@@ -17,7 +17,20 @@ export type MediaWikiAccountDetails = {
 export type MediaWikiAuthenticationResult =
   | {
       ok: true;
-      account?: MediaWikiAccountDetails;
+      authenticatedUsername: string;
+    }
+  | {
+      ok: false;
+      stage: "token" | "login";
+      failure: "timeout" | "transport" | "http" | "missing-token" | "rejected";
+      error: string;
+      status: number;
+    };
+
+export type MediaWikiAccountCreationResult =
+  | {
+      ok: true;
+      account: MediaWikiAccountDetails;
       authenticatedUsername: string;
     }
   | {

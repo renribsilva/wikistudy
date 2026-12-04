@@ -450,6 +450,18 @@ export async function executeCreateAccountFlow(
       };
     }
 
+    if (!created.account) {
+      return {
+        status: 500,
+        body: {
+          ok: false,
+          code: "ACCOUNT_DETAILS_MISSING",
+          error:
+            "Detalhes da conta não retornados após criação/reconciliação no MediaWiki.",
+        },
+      };
+    }
+
     const { username, password, alreadyVerified, recovered } = created.account;
     const resolvedMwUserId =
       normalizePositiveMwUserId(created.account.mwUserId) ??

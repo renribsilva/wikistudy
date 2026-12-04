@@ -16,7 +16,7 @@ import { recordPendingStatusBestEffort } from "../account-pending";
 import { loginBureaucratSession } from "../../auth-account/mw-auth";
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { runWithLease } from "./account-flow-helpers";
-import { MediaWikiAuthenticationResult } from "../../auth-account/helpers/classes-types";
+import { MediaWikiAccountCreationResult } from "../../auth-account/helpers/classes-types";
 
 function parseFencingToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
@@ -228,7 +228,7 @@ export async function ensureSysopAndReconcileAccount(params: {
   expectedMwUserId?: number | null;
   lease: LeaseGuard;
   logContext: string;
-}): Promise<MediaWikiAuthenticationResult> {
+}): Promise<MediaWikiAccountCreationResult> {
   const {
     userId,
     username,
