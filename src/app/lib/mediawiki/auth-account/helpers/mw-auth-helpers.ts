@@ -365,10 +365,9 @@ export async function authenticateMediaWikiAccount(
   };
 }
 
-export async function consumeAttempt(
-  userId: string,
-  max_attempts: number,
-): Promise<boolean> {
+const MAX_ATTEMPTS = 10;
+
+export async function consumeAttempt(userId: string): Promise<boolean> {
   const expired = sql`${t.windowStart} <= now() - interval '1 hour'`;
 
   const [row] = await db
@@ -383,5 +382,5 @@ export async function consumeAttempt(
     })
     .returning({ attempts: t.attempts });
 
-  return row.attempts <= max_attempts;
+  return row.attempts <= MAX_ATTEMPTS;
 }

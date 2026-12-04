@@ -8,8 +8,6 @@ import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
 import { consumeAttempt } from "@/app/lib/mediawiki/auth-account/helpers/mw-auth-helpers";
 import { validateRequestOrigin } from "./helpers";
 
-const MAX_ATTEMPTS = 10;
-
 export async function POST(req: NextRequest) {
   const originError = validateRequestOrigin(req);
   if (originError) return originError;
@@ -19,7 +17,7 @@ export async function POST(req: NextRequest) {
     // já redireciona para /login ou / conforme sua DAL
     const { userId } = await verifySession();
 
-    if (!(await consumeAttempt(userId, MAX_ATTEMPTS))) {
+    if (!(await consumeAttempt(userId))) {
       return NextResponse.json(
         {
           ok: false,
