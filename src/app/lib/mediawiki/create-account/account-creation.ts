@@ -203,23 +203,10 @@ export async function executeMediaWikiAccountCreation(
           });
 
           if (reconciliation.ok === false) {
-            return {
-              ok: false,
-              stage: "login",
-              failure: "rejected",
-              status: reconciliation.status,
-              error: reconciliation.error,
-            };
+            return reconciliation;
           }
 
-          const mwUserId =
-            reconciliation.account?.mwUserId ??
-            priorMwUserId ??
-            (await fetchMediaWikiUserIdBestEffort(
-              persistedUsername,
-              lease,
-              "executeMediaWikiAccountCreation:priorAuthCheck",
-            ));
+          const mwUserId = reconciliation.account.mwUserId;
 
           return {
             ok: true,
@@ -269,23 +256,10 @@ export async function executeMediaWikiAccountCreation(
           });
 
           if (reconciliation.ok === false) {
-            return {
-              ok: false,
-              stage: "login",
-              failure: "rejected",
-              status: reconciliation.status,
-              error: reconciliation.error,
-            };
+            return reconciliation;
           }
 
-          const mwUserId =
-            reconciliation.account?.mwUserId ??
-            priorMwUserId ??
-            (await fetchMediaWikiUserIdBestEffort(
-              requestedUsername,
-              lease,
-              "executeMediaWikiAccountCreation:currentAuthCheck",
-            ));
+          const mwUserId = reconciliation.account.mwUserId;
 
           return {
             ok: true,
@@ -823,22 +797,10 @@ export async function executeMediaWikiAccountCreation(
       });
 
       if (reconciliation.ok === false) {
-        return {
-          ok: false,
-          stage: "login",
-          failure: "rejected",
-          status: reconciliation.status,
-          error: reconciliation.error,
-        };
+        return reconciliation;
       }
 
-      const mwUserId =
-        reconciliation.account?.mwUserId ??
-        (await fetchMediaWikiUserIdBestEffort(
-          resolvedUsername,
-          lease,
-          "executeMediaWikiAccountCreation:usernameAlreadyExists",
-        ));
+      const mwUserId = reconciliation.account.mwUserId;
 
       return {
         ok: true,
