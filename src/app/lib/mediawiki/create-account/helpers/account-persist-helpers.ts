@@ -4,7 +4,7 @@ import {
 } from "@/app/lib/database/schema";
 import { LeaseGuard } from "../../classes-types";
 import { DbTransaction } from "../classes-types";
-import { assertLeaseTokenActiveInTx } from "../helpers";
+import { assertLeaseTokenActiveInTx } from "../account-fetch";
 import { and, eq, isNull, lte, or } from "drizzle-orm";
 import { DistributedLockLostError } from "../../lock-lease/classes-types";
 

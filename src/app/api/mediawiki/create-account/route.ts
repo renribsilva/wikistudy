@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
 import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/create-account/account-flow";
 import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
-import { postgresClock } from "@/app/lib/mediawiki/create-account/helpers";
+import { postgresClock } from "@/app/lib/mediawiki/create-account/account-fetch";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
 import { consumeAttempt } from "@/app/lib/mediawiki/auth-account/helpers/mw-auth-helpers";

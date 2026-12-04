@@ -16,7 +16,7 @@ import {
   setPendingStatus,
 } from "./account-pending";
 import { executeMediaWikiAccountCreation } from "./account-creation";
-import { fetchMediaWikiUserIdBestEffort } from "./helpers";
+import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import {

@@ -17,7 +17,7 @@ import {
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { DbTransaction } from "./classes-types";
-import { assertLeaseTokenActiveInTx } from "./helpers";
+import { assertLeaseTokenActiveInTx } from "./account-fetch";
 
 export type PendingMediaWikiAccount = Awaited<
   ReturnType<typeof findPendingAccountByUserId>

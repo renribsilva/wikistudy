@@ -40,7 +40,7 @@ import {
   normalizeMediaWikiUsernameForComparison,
   runExternalWithLease,
 } from "./helpers/account-creation-helpers";
-import { fetchMediaWikiUserIdBestEffort } from "./helpers";
+import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
 
 export type CreatedMwAccount = {
   username: string;
