@@ -166,6 +166,10 @@ export function CreateWikiAccountButton({
       return rawError.trim();
     }
 
+    if (code === "UNAUTHENTICATED" || status === 401 || status === 403) {
+      return "Sua sessão expirou ou não tem permissão. Faça login novamente.";
+    }
+
     if (code === "TOO_MANY_ATTEMPTS" || status === 429) {
       return "Limite de tentativas atingido. Tente novamente mais tarde.";
     }
@@ -183,10 +187,6 @@ export function CreateWikiAccountButton({
 
     if (status === 502) {
       return "Falha de comunicação com o servidor do MediaWiki. Tente novamente.";
-    }
-
-    if (status === 401 || status === 403) {
-      return "Sua sessão expirou ou não tem permissão. Faça login novamente.";
     }
 
     return "Não foi possível concluir a operação na WikiStudy.";

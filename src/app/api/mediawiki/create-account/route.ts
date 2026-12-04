@@ -37,7 +37,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {
     if (isRedirectError(err)) {
-      throw err;
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "UNAUTHENTICATED",
+          error: "Sua sessão expirou ou é inválida. Faça login novamente.",
+        },
+        { status: 401 },
+      );
     }
 
     if (err instanceof LockNotAcquiredError) {
