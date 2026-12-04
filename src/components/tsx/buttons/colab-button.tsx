@@ -131,7 +131,6 @@ export function CreateWikiAccountButton({
     if (loading) return;
 
     if (initialMwUsername) {
-      setErrorMessage(null);
       setMwUsername(initialMwUsername);
       setStatusMessage(formatActiveOkMessage(initialMwUsername));
     } else {
@@ -175,7 +174,7 @@ export function CreateWikiAccountButton({
       code === "ACCOUNT_CREATION_IN_PROGRESS" ||
       code === "CREATION_IN_PROGRESS"
     ) {
-      return "Já existe uma operação de criação de conta em andamento para este usuário.";
+      return "Já existe uma operação de criação de conta em andamento para este usuário. Tente novamente em alguns minutos.";
     }
 
     if (status === 504) {
