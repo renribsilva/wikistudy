@@ -6,14 +6,7 @@ import { postgresClock } from "@/app/lib/mediawiki/create-account/account-fetch"
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
 import { consumeAttempt } from "@/app/lib/mediawiki/auth-account/helpers/mw-auth-helpers";
-import { updateSession } from "@/app/lib/session/session-cryto";
 import { validateRequestOrigin } from "./helpers";
-
-type SessionRole = "user" | "colab" | "admin";
-
-function isSessionRole(role: string): role is SessionRole {
-  return role === "user" || role === "colab" || role === "admin";
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,10 +33,6 @@ export async function POST(req: NextRequest) {
       (lease) => createMediaWikiAccountForUser(userId, lease),
       postgresClock,
     );
-
-    if (result.body.ok && isSessionRole(result.body.role)) {
-      await updateSession(result.body.role);
-    }
 
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {
