@@ -1,7 +1,10 @@
 import { eq } from "drizzle-orm";
 import { getUser } from "@/app/lib/authorization/dal";
 import { db } from "@/app/lib/database/db";
-import { mediawikiAccounts } from "@/app/lib/database/schema";
+import {
+  mediawikiAccountPending,
+  mediawikiAccounts,
+} from "@/app/lib/database/schema";
 import { CreateWikiAccountButton } from "@/components/tsx/buttons/colab-button";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
 import styles from "./colab.module.css";
@@ -11,14 +14,32 @@ const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
 export default async function ColabPage() {
   const user = await getUser();
 
-  const existingAccount = await db.query.mediawikiAccounts.findFirst({
-    where: eq(mediawikiAccounts.userId, user.id),
-    columns: { mwUsername: true },
-  });
+  const [existingAccount, pendingAccount] = await Promise.all([
+    db.query.mediawikiAccounts.findFirst({
+      where: eq(mediawikiAccounts.userId, user.id),
+      columns: { mwUsername: true },
+    }),
+    db.query.mediawikiAccountPending.findFirst({
+      where: eq(mediawikiAccountPending.userId, user.id),
+      columns: { mwUsername: true, status: true },
+    }),
+  ]);
 
-  const mwUsername = existingAccount?.mwUsername?.trim() ?? null;
+  const mwUsername = existingAccount?.mwUsername?.trim() || null;
+  const pendingUsername = pendingAccount?.mwUsername?.trim() || null;
+  const pendingStatus = pendingAccount?.status?.trim() || null;
   const isColabActive = user.role === "colab";
   const hasStoredAccount = Boolean(mwUsername);
+
+  const statusDescription = isColabActive
+    ? mwUsername
+      ? `Vinculada (${mwUsername}) à sua conta WikiStudy para editar conteúdos.`
+      : "Acesso de colaborador ativo na WikiStudy."
+    : hasStoredAccount && mwUsername
+      ? `Acesso de colaborador desativado. Conta MediaWiki (${mwUsername}) salva — reative abaixo para voltar a editar.`
+      : pendingStatus === "CREATING" || pendingStatus === "CREATED"
+        ? `Criação ou reconciliação pendente (${pendingUsername ?? user.id}, status: ${pendingStatus}) — conclua ou recupere abaixo.`
+        : "Ainda não vinculada. Crie abaixo para habilitar a edição na wiki.";
 
   return (
     <main className={styles.colab_wrapper}>
@@ -46,15 +67,7 @@ export default async function ColabPage() {
             <span className={styles.colab_info_label}>
               Conta MediaWiki vinculada
             </span>
-            <p className={styles.colab_card_text}>
-              {isColabActive
-                ? mwUsername
-                  ? `Vinculada (${mwUsername}) à sua conta WikiStudy para editar conteúdos.`
-                  : "Acesso de colaborador ativo na WikiStudy."
-                : hasStoredAccount && mwUsername
-                  ? `Acesso de colaborador desativado. Conta MediaWiki (${mwUsername}) salva — reative abaixo para voltar a editar.`
-                  : "Ainda não vinculada. Crie abaixo para habilitar a edição na wiki."}
-            </p>
+            <p className={styles.colab_card_text}>{statusDescription}</p>
             <a
               href={MEDIAWIKI_URL}
               target="_blank"

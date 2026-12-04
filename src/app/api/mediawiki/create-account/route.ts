@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
       (lease) => createMediaWikiAccountForUser(userId, lease),
       postgresClock,
     );
+
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {
     if (isRedirectError(err)) {
@@ -54,7 +55,11 @@ export async function POST(req: NextRequest) {
     console.error("[POST /api/mediawiki/create-account]", err);
 
     return NextResponse.json(
-      { ok: false, error: "Erro interno ao processar a conta na wiki." },
+      {
+        ok: false,
+        code: "INTERNAL_SERVER_ERROR",
+        error: "Erro interno ao processar a conta na wiki.",
+      },
       { status: 500 },
     );
   }

@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type {
+  FlowResult,
+  FlowSuccess,
+} from "@/app/lib/mediawiki/classes-types";
 import styles from "./buttons.module.css";
+
+type CreateAccountResponse = FlowResult["body"];
 
 interface CreateWikiAccountButtonProps {
   initialMwUsername?: string | null;
@@ -12,20 +18,83 @@ interface CreateWikiAccountButtonProps {
 
 type StepPhase =
   | "idle"
-  | "waking_or_token"
-  | "creating_account"
+  | "connecting"
+  | "processing_account"
   | "syncing_session";
 
+type ReactivateResponse =
+  | {
+      ok: true;
+      role: string;
+      mwUsername?: string;
+      message?: string;
+    }
+  | {
+      ok: false;
+      error: string;
+    };
+
 const PHASE_MESSAGES: Record<Exclude<StepPhase, "idle">, string> = {
-  waking_or_token:
-    "Conectando ao MediaWiki (se a instância no Render estiver dormindo, isso pode levar até 1 minuto)...",
-  creating_account: "Criando e vinculando sua conta na WikiStudy...",
-  syncing_session:
-    "Salvando vínculo, atualizando permissões e sincronizando a página...",
+  connecting: "Conectando ao MediaWiki...",
+  processing_account: "Autenticando credenciais na WikiStudy...",
+  syncing_session: "Atualizando permissões na WikiStudy...",
 };
 
-function formatActiveOkMessage(username: string | null): string {
-  return username ? `Conta ativa: ${username}` : "Conta ativa";
+function formatActiveOkMessage(
+  username: string | null,
+  code?: FlowSuccess["code"],
+): string {
+  if (!username) return "Conta ativa";
+
+  if (code === "ACCOUNT_RECOVERED") {
+    return `Conta recuperada e ativa: ${username}`;
+  }
+
+  if (code === "ACCOUNT_ALREADY_LINKED") {
+    return `Conta vinculada e ativa: ${username}`;
+  }
+
+  if (code === "ACCOUNT_CREATED") {
+    return `Conta criada e ativa: ${username}`;
+  }
+
+  return `Conta ativa: ${username}`;
+}
+
+function isCreateAccountResponse(
+  value: unknown,
+): value is CreateAccountResponse {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+
+  const data = value as Record<string, unknown>;
+
+  if (data.ok === false) {
+    return (
+      typeof data.error === "string" &&
+      (data.code === undefined || typeof data.code === "string")
+    );
+  }
+
+  if (data.ok === true) {
+    return (
+      typeof data.code === "string" &&
+      [
+        "ACCOUNT_CREATED",
+        "ACCOUNT_ALREADY_LINKED",
+        "ACCOUNT_RECOVERED",
+      ].includes(data.code) &&
+      typeof data.message === "string" &&
+      typeof data.username === "string" &&
+      typeof data.role === "string" &&
+      typeof data.alreadyExists === "boolean" &&
+      typeof data.recovered === "boolean" &&
+      typeof data.authenticated === "boolean"
+    );
+  }
+
+  return false;
 }
 
 export function CreateWikiAccountButton({
@@ -50,6 +119,7 @@ export function CreateWikiAccountButton({
     for (const id of phaseTimersRef.current) {
       window.clearTimeout(id);
     }
+
     phaseTimersRef.current = [];
   }
 
@@ -60,8 +130,8 @@ export function CreateWikiAccountButton({
   useEffect(() => {
     if (loading) return;
 
-    setErrorMessage(null);
     if (initialMwUsername) {
+      setErrorMessage(null);
       setMwUsername(initialMwUsername);
       setStatusMessage(formatActiveOkMessage(initialMwUsername));
     } else {
@@ -72,12 +142,12 @@ export function CreateWikiAccountButton({
 
   function startProgressMessages() {
     clearPhaseTimers();
-    setPhase("waking_or_token");
-    setStatusMessage(PHASE_MESSAGES.waking_or_token);
+    setPhase("connecting");
+    setStatusMessage(PHASE_MESSAGES.connecting);
 
     const t1 = window.setTimeout(() => {
-      setPhase("creating_account");
-      setStatusMessage(PHASE_MESSAGES.creating_account);
+      setPhase("processing_account");
+      setStatusMessage(PHASE_MESSAGES.processing_account);
     }, 3500);
 
     const t2 = window.setTimeout(() => {
@@ -88,19 +158,38 @@ export function CreateWikiAccountButton({
     phaseTimersRef.current = [t1, t2];
   }
 
-  function resolveFriendlyError(status: number, rawError?: unknown): string {
+  function resolveFriendlyError(
+    status: number,
+    rawError?: unknown,
+    code?: unknown,
+  ): string {
     if (typeof rawError === "string" && rawError.trim().length > 0) {
       return rawError.trim();
     }
+
+    if (code === "TOO_MANY_ATTEMPTS" || status === 429) {
+      return "Limite de tentativas atingido. Tente novamente mais tarde.";
+    }
+
+    if (
+      code === "ACCOUNT_CREATION_IN_PROGRESS" ||
+      code === "CREATION_IN_PROGRESS"
+    ) {
+      return "Já existe uma operação de criação de conta em andamento para este usuário.";
+    }
+
     if (status === 504) {
       return "O MediaWiki demorou demais para responder (tempo limite esgotado). Tente novamente em instantes.";
     }
+
     if (status === 502) {
       return "Falha de comunicação com o servidor do MediaWiki. Tente novamente.";
     }
+
     if (status === 401 || status === 403) {
       return "Sua sessão expirou ou não tem permissão. Faça login novamente.";
     }
+
     return "Não foi possível concluir a operação na WikiStudy.";
   }
 
@@ -117,27 +206,31 @@ export function CreateWikiAccountButton({
         cache: "no-store",
       });
 
-      const data = await res.json().catch(() => null);
+      const data = (await res
+        .json()
+        .catch(() => null)) as ReactivateResponse | null;
 
-      if (!res.ok || data?.ok !== true) {
+      if (!res.ok || !data) {
         setStatusMessage(null);
-        setErrorMessage(
-          resolveFriendlyError(
-            res.status,
-            typeof data?.error === "string" ? data.error : undefined,
-          ),
-        );
+        setErrorMessage(resolveFriendlyError(res.status));
+        return;
+      }
+
+      if (data.ok === false) {
+        setStatusMessage(null);
+        setErrorMessage(resolveFriendlyError(res.status, data.error));
         return;
       }
 
       const nextUsername =
-        typeof data?.mwUsername === "string" && data.mwUsername.trim()
+        typeof data.mwUsername === "string" && data.mwUsername.trim()
           ? data.mwUsername.trim()
           : storedMwUsername;
 
       if (nextUsername) {
         setMwUsername(nextUsername);
       }
+
       setStatusMessage(formatActiveOkMessage(nextUsername));
       router.refresh();
     } catch {
@@ -164,12 +257,13 @@ export function CreateWikiAccountButton({
       });
 
       const rawText = await res.text();
-      let data: Record<string, unknown> | null = null;
+      let payload: CreateAccountResponse | null = null;
 
       try {
         const parsed: unknown = JSON.parse(rawText);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          data = parsed as Record<string, unknown>;
+
+        if (isCreateAccountResponse(parsed)) {
+          payload = parsed;
         }
       } catch {
         clearPhaseTimers();
@@ -181,20 +275,31 @@ export function CreateWikiAccountButton({
         return;
       }
 
-      const resolvedUsername: string | null =
-        typeof data?.mwUsername === "string" && data.mwUsername.trim()
-          ? data.mwUsername.trim()
-          : typeof data?.username === "string" && data.username.trim()
-            ? data.username.trim()
-            : mwUsername;
-
-      if (!res.ok || data?.ok !== true) {
+      if (!payload || !res.ok) {
         clearPhaseTimers();
         setPhase("idle");
         setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
-        setErrorMessage(resolveFriendlyError(res.status, data?.error));
+        setErrorMessage(
+          resolveFriendlyError(
+            res.status,
+            payload?.ok === false ? payload.error : undefined,
+            payload?.code,
+          ),
+        );
         return;
       }
+
+      if (payload.ok === false) {
+        clearPhaseTimers();
+        setPhase("idle");
+        setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
+        setErrorMessage(
+          resolveFriendlyError(res.status, payload.error, payload.code),
+        );
+        return;
+      }
+
+      const resolvedUsername = payload.username.trim() || mwUsername;
 
       setPhase("syncing_session");
       setStatusMessage(PHASE_MESSAGES.syncing_session);
@@ -202,7 +307,8 @@ export function CreateWikiAccountButton({
       if (resolvedUsername) {
         setMwUsername(resolvedUsername);
       }
-      setStatusMessage(formatActiveOkMessage(resolvedUsername));
+
+      setStatusMessage(formatActiveOkMessage(resolvedUsername, payload.code));
 
       router.refresh();
     } catch {
@@ -222,10 +328,10 @@ export function CreateWikiAccountButton({
   const buttonLabel = loading
     ? canReactivate
       ? "Reativando..."
-      : phase === "waking_or_token"
+      : phase === "connecting"
         ? "Conectando à wiki..."
-        : phase === "creating_account"
-          ? "Criando conta..."
+        : phase === "processing_account"
+          ? "Verificando conta..."
           : "Sincronizando..."
     : canReactivate
       ? storedMwUsername
@@ -247,6 +353,7 @@ export function CreateWikiAccountButton({
         {loading && (
           <span className={styles.button_spinner} aria-hidden="true" />
         )}
+
         <span>{buttonLabel}</span>
       </button>
 
@@ -255,6 +362,7 @@ export function CreateWikiAccountButton({
           {statusMessage}
         </p>
       )}
+
       {errorMessage && (
         <p role="alert" className={styles.colab_button_status_error}>
           {errorMessage}
