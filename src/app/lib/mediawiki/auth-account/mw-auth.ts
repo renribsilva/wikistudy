@@ -1,19 +1,136 @@
 // Verifica se as credenciais do MediaWiki estão operacionais.
 import "server-only";
 
-import { MW_REQUEST_TIMEOUT_MS } from "../times";
 import { MwLoginResult } from "./classes-types";
-import {
-  buildCookieHeader,
-  extractCookieHeader,
-  handleResponseReadFailure,
-  MW_API_URL,
-  parseMediaWikiJsonResponse,
-  USER_AGENT,
-} from "./mw-http";
-import { createCombinedSignal } from "./helpers/auth-helpers";
-import { isTimeoutOrAbortError } from "./helpers/mw-http-helpers";
+import { handleResponseReadFailure } from "./mw-http";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
+import { authenticateMediaWikiAccount } from "./helpers/mw-auth-helpers";
+
+function normalizeMediaWikiUsername(value: string): string {
+  return value.trim().replaceAll("_", " ").toLowerCase();
+}
+
+export async function loginBureaucratSession(
+  cookieJar: Map<string, string>,
+  leaseSignal: AbortSignal,
+): Promise<
+  { ok: true } | { ok: false; status: number; error: string; details?: unknown }
+> {
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  const bureaucratUsername = process.env.MW_BUREAUCRAT_USERNAME;
+  const bureaucratPassword = process.env.MW_BUREAUCRAT_PASSWORD;
+
+  if (!bureaucratUsername || !bureaucratPassword) {
+    return {
+      ok: false,
+      status: 500,
+      error:
+        "Credenciais do burocrata (MW_BUREAUCRAT_USERNAME / MW_BUREAUCRAT_PASSWORD) não configuradas.",
+    };
+  }
+
+  const result = await authenticateMediaWikiAccount({
+    username: bureaucratUsername,
+    password: bureaucratPassword,
+    cookieJar,
+    externalSignal: leaseSignal,
+  });
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  if (result.ok === false) {
+    if (result.failure === "timeout") {
+      return {
+        ok: false,
+        status: 504,
+        error:
+          result.stage === "token"
+            ? "Tempo limite esgotado ao obter token de login do burocrata."
+            : "Tempo limite esgotado ao autenticar burocrata no MediaWiki.",
+      };
+    }
+
+    if (result.failure === "missing-token") {
+      return {
+        ok: false,
+        status: 400,
+        error: "Não foi possível obter logintoken para o burocrata.",
+        details: result.details,
+      };
+    }
+
+    if (result.failure === "rejected") {
+      return {
+        ok: false,
+        status: 401,
+        error:
+          result.reason ??
+          result.error ??
+          "Falha ao autenticar a conta de burocrata no MediaWiki.",
+        details: result.details,
+      };
+    }
+
+    if (result.failure === "http") {
+      return {
+        ok: false,
+        status: 502,
+        error:
+          result.stage === "token"
+            ? `Falha ao obter token de login do burocrata (HTTP ${result.status ?? 502}).`
+            : `Falha no login do burocrata no MediaWiki (HTTP ${result.status ?? 502}).`,
+      };
+    }
+
+    if (result.parseFailureKind) {
+      return {
+        ok: false,
+        status: 502,
+        error: result.error,
+      };
+    }
+
+    return {
+      ok: false,
+      status: 502,
+      error:
+        result.stage === "token"
+          ? "Falha de rede ao obter token de login do burocrata."
+          : "Falha de rede ao autenticar burocrata no MediaWiki.",
+    };
+  }
+
+  if (
+    normalizeMediaWikiUsername(result.authenticatedUsername) !==
+    normalizeMediaWikiUsername(bureaucratUsername)
+  ) {
+    console.warn(
+      "[MediaWiki] Usuário autenticado na sessão de burocrata diverge do esperado:",
+      {
+        expectedUsername: bureaucratUsername,
+        authenticatedUsername: result.authenticatedUsername,
+      },
+    );
+
+    return {
+      ok: false,
+      status: 401,
+      error:
+        "A sessão autenticada no MediaWiki não corresponde à conta de burocrata esperada.",
+    };
+  }
+
+  if (leaseSignal.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  return { ok: true };
+}
 
 export async function verifyMediaWikiCredentials(
   username: string,
@@ -26,181 +143,39 @@ export async function verifyMediaWikiCredentials(
 
   const cookieJar = new Map<string, string>();
 
-  const tokenUrl = new URL(MW_API_URL);
-  tokenUrl.searchParams.set("action", "query");
-  tokenUrl.searchParams.set("meta", "tokens");
-  tokenUrl.searchParams.set("type", "login");
-  tokenUrl.searchParams.set("format", "json");
-  tokenUrl.searchParams.set("formatversion", "2");
-
-  // Primeira requisição: obtenção do token.
-  const tokenSignal = createCombinedSignal(
-    MW_REQUEST_TIMEOUT_MS,
+  const result = await authenticateMediaWikiAccount({
+    username,
+    password,
+    cookieJar,
     externalSignal,
-  );
-
-  let tokenRes: Response;
-
-  try {
-    tokenRes = await fetch(tokenUrl.toString(), {
-      method: "GET",
-      headers: { "User-Agent": USER_AGENT },
-      cache: "no-store",
-      signal: tokenSignal,
-    });
-  } catch (err) {
-    if (externalSignal?.aborted) {
-      throw new DistributedLockLostError();
-    }
-
-    const timeout = isTimeoutOrAbortError(err);
-
-    return {
-      ok: false,
-      status: timeout ? 504 : 502,
-      error: timeout
-        ? "Tempo limite ao solicitar token de autenticação do MediaWiki."
-        : "Falha de comunicação com o MediaWiki.",
-    };
-  }
-
-  if (externalSignal?.aborted) {
-    throw new DistributedLockLostError();
-  }
-
-  extractCookieHeader(tokenRes, cookieJar);
-
-  if (!tokenRes.ok) {
-    return {
-      ok: false,
-      status: 502,
-      error: `Falha ao obter token de login (HTTP ${tokenRes.status}).`,
-    };
-  }
-
-  const parsedToken = await parseMediaWikiJsonResponse(
-    tokenRes,
-    "obter token de autenticação",
-  );
-
-  if (externalSignal?.aborted) {
-    throw new DistributedLockLostError();
-  }
-
-  if (parsedToken.ok === false) {
-    if (parsedToken.failure === "transport") {
-      const readFailure = handleResponseReadFailure(
-        externalSignal,
-        tokenSignal,
-        "obter token de autenticação",
-      );
-
-      if (externalSignal?.aborted) {
-        throw new DistributedLockLostError();
-      }
-
-      return readFailure;
-    }
-
-    return {
-      ok: false,
-      status: 502,
-      error: parsedToken.error,
-    };
-  }
-
-  const tokenData = parsedToken.data as {
-    query?: { tokens?: { logintoken?: string } };
-  };
-
-  const loginToken = tokenData.query?.tokens?.logintoken;
-
-  if (!loginToken) {
-    return {
-      ok: false,
-      status: 502,
-      error: "O MediaWiki não forneceu o token de autenticação.",
-    };
-  }
-
-  if (externalSignal?.aborted) {
-    throw new DistributedLockLostError();
-  }
-
-  const formBody = new URLSearchParams({
-    action: "login",
-    lgname: username,
-    lgpassword: password,
-    lgtoken: loginToken,
-    format: "json",
-    formatversion: "2",
   });
 
-  // Segunda requisição: autenticação.
-  const loginSignal = createCombinedSignal(
-    MW_REQUEST_TIMEOUT_MS,
-    externalSignal,
-  );
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
 
-  let loginRes: Response;
-
-  try {
-    loginRes = await fetch(MW_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": USER_AGENT,
-        Cookie: buildCookieHeader(cookieJar),
-      },
-      body: formBody.toString(),
-      cache: "no-store",
-      signal: loginSignal,
-    });
-  } catch (err) {
-    if (externalSignal?.aborted) {
-      throw new DistributedLockLostError();
+  if (result.ok === false) {
+    if (result.failure === "timeout") {
+      return {
+        ok: false,
+        status: 504,
+        error:
+          result.stage === "token"
+            ? "Tempo limite ao solicitar token de autenticação do MediaWiki."
+            : "Tempo limite ao autenticar no MediaWiki.",
+      };
     }
 
-    const timeout = isTimeoutOrAbortError(err);
-
-    return {
-      ok: false,
-      status: timeout ? 504 : 502,
-      error: timeout
-        ? "Tempo limite ao autenticar no MediaWiki."
-        : "Falha de comunicação durante a autenticação no MediaWiki.",
-    };
-  }
-
-  if (externalSignal?.aborted) {
-    throw new DistributedLockLostError();
-  }
-
-  extractCookieHeader(loginRes, cookieJar);
-
-  if (!loginRes.ok) {
-    return {
-      ok: false,
-      status: 502,
-      error: `Falha na requisição de autenticação (HTTP ${loginRes.status}).`,
-    };
-  }
-
-  const parsedLogin = await parseMediaWikiJsonResponse(
-    loginRes,
-    "autenticar conta no MediaWiki",
-  );
-
-  if (externalSignal?.aborted) {
-    throw new DistributedLockLostError();
-  }
-
-  if (parsedLogin.ok === false) {
-    if (parsedLogin.failure === "transport") {
+    if (
+      result.failure === "transport" &&
+      result.parseFailureKind === "transport" &&
+      result.signal &&
+      result.context
+    ) {
       const readFailure = handleResponseReadFailure(
         externalSignal,
-        loginSignal,
-        "autenticar conta",
+        result.signal,
+        result.context,
       );
 
       if (externalSignal?.aborted) {
@@ -210,49 +185,68 @@ export async function verifyMediaWikiCredentials(
       return readFailure;
     }
 
+    if (result.failure === "transport" && result.parseFailureKind) {
+      return {
+        ok: false,
+        status: 502,
+        error: result.error,
+      };
+    }
+
+    if (result.failure === "missing-token") {
+      return {
+        ok: false,
+        status: 502,
+        error: "O MediaWiki não forneceu o token de autenticação.",
+      };
+    }
+
+    if (result.failure === "http") {
+      return {
+        ok: false,
+        status: 502,
+        error:
+          result.stage === "token"
+            ? `Falha ao obter token de login (HTTP ${result.status ?? 502}).`
+            : `Falha na requisição de autenticação (HTTP ${result.status ?? 502}).`,
+      };
+    }
+
+    if (result.failure === "rejected") {
+      console.warn("[MediaWiki] Falha na verificação de credenciais:", {
+        username,
+        result: result.result ?? "UNKNOWN",
+        reason: result.reason,
+      });
+
+      return {
+        ok: false,
+        status: 401,
+        error:
+          result.reason ??
+          result.message ??
+          result.error ??
+          `O MediaWiki não confirmou a autenticação (resultado: ${result.result ?? "desconhecido"}).`,
+      };
+    }
+
     return {
       ok: false,
       status: 502,
-      error: parsedLogin.error,
-    };
-  }
-
-  const loginData = parsedLogin.data as {
-    login?: {
-      result?: string;
-      lgusername?: string;
-      reason?: string;
-      message?: string;
-    };
-  };
-
-  if (loginData.login?.result !== "Success") {
-    console.warn("[MediaWiki] Falha na verificação de credenciais:", {
-      username,
-      result: loginData.login?.result ?? "UNKNOWN",
-      reason: loginData.login?.reason,
-    });
-
-    return {
-      ok: false,
-      status: 401,
       error:
-        loginData.login?.reason ??
-        loginData.login?.message ??
-        `O MediaWiki não confirmou a autenticação (resultado: ${loginData.login?.result ?? "desconhecido"}).`,
+        result.stage === "token"
+          ? "Falha de comunicação com o MediaWiki."
+          : "Falha de comunicação durante a autenticação no MediaWiki.",
     };
   }
-
-  const authenticatedUsername = loginData.login?.lgusername?.trim();
 
   if (
-    authenticatedUsername &&
-    authenticatedUsername.replaceAll("_", " ").toLowerCase() !==
-      username.trim().replaceAll("_", " ").toLowerCase()
+    normalizeMediaWikiUsername(result.authenticatedUsername) !==
+    normalizeMediaWikiUsername(username)
   ) {
     console.warn("[MediaWiki] Usuário autenticado diverge do esperado:", {
       expectedUsername: username,
-      authenticatedUsername,
+      authenticatedUsername: result.authenticatedUsername,
     });
 
     return {

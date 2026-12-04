@@ -8,7 +8,8 @@ import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
 
 export async function POST() {
   try {
-    // Se não houver sessão válida, verifySession() já redireciona para /login ou / conforme sua DAL
+    // Se não houver sessão válida, verifySession()
+    // já redireciona para /login ou / conforme sua DAL
     const { userId } = await verifySession();
 
     const result = await withAccountLease(

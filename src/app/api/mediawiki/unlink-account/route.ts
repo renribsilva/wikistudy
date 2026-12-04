@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
 import { disconnectMediaWikiAccount } from "@/app/lib/mediawiki/manage-account/account-disconnection";
 import { updateSession } from "@/app/lib/session/session-cryto";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 export async function POST() {
   try {
@@ -27,7 +28,7 @@ export async function POST() {
       message: "Conta MediaWiki desvinculada com sucesso.",
     });
   } catch (err) {
-    if (typeof err === "object" && err !== null && "digest" in err) {
+    if (isRedirectError(err)) {
       throw err;
     }
 

@@ -7,8 +7,11 @@ import {
   parseMediaWikiJsonResponse,
   USER_AGENT,
 } from "@/app/lib/mediawiki/auth-account/mw-http";
-import { verifyMediaWikiCredentials } from "@/app/lib/mediawiki/auth-account/mw-auth";
-import { decryptMwPassword } from "@/app/lib/mediawiki/auth-account/pw-crypto";
+import {
+  loginBureaucratSession,
+  verifyMediaWikiCredentials,
+} from "@/app/lib/mediawiki/auth-account/mw-auth";
+import { decryptMwPassword } from "@/app/lib/mediawiki/auth-account/helpers/mw-pw-crypto";
 import {
   findPendingAccountByUserId,
   persistPendingStatusOrThrow,
@@ -21,14 +24,13 @@ import {
   grantSysopGroupToColab,
   isExplicitCreationRejection,
   isUsernameAlreadyExistsError,
-  loginBureaucratSession,
   lookupMediaWikiUser,
   resolveCanonicalUsername,
 } from "@/app/lib/mediawiki/auth-account/mw-bureau";
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { isTimeoutOrAbortError } from "../auth-account/helpers/mw-http-helpers";
-import { createRequestSignal } from "../auth-account/helpers/auth-helpers";
+import { createRequestSignal } from "../auth-account/helpers/mw-auth-helpers";
 import {
   ensureSysopAndReconcileAccount,
   extractSnapshotFencingToken,

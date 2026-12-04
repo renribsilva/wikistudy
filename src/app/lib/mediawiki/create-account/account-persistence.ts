@@ -7,7 +7,7 @@ import {
   type UserRole,
   users,
 } from "@/app/lib/database/schema";
-import { encryptMwPassword } from "@/app/lib/mediawiki/auth-account/pw-crypto";
+import { encryptMwPassword } from "@/app/lib/mediawiki/auth-account/helpers/mw-pw-crypto";
 import { updateSession } from "../../session/session-cryto";
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";

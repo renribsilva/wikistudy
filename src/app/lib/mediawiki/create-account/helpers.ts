@@ -6,12 +6,11 @@ import {
 import { db } from "@/app/lib/database/db";
 import { and, eq, sql } from "drizzle-orm";
 import { FlowResult, LeaseGuard } from "../classes-types";
-import { decryptMwPassword } from "../auth-account/pw-crypto";
+import { decryptMwPassword } from "../auth-account/helpers/mw-pw-crypto";
 import {
   fetchMediaWikiUserId,
   grantSysopGroupToColab,
   hasSysopGroupInMediaWiki,
-  loginBureaucratSession,
   lookupMediaWikiUser,
 } from "../auth-account/mw-bureau";
 import { persistAccountAndSyncRole } from "./account-persistence";
@@ -22,6 +21,7 @@ import {
 } from "../lock-lease/classes-types";
 import { DbTransaction } from "./classes-types";
 import { verifyNewlyCreatedMediaWikiAccount } from "./helpers/account-flow-helpers";
+import { loginBureaucratSession } from "../auth-account/mw-auth";
 
 export async function runWithLease<T>(
   lease: LeaseGuard,

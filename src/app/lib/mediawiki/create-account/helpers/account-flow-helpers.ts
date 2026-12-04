@@ -1,6 +1,6 @@
 import { DistributedLockLostError } from "../../lock-lease/classes-types";
 import { verifyMediaWikiCredentials } from "../../auth-account/mw-auth";
-import { decryptMwPassword } from "../../auth-account/pw-crypto";
+import { decryptMwPassword } from "../../auth-account/helpers/mw-pw-crypto";
 
 export type VerifyAccountResult =
   | { ok: true }

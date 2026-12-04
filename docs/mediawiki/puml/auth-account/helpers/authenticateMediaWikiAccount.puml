@@ -1,0 +1,176 @@
+@startuml
+title authenticateMediaWikiAccount
+
+start
+
+:Recebe params:
+- username;
+- password;
+- cookieJar;
+- externalSignal;
+- timeoutMs (padrão MW_REQUEST_TIMEOUT_MS);
+
+if (externalSignal está abortado?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+:Constrói tokenUrl com:
+- action=query;
+- meta=tokens;
+- type=login;
+- format=json;
+- formatversion=2;
+
+:Cria tokenSignal usando
+[[helpers/mw-auth-helpers.puml createCombinedSignal()]];
+
+:Define tokenContext = "obter token de login";
+
+:Executa fetch GET para tokenUrl;
+
+if (fetch lançou erro?) then (Sim)
+  if (externalSignal está abortado?) then (Sim)
+    :Lança DistributedLockLostError;
+    stop
+  else (Não)
+    if (tokenSignal foi abortado por timeout?) then (Sim)
+      :Retorna failure=timeout;
+    else (Não)
+      :Retorna failure=transport;
+    endif
+    stop
+  endif
+endif
+
+if (externalSignal está abortado?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+:Extrai cookies da resposta para cookieJar;
+
+if (Resposta HTTP não é OK?) then (Sim)
+  :Retorna failure=http;
+  :Inclui status HTTP;
+  stop
+endif
+
+:Executa parseMediaWikiJsonResponse(tokenRes, tokenContext);
+
+if (externalSignal está abortado?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+if (Parsing falhou?) then (Sim)
+  if (tokenSignal foi abortado por timeout?) then (Sim)
+    :Retorna failure=timeout;
+  else (Não)
+    :Retorna failure=transport;
+    :Inclui parseFailureKind;
+  endif
+  stop
+endif
+
+:Extrai logintoken de tokenData;
+
+if (logintoken ausente?) then (Sim)
+  :Retorna failure=missing-token;
+  :Inclui tokenData em details;
+  stop
+endif
+
+if (externalSignal está abortado?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+:Constrói loginBody com:
+- action=login;
+- lgname=username;
+- lgpassword=password;
+- lgtoken=loginToken;
+- format=json;
+- formatversion=2;
+
+:Constrói Cookie header a partir de cookieJar;
+
+:Cria loginSignal usando
+[[helpers/mw-auth-helpers.puml createCombinedSignal()]];
+
+:Define loginContext = "autenticar no MediaWiki";
+
+:Executa fetch POST para MW_API_URL;
+
+if (fetch lançou erro?) then (Sim)
+  if (externalSignal está abortado?) then (Sim)
+    :Lança DistributedLockLostError;
+    stop
+  else (Não)
+    if (loginSignal foi abortado por timeout?) then (Sim)
+      :Retorna failure=timeout;
+    else (Não)
+      :Retorna failure=transport;
+    endif
+    stop
+  endif
+endif
+
+if (externalSignal está abortado?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+:Extrai cookies da resposta para cookieJar;
+
+if (Resposta HTTP não é OK?) then (Sim)
+  :Retorna failure=http;
+  :Inclui status HTTP;
+  stop
+endif
+
+:Executa parseMediaWikiJsonResponse(loginRes, loginContext);
+
+if (externalSignal está abortado?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+if (Parsing falhou?) then (Sim)
+  if (loginSignal foi abortado por timeout?) then (Sim)
+    :Retorna failure=timeout;
+  else (Não)
+    :Retorna failure=transport;
+    :Inclui parseFailureKind;
+  endif
+  stop
+endif
+
+:Extrai loginData;
+
+if (login.result != "Success"?) then (Sim)
+  :Retorna failure=rejected;
+  :Inclui details, result, reason e message;
+  stop
+endif
+
+:Extrai e normaliza login.lgusername;
+
+if (authenticatedUsername ausente ou vazio?) then (Sim)
+  :Retorna failure=rejected;
+  :Informa ausência de lgusername;
+  stop
+endif
+
+if (externalSignal está abortado?) then (Sim)
+  :Lança DistributedLockLostError;
+  stop
+endif
+
+:Retorna:
+- ok=true;
+- authenticatedUsername;
+
+stop
+@enduml

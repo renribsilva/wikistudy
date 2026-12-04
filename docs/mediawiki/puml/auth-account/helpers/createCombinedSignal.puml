@@ -1,0 +1,56 @@
+@startuml
+title createCombinedSignal
+
+start
+
+:Cria timeoutSignal com AbortSignal.timeout(timeoutMs);
+
+if (externalSignal foi informado?) then (não)
+  :Retorna timeoutSignal;
+  stop
+endif
+
+if (AbortSignal.any está disponível?) then (sim)
+  :Combina timeoutSignal e externalSignal;
+  :Retorna o sinal combinado;
+  stop
+endif
+
+:Cria um AbortController;
+
+note right
+  Define funções internas:
+  - cleanup()
+  - handleTimeoutAbort()
+  - handleExternalAbort()
+end note
+
+if (timeoutSignal já foi abortado?) then (sim)
+  :Aborta o controller com timeoutSignal.reason;
+  :Executa cleanup();
+  :Retorna controller.signal;
+  stop
+endif
+
+if (externalSignal já foi abortado?) then (sim)
+  :Aborta o controller com externalSignal.reason
+  ou fallbackReason;
+  :Executa cleanup();
+  :Retorna controller.signal;
+  stop
+endif
+
+:Registra listeners para os eventos abort
+de timeoutSignal e externalSignal;
+
+note right
+  Quando qualquer sinal é abortado:
+  - Aborta o controller, se ainda não estiver;
+  - Preserva a razão do cancelamento;
+  - Remove os dois listeners.
+end note
+
+:Retorna controller.signal;
+
+stop
+@enduml

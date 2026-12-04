@@ -1,0 +1,363 @@
+import "server-only";
+import { MW_REQUEST_TIMEOUT_MS } from "../../times";
+import { DistributedLockLostError } from "../../lock-lease/classes-types";
+import {
+  buildCookieHeader,
+  extractCookieHeader,
+  MW_API_URL,
+  parseMediaWikiJsonResponse,
+  USER_AGENT,
+} from "../mw-http";
+import { isTimeoutOrAbortError } from "./mw-http-helpers";
+
+const LEASE_ABORT_ERROR_MESSAGE =
+  "Operação cancelada porque o bloqueio de criação foi perdido ou expirado.";
+
+type AuthenticateMediaWikiAccountParams = {
+  username: string;
+  password: string;
+  cookieJar: Map<string, string>;
+  externalSignal?: AbortSignal;
+  timeoutMs?: number;
+};
+
+type ParseMediaWikiJsonResult = Awaited<
+  ReturnType<typeof parseMediaWikiJsonResponse>
+>;
+
+type MediaWikiParseFailureKind = Extract<
+  ParseMediaWikiJsonResult,
+  { ok: false }
+>["failure"];
+
+type MediaWikiAuthenticationResult =
+  | {
+      ok: true;
+      authenticatedUsername: string;
+    }
+  | {
+      ok: false;
+      stage: "token" | "login";
+      failure: "timeout" | "transport" | "http" | "missing-token" | "rejected";
+      error: string;
+      status?: number;
+      details?: unknown;
+      signal?: AbortSignal;
+      context?: string;
+      parseFailureKind?: MediaWikiParseFailureKind;
+      result?: string;
+      reason?: string;
+      message?: string;
+    };
+
+export function createCombinedSignal(
+  timeoutMs: number,
+  externalSignal?: AbortSignal,
+  fallbackReason: unknown = new Error(LEASE_ABORT_ERROR_MESSAGE),
+): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+
+  if (!externalSignal) {
+    return timeoutSignal;
+  }
+
+  if (typeof AbortSignal.any === "function") {
+    return AbortSignal.any([timeoutSignal, externalSignal]);
+  }
+
+  const controller = new AbortController();
+
+  const cleanup = () => {
+    timeoutSignal.removeEventListener("abort", handleTimeoutAbort);
+    externalSignal.removeEventListener("abort", handleExternalAbort);
+  };
+
+  const handleTimeoutAbort = () => {
+    if (!controller.signal.aborted) {
+      controller.abort(timeoutSignal.reason);
+    }
+    cleanup();
+  };
+
+  const handleExternalAbort = () => {
+    if (!controller.signal.aborted) {
+      controller.abort(externalSignal.reason ?? fallbackReason);
+    }
+    cleanup();
+  };
+
+  if (timeoutSignal.aborted) {
+    handleTimeoutAbort();
+    return controller.signal;
+  }
+
+  if (externalSignal.aborted) {
+    handleExternalAbort();
+    return controller.signal;
+  }
+
+  timeoutSignal.addEventListener("abort", handleTimeoutAbort, { once: true });
+  externalSignal.addEventListener("abort", handleExternalAbort, { once: true });
+
+  return controller.signal;
+}
+
+export function createRequestSignal(leaseSignal: AbortSignal): AbortSignal {
+  return createCombinedSignal(
+    MW_REQUEST_TIMEOUT_MS,
+    leaseSignal,
+    new DistributedLockLostError(),
+  );
+}
+
+export async function authenticateMediaWikiAccount(
+  params: AuthenticateMediaWikiAccountParams,
+): Promise<MediaWikiAuthenticationResult> {
+  const {
+    username,
+    password,
+    cookieJar,
+    externalSignal,
+    timeoutMs = MW_REQUEST_TIMEOUT_MS,
+  } = params;
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  const tokenUrl = new URL(MW_API_URL);
+  tokenUrl.searchParams.set("action", "query");
+  tokenUrl.searchParams.set("meta", "tokens");
+  tokenUrl.searchParams.set("type", "login");
+  tokenUrl.searchParams.set("format", "json");
+  tokenUrl.searchParams.set("formatversion", "2");
+
+  // Primeira requisição: obtenção do token.
+  const tokenSignal = createCombinedSignal(timeoutMs, externalSignal);
+  const tokenContext = "obter token de login";
+
+  let tokenRes: Response;
+
+  try {
+    tokenRes = await fetch(tokenUrl.toString(), {
+      method: "GET",
+      headers: { "User-Agent": USER_AGENT },
+      cache: "no-store",
+      signal: tokenSignal,
+    });
+  } catch (err) {
+    if (externalSignal?.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    const timedOut =
+      tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason ?? err);
+
+    return {
+      ok: false,
+      stage: "token",
+      failure: timedOut ? "timeout" : "transport",
+      error: timedOut
+        ? "Tempo limite esgotado ao obter token de login."
+        : "Falha de comunicação ao obter token de login.",
+      signal: tokenSignal,
+      context: tokenContext,
+    };
+  }
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  extractCookieHeader(tokenRes, cookieJar);
+
+  if (!tokenRes.ok) {
+    return {
+      ok: false,
+      stage: "token",
+      failure: "http",
+      status: tokenRes.status,
+      error: `Falha ao obter token de login (HTTP ${tokenRes.status}).`,
+    };
+  }
+
+  const parsedToken = await parseMediaWikiJsonResponse(tokenRes, tokenContext);
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  if (parsedToken.ok === false) {
+    const timedOut =
+      tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason);
+
+    return {
+      ok: false,
+      stage: "token",
+      failure: timedOut ? "timeout" : "transport",
+      error: timedOut
+        ? "Tempo limite esgotado ao ler token de login."
+        : parsedToken.error,
+      signal: tokenSignal,
+      context: tokenContext,
+      parseFailureKind: parsedToken.failure,
+    };
+  }
+
+  const tokenData = parsedToken.data as {
+    query?: { tokens?: { logintoken?: string } };
+  };
+
+  const loginToken = tokenData.query?.tokens?.logintoken;
+
+  if (!loginToken) {
+    return {
+      ok: false,
+      stage: "token",
+      failure: "missing-token",
+      error: "Não foi possível obter logintoken.",
+      details: tokenData,
+    };
+  }
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  const loginBody = new URLSearchParams({
+    action: "login",
+    lgname: username,
+    lgpassword: password,
+    lgtoken: loginToken,
+    format: "json",
+    formatversion: "2",
+  });
+
+  // Segunda requisição: autenticação.
+  const cookieHeaderBeforeLogin = buildCookieHeader(cookieJar);
+  const loginSignal = createCombinedSignal(timeoutMs, externalSignal);
+  const loginContext = "autenticar no MediaWiki";
+
+  let loginRes: Response;
+
+  try {
+    loginRes = await fetch(MW_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": USER_AGENT,
+        ...(cookieHeaderBeforeLogin ? { Cookie: cookieHeaderBeforeLogin } : {}),
+      },
+      body: loginBody.toString(),
+      cache: "no-store",
+      signal: loginSignal,
+    });
+  } catch (err) {
+    if (externalSignal?.aborted) {
+      throw new DistributedLockLostError();
+    }
+
+    const timedOut =
+      loginSignal.aborted && isTimeoutOrAbortError(loginSignal.reason ?? err);
+
+    return {
+      ok: false,
+      stage: "login",
+      failure: timedOut ? "timeout" : "transport",
+      error: timedOut
+        ? "Tempo limite esgotado ao autenticar no MediaWiki."
+        : "Falha de comunicação durante a autenticação no MediaWiki.",
+      signal: loginSignal,
+      context: loginContext,
+    };
+  }
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  extractCookieHeader(loginRes, cookieJar);
+
+  if (!loginRes.ok) {
+    return {
+      ok: false,
+      stage: "login",
+      failure: "http",
+      status: loginRes.status,
+      error: `Falha na requisição de autenticação (HTTP ${loginRes.status}).`,
+    };
+  }
+
+  const parsedLogin = await parseMediaWikiJsonResponse(loginRes, loginContext);
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  if (parsedLogin.ok === false) {
+    const timedOut =
+      loginSignal.aborted && isTimeoutOrAbortError(loginSignal.reason);
+
+    return {
+      ok: false,
+      stage: "login",
+      failure: timedOut ? "timeout" : "transport",
+      error: timedOut
+        ? "Tempo limite esgotado ao ler resposta de autenticação."
+        : parsedLogin.error,
+      signal: loginSignal,
+      context: loginContext,
+      parseFailureKind: parsedLogin.failure,
+    };
+  }
+
+  const loginData = parsedLogin.data as {
+    login?: {
+      result?: string;
+      lgusername?: string;
+      reason?: string;
+      message?: string;
+    };
+  };
+
+  if (loginData.login?.result !== "Success") {
+    return {
+      ok: false,
+      stage: "login",
+      failure: "rejected",
+      error:
+        loginData.login?.reason ??
+        loginData.login?.message ??
+        `Autenticação não confirmada (resultado: ${loginData.login?.result ?? "desconhecido"}).`,
+      details: loginData,
+      result: loginData.login?.result,
+      reason: loginData.login?.reason,
+      message: loginData.login?.message,
+    };
+  }
+
+  const authenticatedUsername = loginData.login?.lgusername?.trim();
+
+  if (!authenticatedUsername) {
+    return {
+      ok: false,
+      stage: "login",
+      failure: "rejected",
+      error:
+        "A resposta de autenticação do MediaWiki não incluiu o nome de usuário (lgusername).",
+      details: loginData,
+      result: loginData.login?.result,
+      reason: loginData.login?.reason,
+      message: loginData.login?.message,
+    };
+  }
+
+  if (externalSignal?.aborted) {
+    throw new DistributedLockLostError();
+  }
+
+  return {
+    ok: true,
+    authenticatedUsername,
+  };
+}

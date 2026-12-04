@@ -9,11 +9,11 @@ import {
 import {
   decryptMwPassword,
   encryptMwPassword,
-} from "@/app/lib/mediawiki/auth-account/pw-crypto";
+} from "@/app/lib/mediawiki/auth-account/helpers/mw-pw-crypto";
 import {
   generateMwPassword,
   toValidMwUsername,
-} from "@/app/lib/mediawiki/auth-account/mw-credentials";
+} from "@/app/lib/mediawiki/auth-account/helpers/mw-credentials";
 import { LeaseGuard } from "../classes-types";
 import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { DbTransaction } from "./classes-types";

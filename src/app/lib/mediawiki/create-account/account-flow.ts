@@ -34,8 +34,8 @@ import {
 import {
   grantSysopGroupToColab,
   hasSysopGroupInMediaWiki,
-  loginBureaucratSession,
 } from "../auth-account/mw-bureau";
+import { loginBureaucratSession } from "../auth-account/mw-auth";
 
 export type FlowResult = {
   status: number;

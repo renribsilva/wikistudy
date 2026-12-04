@@ -1,0 +1,53 @@
+@startuml
+title createRequestSignal
+
+start
+
+:Cria timeoutSignal com MW_REQUEST_TIMEOUT_MS;
+
+if (AbortSignal.any está disponível?) then (sim)
+  :Combina timeoutSignal e leaseSignal;
+  :Retorna o sinal combinado;
+  stop
+endif
+
+:Cria um AbortController;
+
+note right
+  Define funções internas:
+  onAbort(sourceSignal)
+  handleTimeoutAbort()
+  handleLeaseAbort()
+end note
+
+if (timeoutSignal já foi abortado?) then (sim)
+  :Aborta o controller com a razão do timeout;
+  :Remove os listeners;
+  :Retorna controller.signal;
+  stop
+endif
+
+if (leaseSignal já foi abortado?) then (sim)
+  :Aborta o controller com a razão do lease
+  ou DistributedLockLostError;
+  :Remove os listeners;
+  :Retorna controller.signal;
+  stop
+endif
+
+:Registra listeners para os eventos abort
+de timeoutSignal e leaseSignal;
+
+note right
+  Quando qualquer sinal é abortado:
+  - Aborta o controller, se ainda não estiver;
+  - Preserva a razão do cancelamento;
+  - Usa DistributedLockLostError como fallback;
+  - Remove os dois listeners.
+end note
+
+:Retorna controller.signal;
+
+stop
+
+@enduml

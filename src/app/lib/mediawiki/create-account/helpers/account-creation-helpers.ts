@@ -10,12 +10,12 @@ import {
   fetchMediaWikiUserId,
   grantSysopGroupToColab,
   hasSysopGroupInMediaWiki,
-  loginBureaucratSession,
   lookupMediaWikiUser,
 } from "../../auth-account/mw-bureau";
 import { STALE_CREATING_MS } from "../../times";
 import { recordPendingStatusBestEffort } from "../account-pending";
 import type { CreateMwAccountResult } from "../account-creation";
+import { loginBureaucratSession } from "../../auth-account/mw-auth";
 
 function parseFencingToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
