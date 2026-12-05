@@ -159,10 +159,7 @@ export async function persistAccountAndSyncRole(
     return {
       ok: false,
       status: 500,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Falha ao persistir a conta MediaWiki no banco de dados.",
+      error: "Falha ao persistir a conta MediaWiki no banco de dados.",
     };
   }
 

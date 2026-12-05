@@ -108,15 +108,13 @@ export function CreateWikiAccountButton({
   const [mwUsername, setMwUsername] = useState<string | null>(
     initialMwUsername,
   );
-  const [lastSuccessCode, setLastSuccessCode] = useState<
-    FlowSuccess["code"] | null
-  >(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(
     initialMwUsername ? formatActiveOkMessage(initialMwUsername) : null,
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const phaseTimersRef = useRef<number[]>([]);
+  const successCodeRef = useRef<FlowSuccess["code"] | null>(null);
 
   function clearPhaseTimers() {
     for (const id of phaseTimersRef.current) {
@@ -131,23 +129,22 @@ export function CreateWikiAccountButton({
   }, []);
 
   useEffect(() => {
-    if (loading) return;
-
     if (initialMwUsername) {
       setMwUsername(initialMwUsername);
       setStatusMessage((prev) =>
-        prev && lastSuccessCode
+        prev && successCodeRef.current
           ? prev
           : formatActiveOkMessage(
               initialMwUsername,
-              lastSuccessCode ?? undefined,
+              successCodeRef.current ?? undefined,
             ),
       );
-    } else if (!lastSuccessCode) {
+    } else {
+      successCodeRef.current = null;
       setMwUsername(null);
       setStatusMessage(null);
     }
-  }, [initialMwUsername, loading, lastSuccessCode]);
+  }, [initialMwUsername]);
 
   function resolveFriendlyError(
     status: number,
@@ -244,7 +241,7 @@ export function CreateWikiAccountButton({
 
     setLoading(true);
     setErrorMessage(null);
-    setLastSuccessCode(null);
+    successCodeRef.current = null;
     setStatusMessage("Reativando acesso de colaborador...");
 
     try {
@@ -295,7 +292,7 @@ export function CreateWikiAccountButton({
 
     setLoading(true);
     setErrorMessage(null);
-    setLastSuccessCode(null);
+    successCodeRef.current = null;
     startProgressMessages();
 
     try {
@@ -316,11 +313,7 @@ export function CreateWikiAccountButton({
       } catch {
         clearPhaseTimers();
         setPhase("idle");
-        setStatusMessage(
-          mwUsername
-            ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
-            : null,
-        );
+        setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
         setErrorMessage(
           `Resposta inesperada do servidor (HTTP ${res.status}). Tente novamente.`,
         );
@@ -330,11 +323,7 @@ export function CreateWikiAccountButton({
       if (!payload || !res.ok) {
         clearPhaseTimers();
         setPhase("idle");
-        setStatusMessage(
-          mwUsername
-            ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
-            : null,
-        );
+        setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
         setErrorMessage(
           resolveFriendlyError(
             res.status,
@@ -348,11 +337,7 @@ export function CreateWikiAccountButton({
       if (payload.ok === false) {
         clearPhaseTimers();
         setPhase("idle");
-        setStatusMessage(
-          mwUsername
-            ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
-            : null,
-        );
+        setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
         setErrorMessage(
           resolveFriendlyError(res.status, payload.error, payload.code),
         );
@@ -368,18 +353,14 @@ export function CreateWikiAccountButton({
         setMwUsername(resolvedUsername);
       }
 
-      setLastSuccessCode(payload.code);
+      successCodeRef.current = payload.code;
       setStatusMessage(formatActiveOkMessage(resolvedUsername, payload.code));
 
       router.refresh();
     } catch {
       clearPhaseTimers();
       setPhase("idle");
-      setStatusMessage(
-        mwUsername
-          ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
-          : null,
-      );
+      setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
       setErrorMessage(
         "Falha de rede ao conectar com o servidor. Verifique sua conexão e tente novamente.",
       );
