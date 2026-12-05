@@ -108,6 +108,9 @@ export function CreateWikiAccountButton({
   const [mwUsername, setMwUsername] = useState<string | null>(
     initialMwUsername,
   );
+  const [lastSuccessCode, setLastSuccessCode] = useState<
+    FlowSuccess["code"] | null
+  >(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(
     initialMwUsername ? formatActiveOkMessage(initialMwUsername) : null,
   );
@@ -132,30 +135,19 @@ export function CreateWikiAccountButton({
 
     if (initialMwUsername) {
       setMwUsername(initialMwUsername);
-      setStatusMessage(formatActiveOkMessage(initialMwUsername));
-    } else {
+      setStatusMessage((prev) =>
+        prev && lastSuccessCode
+          ? prev
+          : formatActiveOkMessage(
+              initialMwUsername,
+              lastSuccessCode ?? undefined,
+            ),
+      );
+    } else if (!lastSuccessCode) {
       setMwUsername(null);
       setStatusMessage(null);
     }
-  }, [initialMwUsername, loading]);
-
-  function startProgressMessages() {
-    clearPhaseTimers();
-    setPhase("connecting");
-    setStatusMessage(PHASE_MESSAGES.connecting);
-
-    const t1 = window.setTimeout(() => {
-      setPhase("processing_account");
-      setStatusMessage(PHASE_MESSAGES.processing_account);
-    }, 3500);
-
-    const t2 = window.setTimeout(() => {
-      setPhase("syncing_session");
-      setStatusMessage(PHASE_MESSAGES.syncing_session);
-    }, 9000);
-
-    phaseTimersRef.current = [t1, t2];
-  }
+  }, [initialMwUsername, loading, lastSuccessCode]);
 
   function resolveFriendlyError(
     status: number,
@@ -229,11 +221,30 @@ export function CreateWikiAccountButton({
     return "Não foi possível concluir a operação na WikiStudy.";
   }
 
+  function startProgressMessages() {
+    clearPhaseTimers();
+    setPhase("connecting");
+    setStatusMessage(PHASE_MESSAGES.connecting);
+
+    const t1 = window.setTimeout(() => {
+      setPhase("processing_account");
+      setStatusMessage(PHASE_MESSAGES.processing_account);
+    }, 3500);
+
+    const t2 = window.setTimeout(() => {
+      setPhase("syncing_session");
+      setStatusMessage(PHASE_MESSAGES.syncing_session);
+    }, 9000);
+
+    phaseTimersRef.current = [t1, t2];
+  }
+
   async function handleReactivate() {
     if (loading) return;
 
     setLoading(true);
     setErrorMessage(null);
+    setLastSuccessCode(null);
     setStatusMessage("Reativando acesso de colaborador...");
 
     try {
@@ -284,6 +295,7 @@ export function CreateWikiAccountButton({
 
     setLoading(true);
     setErrorMessage(null);
+    setLastSuccessCode(null);
     startProgressMessages();
 
     try {
@@ -304,7 +316,11 @@ export function CreateWikiAccountButton({
       } catch {
         clearPhaseTimers();
         setPhase("idle");
-        setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
+        setStatusMessage(
+          mwUsername
+            ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
+            : null,
+        );
         setErrorMessage(
           `Resposta inesperada do servidor (HTTP ${res.status}). Tente novamente.`,
         );
@@ -314,7 +330,11 @@ export function CreateWikiAccountButton({
       if (!payload || !res.ok) {
         clearPhaseTimers();
         setPhase("idle");
-        setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
+        setStatusMessage(
+          mwUsername
+            ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
+            : null,
+        );
         setErrorMessage(
           resolveFriendlyError(
             res.status,
@@ -328,7 +348,11 @@ export function CreateWikiAccountButton({
       if (payload.ok === false) {
         clearPhaseTimers();
         setPhase("idle");
-        setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
+        setStatusMessage(
+          mwUsername
+            ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
+            : null,
+        );
         setErrorMessage(
           resolveFriendlyError(res.status, payload.error, payload.code),
         );
@@ -344,13 +368,18 @@ export function CreateWikiAccountButton({
         setMwUsername(resolvedUsername);
       }
 
+      setLastSuccessCode(payload.code);
       setStatusMessage(formatActiveOkMessage(resolvedUsername, payload.code));
 
       router.refresh();
     } catch {
       clearPhaseTimers();
       setPhase("idle");
-      setStatusMessage(mwUsername ? formatActiveOkMessage(mwUsername) : null);
+      setStatusMessage(
+        mwUsername
+          ? formatActiveOkMessage(mwUsername, lastSuccessCode ?? undefined)
+          : null,
+      );
       setErrorMessage(
         "Falha de rede ao conectar com o servidor. Verifique sua conexão e tente novamente.",
       );

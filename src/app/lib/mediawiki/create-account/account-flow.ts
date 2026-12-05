@@ -389,7 +389,7 @@ export async function executeCreateAccountFlow(
 
         case "CREATED":
           if (hasCompleteCreatedCredentials) {
-            return recoverAlreadyCreatedPendingAccount(
+            return await recoverAlreadyCreatedPendingAccount(
               userId,
               pendingAccount,
               lease,

@@ -55,94 +55,116 @@ export async function persistAccountAndSyncRole(
       ? sql`COALESCE(${mwUserIdBigInt}::bigint, ${mediawikiAccounts.mwUserId})`
       : mediawikiAccounts.mwUserId;
 
-  const effectiveRole = await db.transaction(async (tx) => {
-    await assertLeaseTokenActiveInTx(tx, userId, lease);
+  let effectiveRole: UserRole;
 
-    if (shouldPersistNewAccount && mwPasswordEncrypted) {
-      const upserted = await tx
-        .insert(mediawikiAccounts)
-        .values({
-          userId,
-          mwUsername,
-          mwUserId: mwUserIdBigInt,
-          mwPasswordEncrypted,
-          lastFencingToken: lease.fencingToken,
-        })
-        .onConflictDoUpdate({
-          target: mediawikiAccounts.userId,
-          set: {
+  try {
+    effectiveRole = await db.transaction(async (tx) => {
+      await assertLeaseTokenActiveInTx(tx, userId, lease);
+
+      if (shouldPersistNewAccount && mwPasswordEncrypted) {
+        const upserted = await tx
+          .insert(mediawikiAccounts)
+          .values({
+            userId,
             mwUsername,
+            mwUserId: mwUserIdBigInt,
             mwPasswordEncrypted,
             lastFencingToken: lease.fencingToken,
-            mwUserId: mwUserIdUpdateExpr,
-          },
-          setWhere: or(
-            isNull(mediawikiAccounts.lastFencingToken),
-            lte(mediawikiAccounts.lastFencingToken, lease.fencingToken),
-          ),
-        })
-        .returning({ userId: mediawikiAccounts.userId });
-
-      if (upserted.length === 0) {
-        throw new DistributedLockLostError();
-      }
-    } else if (mwUserIdBigInt !== null) {
-      const updatedAccount = await tx
-        .update(mediawikiAccounts)
-        .set({
-          mwUserId: mwUserIdUpdateExpr,
-          lastFencingToken: lease.fencingToken,
-        })
-        .where(
-          and(
-            eq(mediawikiAccounts.userId, userId),
-            or(
+          })
+          .onConflictDoUpdate({
+            target: mediawikiAccounts.userId,
+            set: {
+              mwUsername,
+              mwPasswordEncrypted,
+              lastFencingToken: lease.fencingToken,
+              mwUserId: mwUserIdUpdateExpr,
+            },
+            setWhere: or(
               isNull(mediawikiAccounts.lastFencingToken),
               lte(mediawikiAccounts.lastFencingToken, lease.fencingToken),
             ),
-          ),
-        )
-        .returning({ userId: mediawikiAccounts.userId });
+          })
+          .returning({ userId: mediawikiAccounts.userId });
 
-      if (updatedAccount.length === 0) {
-        throw new DistributedLockLostError();
-      }
-    }
+        if (upserted.length === 0) {
+          throw new DistributedLockLostError();
+        }
+      } else if (mwUserIdBigInt !== null) {
+        const updatedAccount = await tx
+          .update(mediawikiAccounts)
+          .set({
+            mwUserId: mwUserIdUpdateExpr,
+            lastFencingToken: lease.fencingToken,
+          })
+          .where(
+            and(
+              eq(mediawikiAccounts.userId, userId),
+              or(
+                isNull(mediawikiAccounts.lastFencingToken),
+                lte(mediawikiAccounts.lastFencingToken, lease.fencingToken),
+              ),
+            ),
+          )
+          .returning({ userId: mediawikiAccounts.userId });
 
-    const [updatedUser] = await tx
-      .update(users)
-      .set({ role: "colab" })
-      .where(and(eq(users.id, userId), ne(users.role, "admin")))
-      .returning({ role: users.role });
-
-    let role: UserRole;
-
-    if (updatedUser) {
-      role = updatedUser.role;
-    } else {
-      const [currentUser] = await tx
-        .select({ role: users.role })
-        .from(users)
-        .where(eq(users.id, userId))
-        .limit(1);
-
-      if (!currentUser) {
-        throw new Error(
-          "Usuário não encontrado após criação da conta MediaWiki.",
-        );
+        if (updatedAccount.length === 0) {
+          throw new DistributedLockLostError();
+        }
       }
 
-      role = currentUser.role;
+      const [updatedUser] = await tx
+        .update(users)
+        .set({ role: "colab" })
+        .where(and(eq(users.id, userId), ne(users.role, "admin")))
+        .returning({ role: users.role });
+
+      let role: UserRole;
+
+      if (updatedUser) {
+        role = updatedUser.role;
+      } else {
+        const [currentUser] = await tx
+          .select({ role: users.role })
+          .from(users)
+          .where(eq(users.id, userId))
+          .limit(1);
+
+        if (!currentUser) {
+          throw new Error(
+            "Usuário não encontrado após criação da conta MediaWiki.",
+          );
+        }
+
+        role = currentUser.role;
+      }
+
+      if (shouldPersistNewAccount) {
+        await deletePendingAccountInsideTx(tx, userId, lease);
+      }
+
+      await assertLeaseTokenActiveInTx(tx, userId, lease);
+
+      return role;
+    });
+  } catch (err) {
+    if (err instanceof DistributedLockLostError) {
+      throw err;
     }
 
-    if (shouldPersistNewAccount) {
-      await deletePendingAccountInsideTx(tx, userId, lease);
-    }
+    console.error(
+      "[MediaWiki] Falha ao persistir conta e sincronizar função do usuário:",
+      { userId, mwUsername, err },
+    );
 
-    await assertLeaseTokenActiveInTx(tx, userId, lease);
-
-    return role;
-  });
+    return {
+      ok: false,
+      status: 500,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Falha ao persistir a conta MediaWiki no banco de dados.",
+    };
+  }
 
   try {
     await updateSession(effectiveRole);
