@@ -33,8 +33,7 @@ export type PendingPatch = {
 };
 
 export type UpdatePendingResult =
-  | { ok: true; updated: boolean }
-  | { ok: false; error: string };
+  { ok: true; updated: boolean } | { ok: false; error: string };
 
 export class PendingStatusPersistenceError extends Error {
   constructor(

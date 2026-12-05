@@ -1,8 +1,8 @@
 "use client";
 
+import Visibility from "@/components/svg/visibility";
+import VisibilityOff from "@/components/svg/visibility-off";
 import { useState } from "react";
-import Visibility from "../svg/visibility";
-import VisibilityOff from "../svg/visibility-off";
 
 interface PasswordInputProps {
   id: string;

@@ -69,16 +69,12 @@ export default async function ColabPage() {
           roda no MediaWiki, o mesmo software usado pela Wikipédia.
         </p>
       </header>
-
+      <div className={styles.colab_card_banner}>CONTA MEDIAWIKI</div>
       <section className={styles.colab_card}>
-        <div className={styles.colab_card_banner}>CONTA MEDIAWIKI</div>
-        <hr className={styles.colab_divider} />
-
         <div className={styles.colab_info_group}>
           <div className={styles.colab_info_item}>
             <div className={styles.colab_status_row}>
               <span className={styles.colab_info_label}>status da conta</span>
-
               <span
                 className={`${styles.colab_status_badge} ${
                   hasAccount

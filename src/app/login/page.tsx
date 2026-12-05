@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { login } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
-import { PasswordInput } from "@/components/tsx/password-input";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
 import SubmitButton from "@/components/tsx/buttons/submit-button";
+import { PasswordInput } from "@/components/tsx/login/password-input";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_denied: "O login com Google foi cancelado.",

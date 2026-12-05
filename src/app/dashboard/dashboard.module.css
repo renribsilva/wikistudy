@@ -16,7 +16,6 @@
   box-sizing: border-box;
   position: fixed;
   z-index: 100;
-  transition: width 0.2s ease-in-out;
 }
 
 .layout_sidebar_semi {
@@ -48,36 +47,6 @@
   box-sizing: border-box;
   position: fixed;
   z-index: 75;
-}
-
-.layout_main {
-  margin-top: 60px;
-  box-sizing: border-box;
-  transition:
-    margin-left 0.2s ease-in-out,
-    width 0.2s ease-in-out;
-  z-index: 1;
-  overflow-y: auto;
-  position: relative;
-  margin-left: 250px;
-  width: calc(100% - 250px);
-  min-height: calc(100svh - 60px);
-  display: flex;
-  flex-direction: column;
-}
-
-.layout_main_semi {
-  margin-left: 68px;
-  width: calc(100% - 68px);
-}
-
-@media (max-width: 720px) {
-  .layout_main,
-  .layout_main.layout_main_semi {
-    margin-left: 0;
-    width: 100%;
-    min-height: calc(100svh - 60px);
-  }
 }
 
 /*****************************************/

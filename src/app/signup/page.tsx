@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import SignupForm from "@/components/tsx/signup-form";
+import SignupForm from "@/components/tsx/login/signup-form";
 import styles from "./signup.module.css";
 
 export default function SignupPage() {

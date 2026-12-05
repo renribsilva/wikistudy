@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signup } from "@/app/lib/auth/actions";
-import styles from "./components.module.css";
+import styles from "./login.module.css";
 import { PasswordInput } from "./password-input";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
 import SubmitButton from "@/components/tsx/buttons/submit-button";

@@ -18,8 +18,7 @@ import {
 } from "./helpers/account-persist-helpers";
 
 export type PersistAccountResult =
-  | { ok: true; role: UserRole }
-  | { ok: false; status: number; error: string };
+  { ok: true; role: UserRole } | { ok: false; status: number; error: string };
 
 export async function clearPendingMediaWikiAccount(
   userId: string,

@@ -266,7 +266,6 @@
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease;
 }
 
 .colab_secondary_link:hover {
@@ -286,9 +285,6 @@
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    opacity 0.15s ease;
 }
 
 .colab_disconnect_btn:hover:not(:disabled) {

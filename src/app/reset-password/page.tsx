@@ -4,8 +4,8 @@ import { use, useActionState } from "react";
 import Link from "next/link";
 import { resetPassword } from "@/app/lib/auth/actions";
 import type { FormState } from "@/app/lib/auth/definitions";
-import { PasswordInput } from "@/components/tsx/password-input";
 import styles from "./reset.module.css";
+import { PasswordInput } from "@/components/tsx/login/password-input";
 
 type ResetPasswordPageProps = {
   searchParams: Promise<{ token?: string }>;

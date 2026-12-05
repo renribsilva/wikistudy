@@ -1,3 +1,201 @@
+/***********************************/
+/***************HEADER**************/
+/***********************************/
+
+.appheader_container {
+  background-color: var(--background-primary);
+  border-bottom: 1px solid var(--border-button);
+  height: 60px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 10px;
+  position: fixed;
+  top: 0;
+  z-index: 75;
+}
+
+.appheader_container_semi {
+  margin-left: 68px;
+  width: calc(100% - 68px);
+}
+
+.appheader_container_mobile {
+  margin-left: 0px;
+  width: 100%;
+}
+
+.appheader_menu_container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.appheader_wikilogo_container {
+  background-color: yellow;
+  height: 100%;
+}
+
+.appheader_wikilogo {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.appheader_profile_container {
+  /* background-color: green; */
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-right: 10px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .appheader_container {
+    display: flex;
+    align-items: center;
+  }
+
+  .appheader_menu_container {
+    grid-column: 1;
+    height: 100%;
+    justify-content: flex-start;
+  }
+
+  .appheader_wikilogo_container {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    flex-shrink: 1;
+    justify-content: center;
+  }
+
+  .appheader_wikilogo {
+    justify-content: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .appheader_profile_container {
+    flex: none;
+    justify-content: flex-end;
+  }
+}
+
+/*************************************************/
+/***************DROPDOWN AUTH ACTION**************/
+/*************************************************/
+
+.dropdown_auth_actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  padding: 2px 0;
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.dropdown_theme_footer {
+  margin-top: auto;
+  width: 100%;
+}
+
+.dropdown_auth_login,
+.dropdown_auth_signup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 400px;
+  min-height: 38px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.dropdown_auth_login > *,
+.dropdown_auth_signup > * {
+  transform: translateY(-0.75px);
+}
+
+/* Botão secundário (Entrar) */
+.dropdown_auth_login {
+  color: var(--text-primary);
+  background-color: transparent;
+  border: 1px solid var(--border-button);
+}
+
+.dropdown_auth_login:hover {
+  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+/* Botão primário (Criar conta) */
+.dropdown_auth_signup {
+  color: var(--background-primary);
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.dropdown_auth_signup:hover {
+  opacity: 0.9;
+}
+
+.oauth_divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0px;
+  width: 100%;
+  max-width: 400px;
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+
+.oauth_divider span {
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.oauth_divider::before,
+.oauth_divider::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 12px;
+  height: 1px;
+  background-color: var(--border-button);
+  opacity: 0.6;
+}
 /********************************************************/
 /*******************DROPDOWN PROFILE*********************/
 /********************************************************/
@@ -13,12 +211,12 @@
   background-color: transparent;
   color: var(--text-secondary);
   border: none;
-  width: 30px;
-  height: 30px;
   padding: 0;
   border-radius: 50%;
   cursor: pointer;
   display: inline-flex;
+  gap: 10px;
+  font-size: 14px;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -34,13 +232,13 @@
 
 .dropdown_list {
   position: absolute;
-  top: calc(100% + 25px);
-  right: 0;
+  bottom: calc(100% + 25px);
+  right: -10px;
   width: max-content;
   min-width: 250px;
-  max-width: min(300px, calc(100vw - 24px));
-  min-height: calc(100svh - 80px);
-  max-height: calc(100dvh - 80px);
+  max-width: min(240px, calc(100vw - 34px));
+  min-height: calc(100svh - 190px);
+  max-height: calc(100dvh - 190px);
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
@@ -51,7 +249,7 @@
   border-radius: 10px;
   background-color: var(--background-secondary);
   box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.25),
+    0 10px 25px -5px rgba(0, 0, 0, 0.15),
     0 4px 10px -6px rgba(0, 0, 0, 0.15);
   z-index: 110;
 }
@@ -180,198 +378,4 @@
   width: 100%;
   max-width: 400px;
   height: 36px;
-}
-
-/***********************************/
-/***************HEADER**************/
-/***********************************/
-
-.appheader_container {
-  background-color: var(--background-secondary);
-  height: 60px;
-  width: calc(100% - 250px);
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 10px;
-  position: fixed;
-  top: 0;
-  z-index: 75;
-  margin-left: 250px;
-}
-
-.appheader_container_semi {
-  margin-left: 68px;
-  width: calc(100% - 68px);
-}
-
-.appheader_container_mobile {
-  margin-left: 0px;
-  width: 100%;
-}
-
-.appheader_menu_container {
-  /* background-color: blue; */
-  width: 100%;
-  display: flex;
-  align-items: center;
-}
-
-.appheader_wikilogo_container {
-  /* background-color: yellow; */
-  height: 100%;
-}
-
-.appheader_wikilogo {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  color: var(--text-primary);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.appheader_profile_container {
-  /* background-color: green; */
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding-right: 10px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-@media (max-width: 720px) {
-  .appheader_container {
-    display: grid;
-    grid-template-columns: 60px minmax(0, 1fr) 60px;
-    align-items: center;
-  }
-
-  .appheader_menu_container {
-    grid-column: 1;
-    height: 100%;
-    justify-content: flex-start;
-  }
-
-  .appheader_wikilogo_container {
-    grid-column: 2;
-    width: 100%;
-    min-width: 0;
-    flex-shrink: 1;
-    justify-content: center;
-  }
-
-  .appheader_wikilogo {
-    justify-content: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .appheader_profile_container {
-    flex: none;
-    justify-content: flex-end;
-  }
-}
-
-/*************************************************/
-/***************DROPDOWN AUTH ACTION**************/
-/*************************************************/
-
-.dropdown_auth_actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  gap: 8px;
-  padding: 2px 0;
-  width: 100%;
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.dropdown_theme_footer {
-  margin-top: auto;
-  width: 100%;
-}
-
-.dropdown_auth_login,
-.dropdown_auth_signup {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 400px;
-  min-height: 38px;
-  padding: 0 1rem;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  box-sizing: border-box;
-  transition:
-    opacity 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.dropdown_auth_login > *,
-.dropdown_auth_signup > * {
-  transform: translateY(-0.75px);
-}
-
-/* Botão secundário (Entrar) */
-.dropdown_auth_login {
-  color: var(--text-primary);
-  background-color: transparent;
-  border: 1px solid var(--border-button);
-}
-
-.dropdown_auth_login:hover {
-  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
-}
-
-/* Botão primário (Criar conta) */
-.dropdown_auth_signup {
-  color: var(--background-primary);
-  background-color: var(--accent);
-  border: 1px solid var(--accent);
-}
-
-.dropdown_auth_signup:hover {
-  opacity: 0.9;
-}
-
-.oauth_divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin: 0px;
-  width: 100%;
-  max-width: 400px;
-  font-size: 0.8125rem;
-  line-height: 1;
-  color: var(--text-secondary);
-}
-
-.oauth_divider span {
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.oauth_divider::before,
-.oauth_divider::after {
-  content: "";
-  flex: 1 1 0;
-  min-width: 12px;
-  height: 1px;
-  background-color: var(--border-button);
-  opacity: 0.6;
 }

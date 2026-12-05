@@ -5,9 +5,13 @@ import { useSidebar } from "@/providers/sidebar-provider";
 import LeftPanelClose from "@/components/svg/leftpanel-close";
 import LeftPanelOpen from "@/components/svg/leftpanel-open";
 import Link from "next/link";
+import { useUser } from "@/providers/user-provider";
+import DropdownProfile from "./dropdown-profile";
+import Login from "@/components/svg/login";
 
 function AppSidebar() {
   const {
+    windowWidth,
     isMobileOpen,
     isMobile,
     isExpanded,
@@ -15,12 +19,18 @@ function AppSidebar() {
     toggleHeaderSidebar,
   } = useSidebar();
 
+  const isHydrated = windowWidth !== null;
   const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);
-  const isSemi = !isMobile && !isExpanded;
+  const isSemi = isHydrated && !isMobile && !isExpanded;
+  const showExpandedUi = isHydrated && isExpanded;
+
+  const { user } = useUser();
+  const isAuthenticated = Boolean(user);
 
   const sidebarClass = [
     styles.appsidebar_container,
     isSemi ? styles.appsidebar_semi_expanded : "",
+    showExpandedUi ? styles.appsidebar_expanded : "",
     isMobileDrawerOpen ? styles.appsidebar_mobile_open : "",
   ]
     .filter(Boolean)
@@ -33,6 +43,18 @@ function AppSidebar() {
     .filter(Boolean)
     .join(" ");
 
+  const handleLogoClick = () => {
+    if (isMobileOpen) {
+      toggleHeaderSidebar();
+    }
+  };
+
+  const handleAuthLinkClick = () => {
+    if (isMobileOpen) {
+      toggleHeaderSidebar();
+    }
+  };
+
   return (
     <aside
       className={sidebarClass}
@@ -40,12 +62,12 @@ function AppSidebar() {
     >
       {(!isMobile || isExpanded) && (
         <div className={topperClass}>
-          {isExpanded && (
-            <div className={styles.appheader_wikilogo_container}>
+          {showExpandedUi && (
+            <div className={styles.appsidebar_wikilogo_container}>
               <Link
                 href="/"
-                className={styles.appheader_wikilogo}
-                onClick={isMobileOpen && toggleHeaderSidebar}
+                className={styles.appsidebar_wikilogo}
+                onClick={handleLogoClick}
               >
                 WikiStudy
               </Link>
@@ -62,8 +84,45 @@ function AppSidebar() {
           </button>
         </div>
       )}
-      <div className={styles.appsidebar_navbar}></div>
-      <div className={styles.appsidebar_hr_box}></div>
+      <div className={styles.appsidebar_navbar} />
+      <div className={styles.appsidebar_hr_box} />
+      <div className={styles.appsidebar_dropdown_wrap}>
+        {isAuthenticated ? (
+          <DropdownProfile
+            isAuthenticated={isAuthenticated}
+            userName={user?.name ?? null}
+            userEmail={user?.email}
+            avatarFace={user?.avatarFace}
+            userRole={user?.role}
+          />
+        ) : (
+          <>
+            {showExpandedUi && (
+              <div className={styles.appsidebar_login}>
+                Entre na sua conta para conectar ideias, fortalecer seus estudos
+                e construir conhecimento livre e acessível.
+              </div>
+            )}
+            {showExpandedUi ? (
+              <div className={styles.dropdown_auth_actions}>
+                <Link
+                  href="/login"
+                  className={styles.dropdown_auth_login}
+                  onClick={handleAuthLinkClick}
+                >
+                  <span className={styles.auth_label}>Entrar</span>
+                </Link>
+              </div>
+            ) : (
+              <div className={styles.dropdown_auth_actions}>
+                <Link href="/login" onClick={handleAuthLinkClick}>
+                  <Login />
+                </Link>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </aside>
   );
 }

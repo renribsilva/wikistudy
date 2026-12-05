@@ -13,10 +13,7 @@ interface CreateWikiAccountButtonProps {
 }
 
 type StepPhase =
-  | "idle"
-  | "connecting"
-  | "processing_account"
-  | "syncing_session";
+  "idle" | "connecting" | "processing_account" | "syncing_session";
 
 function isCreateAccountResponse(
   value: unknown,

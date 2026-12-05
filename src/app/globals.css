@@ -1,10 +1,10 @@
 :root {
   /* --- TEMA LIGHT --- */
-  --color-bg-primary-light: #fafafa;
+  --color-bg-primary-light: #fbfbfb;
   --color-bg-secondary-light: hsl(0, 0%, 100%);
   --color-txt-primary-light: hsl(240, 2%, 10%);
   --color-txt-secondary-light: hsl(240, 3%, 42%);
-  --color-border-button-light: #ced0d5;
+  --color-border-button-light: #efeeee;
   --color-accent-light: #3284eb;
 
   /* --- TEMA DARK --- */
