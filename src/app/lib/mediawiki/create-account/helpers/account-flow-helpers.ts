@@ -486,19 +486,17 @@ export async function recoverAlreadyCreatedPendingAccount(
       }
     }
 
-    const persisted = await runWithLease(
+    // Não envolver em runWithLease: a persistência já valida o lease dentro da transação.
+    // Uma verificação posterior ao commit poderia retornar erro de lock perdido
+    // mesmo que a conta já tenha sido persistida com sucesso.
+    const persisted = await persistAccountAndSyncRole(
+      {
+        userId,
+        mwUsername: normalizedUsername,
+        plainPassword: decryptedPassword,
+        mwUserId,
+      },
       lease,
-      () =>
-        persistAccountAndSyncRole(
-          {
-            userId,
-            mwUsername: normalizedUsername,
-            plainPassword: decryptedPassword,
-            mwUserId,
-          },
-          lease,
-        ),
-      { confirmDbBefore: true, confirmDbAfter: true },
     );
 
     if (persisted.ok === false) {

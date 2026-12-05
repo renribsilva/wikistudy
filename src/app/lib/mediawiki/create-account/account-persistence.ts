@@ -144,9 +144,6 @@ export async function persistAccountAndSyncRole(
     return role;
   });
 
-  lease.throwIfLostLocally();
-  await lease.assertActiveInDb();
-
   try {
     await updateSession(effectiveRole);
   } catch (err) {

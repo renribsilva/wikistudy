@@ -42,6 +42,39 @@ type InFlightEntry = {
 
 const inFlightAccountFlows = new Map<string, InFlightEntry>();
 
+async function clearPendingBestEffort(
+  userId: string,
+  lease: LeaseGuard,
+  context: string,
+): Promise<void> {
+  try {
+    await runWithLease(
+      lease,
+      () => clearPendingMediaWikiAccount(userId, lease),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+    console.info("[MediaWiki] Pendência removida com sucesso.", {
+      userId,
+      context,
+      fencingToken: lease.fencingToken.toString(),
+    });
+  } catch (err) {
+    if (err instanceof DistributedLockLostError) {
+      throw err;
+    }
+
+    console.warn(
+      "[MediaWiki] Falha ao remover pendência após persistência; conta mantida e pendência deixada para manutenção/recuperação posterior.",
+      {
+        userId,
+        context,
+        fencingToken: lease.fencingToken.toString(),
+        error: err instanceof Error ? err.message : String(err),
+      },
+    );
+  }
+}
+
 export async function createMediaWikiAccountForUser(
   userId: string,
   lease: LeaseGuard,
@@ -250,18 +283,16 @@ export async function executeCreateAccountFlow(
         );
       }
 
-      const persisted = await runWithLease(
+      // Não envolver em runWithLease: a persistência já valida o lease dentro da transação.
+      // Uma verificação posterior ao commit poderia retornar erro de lock perdido
+      // mesmo que a conta já tenha sido persistida com sucesso.
+      const persisted = await persistAccountAndSyncRole(
+        {
+          userId,
+          mwUsername: existingAccount.mwUsername,
+          mwUserId,
+        },
         lease,
-        () =>
-          persistAccountAndSyncRole(
-            {
-              userId,
-              mwUsername: existingAccount.mwUsername,
-              mwUserId,
-            },
-            lease,
-          ),
-        { confirmDbBefore: true, confirmDbAfter: true },
       );
 
       if (persisted.ok === false) {
@@ -275,16 +306,7 @@ export async function executeCreateAccountFlow(
         };
       }
 
-      await runWithLease(
-        lease,
-        () => clearPendingMediaWikiAccount(userId, lease),
-        { confirmDbBefore: true, confirmDbAfter: true },
-      );
-
-      console.info(
-        "[MediaWiki] Pendência removida após confirmação de conta existente e sessão.",
-        { userId },
-      );
+      await clearPendingBestEffort(userId, lease, "existingAccount");
 
       console.info("[MediaWiki] Conta verificada com sucesso:", {
         mwUsername: existingAccount.mwUsername,
@@ -495,20 +517,18 @@ export async function executeCreateAccountFlow(
         };
       }
     }
-
-    const persisted = await runWithLease(
+    //
+    // Não envolver em runWithLease: a persistência já valida o lease dentro da transação.
+    // Uma verificação posterior ao commit poderia retornar erro de lock perdido
+    // mesmo que a conta já tenha sido persistida com sucesso.
+    const persisted = await persistAccountAndSyncRole(
+      {
+        userId,
+        mwUsername: username,
+        plainPassword: password,
+        mwUserId,
+      },
       lease,
-      () =>
-        persistAccountAndSyncRole(
-          {
-            userId,
-            mwUsername: username,
-            plainPassword: password,
-            mwUserId,
-          },
-          lease,
-        ),
-      { confirmDbBefore: true, confirmDbAfter: true },
     );
 
     if (persisted.ok === false) {
@@ -522,16 +542,7 @@ export async function executeCreateAccountFlow(
       };
     }
 
-    await runWithLease(
-      lease,
-      () => clearPendingMediaWikiAccount(userId, lease),
-      { confirmDbBefore: true, confirmDbAfter: true },
-    );
-
-    console.info(
-      "[MediaWiki] Pendência removida após criação e vinculação de nova conta.",
-      { userId },
-    );
+    await clearPendingBestEffort(userId, lease, "afterCreateOrReconcile");
 
     console.info("[MediaWiki] Processo concluído com sucesso.");
 
