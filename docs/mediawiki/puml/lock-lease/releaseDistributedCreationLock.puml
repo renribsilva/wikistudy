@@ -1,5 +1,5 @@
 @startuml
-title app/lib/mediawiki/lock-lease/with-account-helpers.ts - releaseDistributedCreationLock()
+title app/lib/mediawiki/lock-lease/release.ts - releaseDistributedCreationLock()
 
 start
 

@@ -4,10 +4,16 @@ import styles from "./sidebar.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
 import LeftPanelClose from "@/components/svg/leftpanel-close";
 import LeftPanelOpen from "@/components/svg/leftpanel-open";
+import Link from "next/link";
 
 function AppSidebar() {
-  const { isMobileOpen, isMobile, isExpanded, toggleExpandSidebar } =
-    useSidebar();
+  const {
+    isMobileOpen,
+    isMobile,
+    isExpanded,
+    toggleExpandSidebar,
+    toggleHeaderSidebar,
+  } = useSidebar();
 
   const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);
   const isSemi = !isMobile && !isExpanded;
@@ -32,8 +38,19 @@ function AppSidebar() {
       className={sidebarClass}
       aria-hidden={isMobile ? !isMobileDrawerOpen : false}
     >
-      {!isMobile && (
+      {(!isMobile || isExpanded) && (
         <div className={topperClass}>
+          {isExpanded && (
+            <div className={styles.appheader_wikilogo_container}>
+              <Link
+                href="/"
+                className={styles.appheader_wikilogo}
+                onClick={isMobileOpen && toggleHeaderSidebar}
+              >
+                WikiStudy
+              </Link>
+            </div>
+          )}
           <button
             type="button"
             onClick={toggleExpandSidebar}

@@ -1,17 +1,44 @@
 @startuml
-title app/api/mediawiki/create-account/route.ts
+title app/api/mediawiki/create-account/route.ts — POST()
 
 start
 
 :Receber requisição POST;
+
+partition "Validação da origem" {
+    :[[validateRequestOrigin.svg Executar validateRequestOrigin(req)]];
+
+    note right
+      A função utiliza getAllowedOrigins()
+      para obter as origens permitidas.
+
+      [[getAllowedOrigins.svg getAllowedOrigins()]]
+
+      Verifica se o cabeçalho Origin
+      está presente e pertence ao conjunto
+      de origens permitidas.
+    end note
+
+    if (originError existe?) then (Sim)
+        :Retornar resposta JSON HTTP 403;
+
+        note right
+          code: ORIGIN_NOT_ALLOWED
+          error: "Origem da requisição
+          não permitida."
+        end note
+
+        stop
+    endif
+}
 
 partition "Autenticação" {
     :[[verifySession.svg Executar verifySession()]];
 
     note right
       Se não houver sessão válida,
-      a DAL realiza o redirecionamento
-      conforme seu fluxo de autenticação.
+      verifySession() lança uma exceção
+      de redirecionamento.
 
       Se a sessão for válida, retorna
       o identificador único do usuário
@@ -21,8 +48,27 @@ partition "Autenticação" {
     :Obter userId;
 }
 
+partition "Controle de tentativas" {
+    :[[auth-account/helpers/consumeAttempt.svg Executar consumeAttempt(userId)]];
+
+    if (Tentativa permitida?) then (Não)
+        :Retornar resposta JSON HTTP 429;
+
+        note right
+          code: TOO_MANY_ATTEMPTS
+          error: "Limite de tentativas
+          atingido. Tente novamente
+          mais tarde."
+        end note
+
+        stop
+    else (Sim)
+        :Continuar processamento;
+    endif
+}
+
 partition "Controle de concorrência" {
-    :[[withAccountLease.svg Executar withAccountLease(userId, fn, postgresClock)]];
+    :[[lock-lease/withAccountLease.svg Executar withAccountLease(userId, fn, postgresClock)]];
 
     note right
       withAccountLease() recebe:
@@ -37,7 +83,7 @@ partition "Controle de concorrência" {
       temporária (lease).
 
       Callback:
-      [[createMediaWikiAccountForUser.svg createMediaWikiAccountForUser()]]
+      [[create-account/createMediaWikiAccountForUser.svg createMediaWikiAccountForUser()]]
     end note
 
     :Aguardar resultado do callback;
@@ -57,23 +103,20 @@ else (Não)
     partition "Tratamento de exceções" {
         :Capturar e tratar err;
 
-        note right
-          A exceção lançada durante a execução
-          é capturada pelo catch da rota.
-        end note
-
         if (isRedirectError(err)?) then (Sim)
 
-            :Relançar a exceção;
+            :Retornar resposta JSON HTTP 401;
 
             note right
-              isRedirectError() identifica
-              especificamente erros de
-              redirecionamento do Next.js.
+              code: UNAUTHENTICATED
+              error: "Sua sessão expirou
+              ou é inválida. Faça login
+              novamente."
 
-              A exceção é relançada para que
-              o framework processe o redirecionamento,
-              em vez de convertê-lo em HTTP 500.
+              A exceção de redirecionamento
+              lançada por verifySession()
+              é convertida em resposta
+              HTTP 401 pela rota.
             end note
 
             stop
@@ -82,25 +125,17 @@ else (Não)
 
             if (err instanceof LockNotAcquiredError?) then (Sim)
 
-                :Retornar JSON com HTTP 409 Conflict;
+                :Retornar resposta JSON HTTP 409;
 
                 note right
-                  Ocorre quando o lease não consegue
-                  adquirir o lock.
-
-                  Isso indica que outra operação
-                  de criação de conta para o mesmo
-                  usuário já está em andamento.
-
-                  Resposta:
-                  ok: false
                   code: ACCOUNT_CREATION_IN_PROGRESS
                   error: "Já existe uma operação
                   de criação de conta em andamento
                   para este usuário."
 
-                  HTTP 409 indica conflito
-                  com uma operação em andamento.
+                  Indica que outra operação
+                  para o mesmo usuário já está
+                  em andamento.
                 end note
 
                 stop
@@ -111,21 +146,17 @@ else (Não)
 
                 note right
                   Registra o objeto de erro original,
-                  preservando suas propriedades
-                  e informações disponíveis para
-                  investigação no servidor.
+                  preservando as informações
+                  disponíveis para investigação
+                  no servidor.
                 end note
 
-                :Retornar JSON de erro interno com HTTP 500;
+                :Retornar resposta JSON HTTP 500;
 
                 note right
-                  Resposta:
-                  ok: false
+                  code: INTERNAL_SERVER_ERROR
                   error: "Erro interno ao processar
                   a conta na wiki."
-
-                  HTTP 500 indica uma falha interna
-                  inesperada durante o processamento.
 
                   Os detalhes técnicos ficam
                   registrados no servidor e não

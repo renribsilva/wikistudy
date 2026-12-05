@@ -1,0 +1,36 @@
+@startuml
+title app/lib/mediawiki/auth-account/helpers/mw-auth-helpers.ts — consumeAttempt()
+
+start
+
+:Receber userId;
+
+:Definir condição de expiração da janela;
+
+note right
+  A janela está expirada quando:
+  windowStart <= now() - 1 hora.
+end note
+
+:Inserir registro de tentativa no banco;
+
+if (Já existe registro para userId?) then (Sim)
+  :Executar ON CONFLICT DO UPDATE;
+
+  if (Janela de uma hora expirada?) then (Sim)
+    :Reiniciar attempts para 1;
+    :Atualizar windowStart para now();
+  else (Não)
+    :Incrementar attempts em 1;
+    :Manter windowStart original;
+  endif
+
+else (Não)
+  :Criar registro com attempts = 1;
+  :Definir windowStart com o valor padrão do banco;
+endif
+
+:Retornar attempts <= MAX_ATTEMPTS;
+
+stop
+@enduml

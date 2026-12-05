@@ -1,6 +1,6 @@
 :root {
   /* --- TEMA LIGHT --- */
-  --color-bg-primary-light: hsl(0, 0%, 95%);
+  --color-bg-primary-light: #fafafa;
   --color-bg-secondary-light: hsl(0, 0%, 100%);
   --color-txt-primary-light: hsl(240, 2%, 10%);
   --color-txt-secondary-light: hsl(240, 3%, 42%);
@@ -8,7 +8,7 @@
   --color-accent-light: #3284eb;
 
   /* --- TEMA DARK --- */
-  --color-bg-primary-dark: #1e1f3c;
+  --color-bg-primary-dark: #23211a;
   --color-bg-secondary-dark: hsl(240, 8%, 16%);
   --color-txt-primary-dark: hsl(0, 0%, 98%);
   --color-txt-secondary-dark: hsl(240, 4%, 65%);

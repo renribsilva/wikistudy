@@ -1,0 +1,34 @@
+@startuml
+title app/api/mediawiki/create-account/helpers.ts — validateRequestOrigin()
+
+start
+
+:Receber NextRequest;
+
+:Chamar 
+[[getAllowedOrigins.svg getAllowedOrigins()]];
+note right
+  Função externa:
+  getAllowedOrigins()
+  Valida WIKISTUDY_ORIGINS
+  e retorna Set<string>.
+end note
+
+:Obter o cabeçalho "origin";
+
+if (Origin ausente ou não permitido?) then (Sim)
+  :Retornar NextResponse.json();
+  note right
+    status: 403
+
+    ok: false
+    code: ORIGIN_NOT_ALLOWED
+    error: "Origem da requisição não permitida."
+  end note
+  stop
+else (Não)
+  :Retornar null;
+endif
+
+stop
+@enduml

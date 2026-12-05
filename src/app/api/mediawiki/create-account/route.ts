@@ -11,6 +11,7 @@ import { validateRequestOrigin } from "./helpers";
 export async function POST(req: NextRequest) {
   try {
     const originError = validateRequestOrigin(req);
+
     if (originError) return originError;
 
     // Se não houver sessão válida, verifySession()

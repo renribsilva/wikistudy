@@ -9,26 +9,39 @@ import Theme from "../buttons/theme-button";
 import MenuButton from "../buttons/menu-button";
 
 function AppHeader() {
-  const { isMobile, isMobileOpen, toggleHeaderSidebar } = useSidebar();
+  const { isMobile, isMobileOpen, isExpanded, toggleHeaderSidebar } =
+    useSidebar();
   const { user } = useUser();
   const isAuthenticated = Boolean(user);
 
+  const isSemi = !isMobile && !isExpanded;
+
+  const topperClass = [
+    styles.appheader_container,
+    isMobile ? styles.appheader_container_mobile : "",
+    isSemi ? styles.appheader_container_semi : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <section className={styles.appheader_container}>
+    <section className={topperClass}>
       {isMobile && (
         <div className={styles.appheader_menu_container}>
           <MenuButton />
         </div>
       )}
-      <div className={styles.appheader_wikilogo_container}>
-        <Link
-          href="/"
-          className={styles.appheader_wikilogo}
-          onClick={isMobileOpen && toggleHeaderSidebar}
-        >
-          WikiStudy
-        </Link>
-      </div>
+      {isMobile && (
+        <div className={styles.appheader_wikilogo_container}>
+          <Link
+            href="/"
+            className={styles.appheader_wikilogo}
+            onClick={isMobileOpen && toggleHeaderSidebar}
+          >
+            WikiStudy
+          </Link>
+        </div>
+      )}
       <div className={styles.appheader_profile_container}>
         {!isMobile && <Theme />}
         <div className={styles.appheader_dropdown_wrap}>

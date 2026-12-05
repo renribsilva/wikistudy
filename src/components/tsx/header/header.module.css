@@ -50,7 +50,6 @@
   padding: 12px 12px;
   border-radius: 10px;
   background-color: var(--background-secondary);
-  border: 1px solid var(--border-button);
   box-shadow:
     0 10px 25px -5px rgba(0, 0, 0, 0.25),
     0 4px 10px -6px rgba(0, 0, 0, 0.15);
@@ -190,7 +189,7 @@
 .appheader_container {
   background-color: var(--background-secondary);
   height: 60px;
-  width: 100%;
+  width: calc(100% - 250px);
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -198,9 +197,18 @@
   padding-inline: 10px;
   position: fixed;
   top: 0;
-  left: 0;
   z-index: 75;
-  border-bottom: 1px solid var(--border-button);
+  margin-left: 250px;
+}
+
+.appheader_container_semi {
+  margin-left: 68px;
+  width: calc(100% - 68px);
+}
+
+.appheader_container_mobile {
+  margin-left: 0px;
+  width: 100%;
 }
 
 .appheader_menu_container {

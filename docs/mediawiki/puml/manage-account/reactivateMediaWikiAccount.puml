@@ -1,0 +1,82 @@
+@startuml
+title app/lib/mediawiki/reactivate-account/reactivate-service.ts — reactivateMediaWikiAccount()
+
+start
+
+:Receber userId e signal opcional;
+
+:Consultar mediawikiAccounts pelo userId;
+
+note right
+  Recupera:
+  - mwUsername
+  - mwPasswordEncrypted
+end note
+
+:Normalizar mwUsername com trim();
+:Obter mwPasswordEncrypted;
+
+if (Username ou senha criptografada ausente?) then (Sim)
+  :Retornar erro HTTP 404;
+
+  note right
+    ok: false
+    status: 404
+    error: "Nenhuma conta MediaWiki
+    vinculada anteriormente foi encontrada."
+  end note
+
+  stop
+else (Não)
+  :Continuar;
+endif
+
+:Executar verifyMediaWikiAccount();
+
+note right
+  Parâmetros:
+  - mwUsername
+  - mwPasswordEncrypted
+
+  Opções:
+  - encrypted: true
+  - signal
+
+  [[../create-account/helpers/account-flow-helpers.svg verifyMediaWikiAccount()]]
+end note
+
+if (Verificação falhou?) then (Sim)
+  :Retornar erro da verificação;
+
+  note right
+    ok: false
+    status: verification.status
+    error: verification.error
+  end note
+
+  stop
+else (Não)
+  :Atualizar users.role para "colab";
+
+  note right
+    Condições do UPDATE:
+
+    users.id = userId
+    AND users.role != "admin"
+
+    Contas com role "admin"
+    preservam sua função.
+  end note
+
+  :Retornar sucesso;
+
+  note right
+    ok: true
+    role: "colab"
+    mwUsername: mwUsername
+  end note
+
+  stop
+endif
+
+@enduml
