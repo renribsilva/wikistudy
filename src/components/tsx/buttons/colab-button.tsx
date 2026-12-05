@@ -162,31 +162,68 @@ export function CreateWikiAccountButton({
     rawError?: unknown,
     code?: unknown,
   ): string {
-    if (typeof rawError === "string" && rawError.trim().length > 0) {
-      return rawError.trim();
+    switch (code) {
+      case "ORIGIN_NOT_ALLOWED":
+        return "A origem da solicitação não foi autorizada. Atualize a página e tente novamente.";
+
+      case "UNAUTHENTICATED":
+        return "Sua sessão expirou. Entre novamente.";
+
+      case "TOO_MANY_ATTEMPTS":
+        return "Você realizou muitas tentativas. Aguarde um pouco antes de tentar novamente.";
+
+      case "ACCOUNT_CREATION_IN_PROGRESS":
+      case "CREATION_IN_PROGRESS":
+        return "Já existe uma operação de criação de conta em andamento. Aguarde sua conclusão.";
+
+      case "DISTRIBUTED_LOCK_LOST":
+        return "A operação perdeu a autorização para continuar. Tente novamente.";
+
+      case "ACCOUNT_CREATION_FAILED":
+      case "ACCOUNT_VERIFICATION_FAILED":
+      case "POST_CREATION_VERIFICATION_FAILED":
+      case "ACCOUNT_DETAILS_MISSING":
+      case "ACCOUNT_USER_ID_LOOKUP_FAILED":
+      case "ACCOUNT_USER_ID_NOT_FOUND":
+      case "ACCOUNT_USER_ID_MISMATCH":
+      case "ACCOUNT_PERSIST_FAILED":
+      case "BUREAUCRAT_LOGIN_FAILED":
+      case "SYSOP_GROUP_CHECK_FAILED":
+      case "SYSOP_GROUP_GRANT_FAILED":
+      case "SYSOP_GROUP_CONFIRMATION_FAILED":
+      case "INVALID_PENDING_STATUS":
+      case "PENDING_RESET_FAILED":
+      case "PENDING_PREPARE_FAILED":
+      case "INVALID_PENDING_USERNAME":
+      case "PENDING_PASSWORD_DECRYPT_FAILED":
+        return "Não foi possível concluir a operação de criação ou vinculação da conta. Tente novamente mais tarde.";
+
+      case "INTERNAL_SERVER_ERROR":
+        return "Ocorreu um erro interno na WikiStudy. Tente novamente mais tarde.";
     }
 
-    if (code === "UNAUTHENTICATED" || status === 401 || status === 403) {
-      return "Sua sessão expirou ou não tem permissão. Faça login novamente.";
+    if (status === 401) {
+      return "Sua sessão expirou. Entre novamente.";
     }
 
-    if (code === "TOO_MANY_ATTEMPTS" || status === 429) {
-      return "Limite de tentativas atingido. Tente novamente mais tarde.";
+    if (status === 403) {
+      return "Você não tem permissão para realizar esta operação.";
     }
 
-    if (
-      code === "ACCOUNT_CREATION_IN_PROGRESS" ||
-      code === "CREATION_IN_PROGRESS"
-    ) {
-      return "Já existe uma operação de criação de conta em andamento para este usuário. Tente novamente em alguns minutos.";
+    if (status === 429) {
+      return "Você realizou muitas tentativas. Aguarde um pouco antes de tentar novamente.";
     }
 
     if (status === 504) {
-      return "O MediaWiki demorou demais para responder (tempo limite esgotado). Tente novamente em instantes.";
+      return "O servidor demorou demais para responder. Tente novamente em instantes.";
     }
 
     if (status === 502) {
       return "Falha de comunicação com o servidor do MediaWiki. Tente novamente.";
+    }
+
+    if (typeof rawError === "string" && rawError.trim().length > 0) {
+      return rawError.trim();
     }
 
     return "Não foi possível concluir a operação na WikiStudy.";
