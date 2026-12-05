@@ -319,8 +319,6 @@
 
 .colab_button_wrapper {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 0.75rem;
   width: 100%;
   min-width: 0;
@@ -331,21 +329,31 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 235px;
-  height: 40px;
+  width: 235px;
+  height: 38px;
   padding: 0 16px;
   border-radius: 8px;
-  border: 1px solid var(--border-button);
-  background-color: var(--foreground);
-  color: var(--background);
+  border: none;
+  background-color: var(--text-primary);
+  color: var(--background-primary);
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
   cursor: pointer;
   transition:
     opacity 0.15s ease,
     transform 0.15s ease,
     background-color 0.15s ease;
+}
+
+.colab_button_button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .colab_button_button:hover:not(:disabled) {
@@ -357,7 +365,7 @@
 }
 
 .colab_button_button:focus-visible {
-  outline: 2px solid var(--tick);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -377,7 +385,7 @@
 }
 
 .colab_button_status_success {
-  color: var(--foreground);
+  color: var(--text-secondary);
 }
 
 .colab_button_status_error {
@@ -390,32 +398,110 @@
 
 .unlink_wrapper {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
   min-width: 0;
+}
+
+.reactivate_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 215px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #22c55e 35%, var(--border-button));
+  background-color: color-mix(in srgb, #22c55e 14%, var(--background-primary));
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.reactivate_btn > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.reactivate_btn:hover:not(:disabled) {
+  background-color: color-mix(
+    in srgb,
+    #22c55e 22%,
+    var(--background-secondary)
+  );
+}
+
+.reactivate_btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.reactivate_btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reactivate_btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .unlink_btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  width: 215px;
   height: 38px;
   padding: 0 16px;
   border-radius: 8px;
   border: 1px solid var(--border-button);
-  background-color: var(--background);
-  color: inherit;
+  background-color: var(--background-primary);
+  color: var(--text-primary);
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    opacity 0.15s ease;
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.unlink_btn > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .unlink_btn:hover:not(:disabled) {
   background-color: var(--background-secondary);
+}
+
+.unlink_btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.unlink_btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .unlink_btn:disabled {
@@ -427,6 +513,13 @@
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.45;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .unlink_wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

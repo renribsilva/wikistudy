@@ -1,0 +1,49 @@
+.colab_section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.colab_status_row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.colab_info_label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+}
+
+.colab_status_badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  user-select: none;
+}
+
+.colab_card_text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Autenticado: tom suave distinto de Ativa (verde) e Vinculada (azul) */
+.colab_status_authenticated {
+  background-color: color-mix(in srgb, #a855f7 14%, transparent);
+  color: color-mix(in srgb, #9333ea 75%, var(--text-muted));
+  border: 1px solid color-mix(in srgb, #a855f7 30%, transparent);
+}

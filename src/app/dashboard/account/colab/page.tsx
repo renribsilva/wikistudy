@@ -5,11 +5,32 @@ import {
   mediawikiAccountPending,
   mediawikiAccounts,
 } from "@/app/lib/database/schema";
-import { CreateWikiAccountButton } from "@/components/tsx/buttons/colab-button";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
+import { CopyAccountId } from "@/components/tsx/copy/copy-box";
+import { WikiAuthCardSection } from "../../../../components/tsx/colab/wiki-auth-section";
 import styles from "./colab.module.css";
 
-const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
+function getWikiAccountStatusDescription(params: {
+  hasAccount: boolean;
+  isLinked: boolean;
+  pendingStatus: string | null;
+}): string {
+  const { hasAccount, isLinked, pendingStatus } = params;
+
+  if (isLinked) {
+    return "Sua conta MediaWiki está ativa e vinculada para criar e editar artigos.";
+  }
+
+  if (hasAccount) {
+    return "Sua conta MediaWiki continua ativa, mas está desvinculada do seu perfil WikiStudy. Reative no gerenciamento de vínculo abaixo para voltar a editar.";
+  }
+
+  if (pendingStatus === "CREATING" || pendingStatus === "CREATED") {
+    return "Há uma criação de conta em andamento. Clique abaixo para concluir ou recuperar seu acesso.";
+  }
+
+  return "Nenhuma conta MediaWiki vinculada ao seu perfil. Crie sua conta abaixo para editar artigos.";
+}
 
 export default async function ColabPage() {
   const user = await getUser();
@@ -26,72 +47,105 @@ export default async function ColabPage() {
   ]);
 
   const mwUsername = existingAccount?.mwUsername?.trim() || null;
-  const pendingUsername = pendingAccount?.mwUsername?.trim() || null;
   const pendingStatus = pendingAccount?.status?.trim() || null;
+  const hasAccount = Boolean(mwUsername);
   const isColabActive = user.role === "colab";
-  const hasStoredAccount = Boolean(mwUsername);
+  const isLinked = hasAccount && isColabActive;
+  const canReactivate = hasAccount && !isColabActive;
 
-  const statusDescription = isColabActive
-    ? mwUsername
-      ? `Vinculada (${mwUsername}) à sua conta WikiStudy para editar conteúdos.`
-      : "Acesso de colaborador ativo na WikiStudy."
-    : hasStoredAccount && mwUsername
-      ? `Acesso de colaborador desativado. Conta MediaWiki (${mwUsername}) salva — reative abaixo para voltar a editar.`
-      : pendingStatus === "CREATING" || pendingStatus === "CREATED"
-        ? `Criação ou reconciliação pendente (${pendingUsername ?? user.id}, status: ${pendingStatus}) — conclua ou recupere abaixo.`
-        : "Ainda não vinculada. Crie abaixo para habilitar a edição na wiki.";
+  const statusDescription = getWikiAccountStatusDescription({
+    hasAccount,
+    isLinked,
+    pendingStatus,
+  });
 
   return (
     <main className={styles.colab_wrapper}>
       <header className={styles.colab_header}>
         <h1 className={styles.colab_title}>Ser um colaborador na WikiStudy</h1>
         <p className={styles.colab_subtitle}>
-          Sua conta WikiStudy gerencia seu acesso e perfil; a conta MediaWiki
-          vinculada é usada para criar e editar artigos na wiki.
+          Sua conta WikiStudy gerencia seu perfil e login; a conta da wiki é
+          usada nos bastidores para criar e editar páginas no WikiStudy. A wiki
+          roda no MediaWiki, o mesmo software usado pela Wikipédia.
         </p>
       </header>
 
       <section className={styles.colab_card}>
+        <div className={styles.colab_card_banner}>CONTA MEDIAWIKI</div>
+        <hr className={styles.colab_divider} />
+
         <div className={styles.colab_info_group}>
           <div className={styles.colab_info_item}>
-            <span className={styles.colab_info_label}>Conta WikiStudy</span>
-            <p className={styles.colab_card_text}>
-              <strong>{user.name ?? user.id}</strong> — conta principal da
-              plataforma.
-            </p>
+            <div className={styles.colab_status_row}>
+              <span className={styles.colab_info_label}>status da conta</span>
+
+              <span
+                className={`${styles.colab_status_badge} ${
+                  hasAccount
+                    ? styles.colab_status_active
+                    : styles.colab_status_inactive
+                }`}
+              >
+                {hasAccount ? "Ativa" : "Inativa"}
+              </span>
+            </div>
           </div>
 
-          <hr className={styles.colab_divider} />
+          <p className={styles.colab_card_text}>{statusDescription}</p>
+          <div className={styles.colab_copy_container}>
+            {mwUsername && <CopyAccountId value={mwUsername} />}
+          </div>
+        </div>
 
+        <hr className={styles.colab_divider} />
+
+        <div className={styles.colab_info_group}>
           <div className={styles.colab_info_item}>
-            <span className={styles.colab_info_label}>
-              Conta MediaWiki vinculada
-            </span>
-            <p className={styles.colab_card_text}>{statusDescription}</p>
-            <a
-              href={MEDIAWIKI_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.colab_wiki_link}
-            >
-              Acessar MediaWiki (mediawikistudy.onrender.com)
-            </a>
+            <WikiAuthCardSection
+              hasAccount={hasAccount}
+              mwUsername={hasAccount ? mwUsername : null}
+            />
           </div>
         </div>
 
-        <div className={styles.colab_actions}>
-          <CreateWikiAccountButton
-            initialMwUsername={isColabActive ? mwUsername : null}
-            storedMwUsername={!isColabActive ? mwUsername : null}
-            canReactivate={!isColabActive && hasStoredAccount}
-          />
+        {hasAccount && mwUsername && (
+          <>
+            <hr className={styles.colab_divider} />
 
-          {isColabActive && (
-            <DisconnectWikiAccountButton
-              mwUsername={mwUsername ?? user.name ?? user.id}
-            />
-          )}
-        </div>
+            <div className={styles.colab_section_header}>
+              <div className={styles.colab_status_row}>
+                <span className={styles.colab_info_label}>
+                  Gerenciar vínculo
+                </span>
+
+                <span
+                  className={`${styles.colab_status_badge} ${
+                    isLinked
+                      ? styles.colab_status_linked
+                      : styles.colab_status_unlinked
+                  }`}
+                >
+                  {isLinked ? "Vinculada" : "Desvinculada"}
+                </span>
+              </div>
+            </div>
+
+            <p className={styles.colab_card_text}>
+              Desvincular remove apenas a ligação entre o seu perfil WikiStudy e
+              a conta MediaWiki. Isso{" "}
+              <strong>não exclui a sua conta no MediaWiki</strong> nem apaga os
+              artigos ou edições já publicados na wiki.
+            </p>
+
+            <div className={styles.colab_actions}>
+              <DisconnectWikiAccountButton
+                mwUsername={mwUsername}
+                isLinked={isLinked}
+                canReactivate={canReactivate}
+              />
+            </div>
+          </>
+        )}
       </section>
     </main>
   );
