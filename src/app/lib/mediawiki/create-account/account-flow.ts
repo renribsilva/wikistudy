@@ -59,16 +59,13 @@ async function clearPendingBestEffort(
       fencingToken: lease.fencingToken.toString(),
     });
   } catch (err) {
-    if (err instanceof DistributedLockLostError) {
-      throw err;
-    }
-
     console.warn(
       "[MediaWiki] Falha ao remover pendência após persistência; conta mantida e pendência deixada para manutenção/recuperação posterior.",
       {
         userId,
         context,
         fencingToken: lease.fencingToken.toString(),
+        lockLost: err instanceof DistributedLockLostError,
         error: err instanceof Error ? err.message : String(err),
       },
     );
@@ -517,7 +514,7 @@ export async function executeCreateAccountFlow(
         };
       }
     }
-    //
+
     // Não envolver em runWithLease: a persistência já valida o lease dentro da transação.
     // Uma verificação posterior ao commit poderia retornar erro de lock perdido
     // mesmo que a conta já tenha sido persistida com sucesso.

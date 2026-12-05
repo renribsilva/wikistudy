@@ -56,15 +56,10 @@ export async function withAccountLease<T>(
           waitForInFlightMs: LEASE_STOP_WAIT_MS,
         });
       } catch (stopErr) {
-        if (!hasPrimaryError) {
-          primaryError = stopErr;
-          hasPrimaryError = true;
-        } else {
-          console.error(
-            "[withAccountLease] Falha ao parar loop de renovação:",
-            stopErr,
-          );
-        }
+        console.error(
+          "[withAccountLease] Falha ao parar loop de renovação:",
+          stopErr,
+        );
       }
     }
 
@@ -75,9 +70,6 @@ export async function withAccountLease<T>(
         lock.fencingToken,
       );
     } catch (releaseErr) {
-      if (!hasPrimaryError) {
-        throw releaseErr;
-      }
       console.error(
         "[withAccountLease] Falha ao liberar lock no final:",
         releaseErr,
