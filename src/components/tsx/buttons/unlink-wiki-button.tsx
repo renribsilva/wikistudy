@@ -144,6 +144,7 @@ export function DisconnectWikiAccountButton({
             disabled={busy}
             aria-busy={isReactivating}
             aria-label={`Reativar conta de edição (${normalizedUsername})`}
+            className={styles.reactivate_btn}
           >
             {isReactivating && (
               <span className={styles.button_spinner} aria-hidden="true" />
@@ -160,6 +161,7 @@ export function DisconnectWikiAccountButton({
             disabled={busy}
             aria-busy={isDisconnecting}
             aria-label={`Desvincular conta de edição (${normalizedUsername})`}
+            className={styles.activate_btn}
           >
             {isDisconnecting && (
               <span className={styles.button_spinner} aria-hidden="true" />

@@ -54,7 +54,7 @@
   color: var(--text-primary);
   background-color: var(--background-primary);
   border: 1px solid var(--border-button);
-  border-radius: 9px;
+  border-radius: 8px;
   box-sizing: border-box;
   transition:
     border-color 0.15s ease,
@@ -106,8 +106,8 @@
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--background-primary);
-  background-color: var(--accent);
-  border: 1px solid var(--accent);
+  background-color: var(--text-primary);
+  border: none;
   border-radius: 8px;
   cursor: pointer;
   transition: opacity 0.15s ease;
@@ -211,8 +211,8 @@
 
 .forgot_link {
   align-self: flex-end;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 400;
   color: var(--text-secondary);
   text-decoration: none;
   transition:

@@ -21,6 +21,7 @@ export function PasswordInput({
   autoComplete,
   required,
   placeholder,
+  inputClassName,
   wrapperClassName,
   toggleClassName,
 }: PasswordInputProps) {
@@ -35,6 +36,7 @@ export function PasswordInput({
         autoComplete={autoComplete}
         required={required}
         placeholder={placeholder}
+        className={inputClassName}
       />
       <button
         type="button"
