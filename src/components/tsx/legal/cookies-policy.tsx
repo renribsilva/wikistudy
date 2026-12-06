@@ -200,7 +200,7 @@ export function CookiePolicy({
           )}
           {section.paragraphs.map((paragraph) => (
             <p key={(paragraph as React.ReactElement).key}>{paragraph}</p>
-          ))}{" "}
+          ))}
         </section>
       ))}
     </article>

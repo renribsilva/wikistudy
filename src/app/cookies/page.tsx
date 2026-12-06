@@ -19,12 +19,13 @@ export default function CookiesPage() {
   };
 
   const navItems = buildCookiesItems(cookieProps);
-  const { isMobile } = useSidebar();
+  const { isMobile, isSemiMobile } = useSidebar();
+  const isFullMobile = Boolean(isMobile || isSemiMobile);
 
   return (
     <div className={styles.cookie_wrapper}>
       <div className={styles.cookie_page}>
-        {!isMobile && (
+        {!isFullMobile && (
           <aside className={styles.cookie_page_nav}>
             <LegalNav items={navItems} />
           </aside>
@@ -35,7 +36,7 @@ export default function CookiesPage() {
           </div>
         </main>
       </div>
-      {isMobile && <Footer showHome showTheme />}
+      {isFullMobile && <Footer showHome showTheme />}
     </div>
   );
 }

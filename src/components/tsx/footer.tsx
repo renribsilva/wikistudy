@@ -32,6 +32,12 @@ export function Footer({
       aria-label="Rodapé institucional"
     >
       <div className={styles.footer_inner}>
+        {hasActions && (
+          <div className={styles.home_theme_row}>
+            {showHome && <HomeButton />}
+            {showTheme && <Theme />}
+          </div>
+        )}
         <div className={styles.footer_meta}>
           <span>
             © {currentYear} {brandName}
@@ -67,13 +73,6 @@ export function Footer({
             </li>
           </ul>
         </nav>
-
-        {hasActions && (
-          <div className={styles.home_theme_row}>
-            {showHome && <HomeButton />}
-            {showTheme && <Theme />}
-          </div>
-        )}
       </div>
     </footer>
   );
