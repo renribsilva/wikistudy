@@ -71,7 +71,6 @@ function LoginContent() {
               name="password"
               autoComplete="current-password"
               wrapperClassName={styles.password_wrapper}
-              inputClassName={`${styles.field_input} ${styles.password_input}`}
               toggleClassName={styles.password_toggle}
             />
             {state?.errors?.password && (

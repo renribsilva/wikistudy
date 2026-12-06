@@ -17,27 +17,6 @@
   padding-top: 50px;
 }
 
-.legal_nav_theme {
-  margin-top: auto;
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.home_theme_row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.legal_nav_title {
-}
-
 .legal_nav_ul {
   padding: 0;
   color: var(--text-secondary);
@@ -105,9 +84,6 @@
 .policy_updated {
   margin: 0 0 1.5rem;
   color: var(--text-secondary);
-}
-
-.policy_lead {
 }
 
 .policy_section {

@@ -20,7 +20,7 @@ export function LegalNav({ items, title = "Nesta página" }: LegalNavProps) {
   return (
     <nav aria-label={title} className={styles.legal_nav_container}>
       <div>
-        <p className={styles.legal_nav_title}>{title}</p>
+        <p>{title}</p>
         <ul className={styles.legal_nav_ul}>
           {items.map((item) => {
             const isActive = activeId === item.id;

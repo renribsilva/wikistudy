@@ -29,9 +29,8 @@ function DropdownProfile({
 }: DropdownProfileProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const { isMobileOpen, isExpanded, windowWidth, toggleHeaderSidebar } =
-    useSidebar();
-  const isHydrated = windowWidth !== null;
+  const { isMobileOpen, toggleHeaderSidebar } = useSidebar();
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -70,10 +69,7 @@ function DropdownProfile({
     userRole !== "colab" &&
     userRole !== "admin";
 
-  const showUsername =
-    Boolean(isAuthenticated && userName) &&
-    isHydrated &&
-    (isExpanded || isMobileOpen);
+  const showUsername = Boolean(isAuthenticated && userName);
 
   return (
     <div className={styles.dropdown_container} ref={dropdownRef}>
@@ -85,11 +81,9 @@ function DropdownProfile({
         onClick={handleToggleDropdown}
         className={styles.dropdown_face}
       >
-        {isHydrated && (
-          <div>
-            <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
-          </div>
-        )}
+        <div>
+          <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
+        </div>
         {showUsername && (
           <div className={styles.dropdown_username}>{userName}</div>
         )}
@@ -98,7 +92,7 @@ function DropdownProfile({
         <div className={styles.dropdown_list} role="menu">
           {isAuthenticated && (
             <>
-              <div className={styles.dropdown_body}>
+              <div>
                 <Link
                   href="/"
                   className={styles.dropdown_list_button}

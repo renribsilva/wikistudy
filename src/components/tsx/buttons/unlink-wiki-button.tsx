@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./buttons.module.css";
 import { DisconnectResult } from "@/app/lib/mediawiki/manage-account/classes-types";
+import PrimaryButton from "./primary-button";
 
 type DisconnectWikiAccountButtonProps = {
   mwUsername?: string | null;
@@ -134,16 +135,15 @@ export function DisconnectWikiAccountButton({
   const isDisconnecting = activeAction === "disconnect";
 
   return (
-    <div className="unlink_wrapper">
-      <div className="colab_button_control_row">
+    <div className={styles.unlink_wrapper}>
+      <div className={styles.colab_button_control_row}>
         {canReactivate && (
-          <button
+          <PrimaryButton
             type="button"
             onClick={handleReactivate}
             disabled={busy}
             aria-busy={isReactivating}
             aria-label={`Reativar conta de edição (${normalizedUsername})`}
-            className={styles.reactivate_btn}
           >
             {isReactivating && (
               <span className={styles.button_spinner} aria-hidden="true" />
@@ -151,17 +151,15 @@ export function DisconnectWikiAccountButton({
             <span>
               {isReactivating ? "Reativando..." : "Reativar conta de edição"}
             </span>
-          </button>
+          </PrimaryButton>
         )}
-
         {isLinked && (
-          <button
+          <PrimaryButton
             type="button"
             onClick={handleDisconnect}
             disabled={busy}
             aria-busy={isDisconnecting}
             aria-label={`Desvincular conta de edição (${normalizedUsername})`}
-            className={styles.unlink_btn}
           >
             {isDisconnecting && (
               <span className={styles.button_spinner} aria-hidden="true" />
@@ -171,12 +169,12 @@ export function DisconnectWikiAccountButton({
                 ? "Desvinculando..."
                 : "Desvincular conta de edição"}
             </span>
-          </button>
+          </PrimaryButton>
         )}
       </div>
 
       {error && (
-        <div className="colab_feedback_stack">
+        <div className={styles.colab_feedback_stack}>
           <p role="alert" className={styles.unlink_error}>
             {error}
           </p>

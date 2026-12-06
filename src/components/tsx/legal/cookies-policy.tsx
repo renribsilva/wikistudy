@@ -171,7 +171,7 @@ export function CookiePolicy({
         <p className={styles.policy_updated}>
           <strong>Última atualização:</strong> {lastUpdated}
         </p>
-        <p className={styles.policy_lead}>
+        <p>
           Esta Política de Cookies explica quais cookies o{" "}
           <strong>WikiStudy</strong> utiliza, para que eles servem e como você
           pode controlá-los. Para detalhes sobre dados pessoais, veja nossa{" "}

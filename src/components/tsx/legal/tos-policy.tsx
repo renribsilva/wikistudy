@@ -261,7 +261,7 @@ export function TermsOfService({
           <p className={styles.policy_updated}>
             <strong>Última atualização:</strong> {lastUpdated}
           </p>
-          <p className={styles.policy_lead}>
+          <p>
             Bem-vindo(a) ao <strong>WikiStudy</strong>, uma plataforma de
             estudo, organização e cronograma 100% gratuita e de código aberto (
             <em>open source</em>), mantida por {maintainerName}, cujo acervo

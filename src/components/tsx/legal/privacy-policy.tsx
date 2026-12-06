@@ -201,7 +201,7 @@ export function PrivacyPolicy({
         <p className={styles.policy_updated}>
           <strong>Última atualização:</strong> {lastUpdated}
         </p>
-        <p className={styles.policy_lead}>
+        <p>
           Esta Política de Privacidade descreve como o{" "}
           <strong>WikiStudy</strong> — plataforma de estudo, organização e
           cronograma gratuita e de código aberto (<em>open source</em>) voltada

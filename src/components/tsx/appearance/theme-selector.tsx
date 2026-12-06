@@ -151,9 +151,7 @@ export function ThemeSelectorCard({
                   disabled={Boolean(savingTheme)}
                   aria-pressed={isActive}
                   onClick={() => handleToggle(item)}
-                  className={`${styles.theme_selector_button} ${
-                    isActive ? styles.theme_selector_button_active : ""
-                  }`}
+                  className={styles.theme_selector_button}
                 >
                   {isThisSaving ? (
                     <>

@@ -11,11 +11,6 @@
   max-width: 100%;
 }
 
-.copy_id_label {
-  opacity: 0.75;
-  white-space: nowrap;
-}
-
 .copy_id_value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;

@@ -91,11 +91,28 @@
 }
 
 .sidebar_header {
-  /* background-color: green; */
   height: 60px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between; /* era center */
+}
+
+/* desktop colapsado pelo usuário */
+.sidebar_container.sidebar_semi .sidebar_brand_wrap {
+  display: none;
+}
+
+/* faixa 721–900: compacta por padrão, expande só se o usuário abrir */
+@media (min-width: 721px) and (max-width: 900px) {
+  .sidebar_header {
+    justify-content: center;
+  }
+  .sidebar_brand_wrap {
+    display: none;
+  }
+  .sidebar_container.sidebar_expanded .sidebar_brand_wrap {
+    display: block;
+  }
 }
 
 .sidebar_header.sidebar_header_expanded {
@@ -110,12 +127,6 @@
   .sidebar_header.sidebar_header_semi {
     justify-content: center;
   }
-}
-
-.sidebar_brand_wrap {
-}
-
-.sidebar_header_semi .sidebar_brand_wrap {
 }
 
 .sidebar_brand_link {
@@ -243,10 +254,20 @@
   .sidebar_container.sidebar_expanded .sidebar_guest_cta_expanded {
     display: flex;
   }
-}
 
-.sidebar_footer_extra {
-  /* background-color: green; */
+  /* novo */
+  .sidebar_footer_guest {
+    height: 60px;
+  }
+  .sidebar_guest_cta_compact {
+    display: flex;
+  }
+  .sidebar_container.sidebar_expanded .sidebar_footer_guest {
+    height: 170px;
+  }
+  .sidebar_container.sidebar_expanded .sidebar_guest_cta_compact {
+    display: none;
+  }
 }
 
 .sidebar_guest_copy {
@@ -257,11 +278,20 @@
 }
 
 .sidebar_guest_cta_compact {
-  display: flex;
+  display: none; /* era flex */
   align-items: center;
   justify-content: center;
   width: 100%;
   flex-shrink: 0;
+}
+
+.sidebar_container.sidebar_semi .sidebar_guest_box_expanded,
+.sidebar_container.sidebar_semi .sidebar_guest_cta_expanded {
+  display: none;
+}
+
+.sidebar_container.sidebar_semi .sidebar_guest_cta_compact {
+  display: flex;
 }
 
 .sidebar_guest_cta_compact a {
@@ -312,6 +342,21 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* desktop colapsado pelo usuário */
+.sidebar_container.sidebar_semi .dropdown_username {
+  display: none;
+}
+
+/* faixa 721–900: compacta por padrão, mostra só se o usuário expandir */
+@media (min-width: 721px) and (max-width: 900px) {
+  .dropdown_username {
+    display: none;
+  }
+  .sidebar_container.sidebar_expanded .dropdown_username {
+    display: flex;
+  }
 }
 
 .dropdown_list {
@@ -404,29 +449,6 @@
 
 .dropdown_logout_form .dropdown_list_button {
   color: var(--text-primary);
-}
-
-/* Faixa intermediária (721px a 900px) */
-@media (min-width: 721px) and (max-width: 900px) {
-  .appsidebar_container {
-    position: fixed;
-    left: 0;
-    width: 68px;
-    height: 100dvh;
-    z-index: 40;
-  }
-
-  .appsidebar_container.appsidebar_expanded {
-    width: 250px;
-  }
-
-  .appsidebar_dropdown_guest {
-    height: 60px;
-  }
-
-  .appsidebar_container.appsidebar_expanded .appsidebar_dropdown_guest {
-    height: 170px;
-  }
 }
 
 /****************************************************/

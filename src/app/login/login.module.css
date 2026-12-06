@@ -122,14 +122,6 @@
   cursor: not-allowed;
 }
 
-.signup_title {
-  margin: 0 0 1.125rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
 .legal_notice {
   margin: 0.95rem 0 0;
   font-size: 0.78rem;

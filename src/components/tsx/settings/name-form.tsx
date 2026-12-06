@@ -75,11 +75,7 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
           placeholder="Seu nome"
           className={styles.name_input}
         />
-        <PrimaryButton
-          type="submit"
-          disabled={saving}
-          className={styles.name_button}
-        >
+        <PrimaryButton type="submit" disabled={saving}>
           {saving ? "Salvando..." : "Salvar nome"}
         </PrimaryButton>{" "}
       </form>

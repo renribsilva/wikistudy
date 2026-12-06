@@ -32,7 +32,7 @@ export default async function AccountSettingsPage() {
       className={styles.settings_container}
       aria-labelledby="account-settings-title"
     >
-      <header className={styles.settings_header}>
+      <header>
         <div>
           <h1 id="account-settings-title" className={styles.settings_title}>
             Configurações da conta

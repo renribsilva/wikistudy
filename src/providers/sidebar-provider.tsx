@@ -1,7 +1,18 @@
 "use client";
 
 import { SidebarContextType } from "@/types/sidebar-types";
-import { createContext, use, useState, useEffect, ReactNode } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import {
+  createContext,
+  use,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  ReactNode,
+} from "react";
+
+const MOBILE_QUERY = "(max-width: 720px)";
+const SEMI_QUERY = "(min-width: 721px) and (max-width: 900px)";
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
@@ -14,71 +25,61 @@ export const useSidebar = () => {
 
   return context;
 };
-export const SidebarProvider = ({ children }: { children: ReactNode }) => {
-  const [windowWidth, setWindowWidth] = useState<number | null>(null);
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-  const [isSemiMobile, setIsSemiMobile] = useState<boolean>(false);
 
-  // Inicia expandido por padrão
-  const [isExpanded, setIsExpanded] = useState<boolean>(true);
-  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
+export const SidebarProvider = ({ children }: { children: ReactNode }) => {
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const isSemiMobile = useMediaQuery(SEMI_QUERY);
+  const breakpoint = isMobile ? "mobile" : isSemiMobile ? "semi" : "desktop";
+
+  // false no servidor e na hidratação, true depois
+  const isReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
+  // Só o que o usuário escolheu; null = segue o padrão da faixa
+  const [expandedOverride, setExpandedOverride] = useState<boolean | null>(
+    null,
+  );
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Ao cruzar um breakpoint, descarta a escolha anterior e fecha o drawer
+  const [prevBreakpoint, setPrevBreakpoint] = useState(breakpoint);
+  if (prevBreakpoint !== breakpoint) {
+    setPrevBreakpoint(breakpoint);
+    setExpandedOverride(null);
+    setMobileOpen(false);
+  }
+
+  const isExpanded = isMobile
+    ? false
+    : (expandedOverride ?? breakpoint === "desktop");
+  const isMobileOpen = isMobile && mobileOpen;
 
   useEffect(() => {
-    const handleResize = (): void => {
-      const width = window.innerWidth;
-
-      const mobile = width <= 720;
-      const semiMobile = width > 720 && width <= 900;
-
-      setWindowWidth(width);
-      setIsMobile(mobile);
-      setIsSemiMobile(semiMobile);
-
-      if (semiMobile || mobile) {
-        setIsExpanded(false);
-      } else if (!mobile && !semiMobile) {
-        setIsExpanded(true);
-      }
-
-      if (!mobile) {
-        setIsMobileOpen(false);
-        document.body.style.overflow = "unset";
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    const frame = window.requestAnimationFrame(handleResize);
-
+    document.body.style.overflow = isMobileOpen ? "hidden" : "unset";
     return () => {
-      window.removeEventListener("resize", handleResize);
-      window.cancelAnimationFrame(frame);
       document.body.style.overflow = "unset";
     };
-  }, []);
+  }, [isMobileOpen]);
 
   const toggleExpandSidebar = (): void => {
     if (isMobile) return;
-    setIsExpanded((prev) => !prev);
+    setExpandedOverride(!isExpanded);
   };
 
   const toggleHeaderSidebar = (): void => {
-    setIsMobileOpen((prev) => {
-      const newState = !prev;
-      document.body.style.overflow = newState ? "hidden" : "unset";
-      return newState;
-    });
+    setMobileOpen((prev) => !prev);
   };
-
-  const effectiveExpanded = isMobile ? false : isExpanded;
 
   return (
     <SidebarContext
       value={{
-        windowWidth,
+        isReady,
         isMobile,
         isSemiMobile,
-        isExpanded: effectiveExpanded,
+        isExpanded,
         isMobileOpen,
         toggleExpandSidebar,
         toggleHeaderSidebar,

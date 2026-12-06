@@ -40,7 +40,7 @@ export function WikiAuthCardSection({
           : "Crie e autentique sua conta para habilitar a edição de páginas no WikiStudy."}
       </p>
 
-      <div className={styles.colab_actions}>
+      <div>
         <CreateWikiAccountButton
           initialMwUsername={mwUsername}
           onAuthenticated={() => setIsAuthenticated(true)}

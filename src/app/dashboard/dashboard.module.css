@@ -18,10 +18,6 @@
   z-index: 100;
 }
 
-.layout_sidebar_semi {
-  width: 68px;
-}
-
 /* Entre 720px e 900px: aba intermediária visível (68px) */
 @media (min-width: 720px) and (max-width: 900px) {
   .layout_sidebar {

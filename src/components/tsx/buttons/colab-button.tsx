@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import clsx from "clsx";
 import type { FlowResult } from "@/app/lib/mediawiki/classes-types";
 import styles from "./buttons.module.css";
 
@@ -10,6 +11,7 @@ type CreateAccountResponse = FlowResult["body"];
 interface CreateWikiAccountButtonProps {
   initialMwUsername?: string | null;
   onAuthenticated?: () => void;
+  className?: string;
 }
 
 type StepPhase =
@@ -144,6 +146,7 @@ function getButtonLabel(params: {
 export function CreateWikiAccountButton({
   initialMwUsername = null,
   onAuthenticated,
+  className,
 }: CreateWikiAccountButtonProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -274,14 +277,14 @@ export function CreateWikiAccountButton({
   });
 
   return (
-    <div className={styles.colab_button_wrapper}>
+    <div className={clsx(styles.colab_button_wrapper, className)}>
       <div className={styles.colab_button_control_row}>
         <button
           type="button"
           onClick={handleCreateAccount}
           disabled={loading}
           aria-busy={loading}
-          className={`${styles.colab_button_button} ${styles.submit_anim_button}`}
+          className={styles.colab_button_button}
         >
           {loading && (
             <span className={styles.button_spinner} aria-hidden="true" />

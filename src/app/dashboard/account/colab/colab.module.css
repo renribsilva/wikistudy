@@ -132,44 +132,10 @@
   border: 1px solid color-mix(in srgb, var(--border-button) 80%, transparent);
 }
 
-/* Autenticado: roxo suave */
-.colab_status_authenticated {
-  background-color: color-mix(in srgb, #a855f7 14%, transparent);
-  color: color-mix(in srgb, #9333ea 75%, var(--text-secondary));
-  border: 1px solid color-mix(in srgb, #a855f7 30%, transparent);
-}
-
-.colab_section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  min-width: 0;
-}
-
 .colab_section_header {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-}
-
-/* Título de seção: cor primária */
-.colab_section_title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--text-primary);
-}
-
-.colab_unlink_box {
-  padding: 1rem;
-  border-radius: 10px;
-  background-color: color-mix(
-    in srgb,
-    var(--background-primary) 65%,
-    transparent
-  );
-  border: 1px solid color-mix(in srgb, var(--border-button) 80%, transparent);
 }
 
 .colab_divider {
@@ -190,118 +156,13 @@
   overflow-wrap: anywhere;
 }
 
-.colab_wiki_link {
-  width: fit-content;
-  margin-top: 0.125rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-}
-
-.colab_wiki_link:hover {
-  opacity: 0.8;
-}
-
 /* Ações e mensagens de status ao lado */
-.colab_actions_row,
 .colab_actions {
   display: flex;
   align-items: center;
   gap: 0.875rem;
   flex-wrap: wrap;
   min-width: 0;
-}
-
-.colab_actions :global(.colab_button_wrapper),
-.colab_actions :global(.unlink_wrapper) {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.875rem;
-  flex-wrap: wrap;
-  width: 100%;
-  min-width: 0;
-}
-
-.colab_actions :global(.colab_button_control_row) {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.colab_actions :global(.colab_feedback_stack) {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.625rem;
-  flex-wrap: wrap;
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.colab_actions :global([role="status"]),
-.colab_actions :global([role="alert"]) {
-  margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.colab_secondary_link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 8px;
-  border: 1px solid var(--border-button);
-  background-color: transparent;
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.colab_secondary_link:hover {
-  background-color: var(--background-primary);
-}
-
-.colab_disconnect_btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 8px;
-  border: 1px solid var(--border-button);
-  background-color: var(--background-primary);
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.colab_disconnect_btn:hover:not(:disabled) {
-  background-color: var(--background-secondary);
-}
-
-.colab_disconnect_btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* Descrição de erro: cor secundária */
-.colab_error_text {
-  margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
 }
 
 @media (max-width: 600px) {
@@ -311,19 +172,6 @@
 
   .colab_card {
     padding: 1.35rem 1.125rem;
-  }
-
-  .colab_actions :global(.colab_button_wrapper),
-  .colab_actions :global(.unlink_wrapper) {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .colab_actions :global(.colab_feedback_stack) {
-    flex-direction: column;
-    align-items: flex-start;
-    flex: none;
-    width: 100%;
   }
 }
 

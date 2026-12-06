@@ -5,10 +5,9 @@ import clsx from "clsx";
 import styles from "./sidebar.module.css";
 
 export function SidebarMain({ children }: { children: React.ReactNode }) {
-  const { windowWidth, isMobile, isExpanded } = useSidebar();
-  const isHydrated = windowWidth !== null;
-  const isSemi = isHydrated && !isMobile && !isExpanded;
-  const showExpanded = isHydrated && !isMobile && isExpanded;
+  const { isReady, isMobile, isExpanded } = useSidebar();
+  const isSemi = isReady && !isMobile && !isExpanded;
+  const showExpanded = isReady && !isMobile && isExpanded;
 
   return (
     <main
