@@ -6,7 +6,7 @@
   --color-txt-secondary-light: hsl(240, 3%, 42%);
   --color-border-button-light: #e1e1e1ab;
   --color-accent-light: #3284eb;
-  --backdrop-color-light: rgba(255, 255, 255, 0.12);
+  --backdrop-color-light: rgba(255, 255, 255, 0.55);
 
   /* --- TEMA DARK --- */
   --color-bg-primary-dark: #232323;
@@ -56,7 +56,6 @@
   --text-secondary: var(--color-txt-secondary-light);
   --border-button: var(--color-border-button-light);
   --accent: #3284eb;
-  --backdrop-color: rgba(251, 251, 251, 0.75);
 }
 
 .dark {
