@@ -29,13 +29,8 @@ function DropdownProfile({
 }: DropdownProfileProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const {
-    isMobileOpen,
-    isSemiMobile,
-    isExpanded,
-    windowWidth,
-    toggleHeaderSidebar,
-  } = useSidebar();
+  const { isMobileOpen, isExpanded, windowWidth, toggleHeaderSidebar } =
+    useSidebar();
   const isHydrated = windowWidth !== null;
   useEffect(() => {
     if (!isOpen) return;
@@ -76,7 +71,6 @@ function DropdownProfile({
   const showUsername =
     Boolean(isAuthenticated && userName) &&
     isHydrated &&
-    !isSemiMobile &&
     (isExpanded || isMobileOpen);
 
   return (

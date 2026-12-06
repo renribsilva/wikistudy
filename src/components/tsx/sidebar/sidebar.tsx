@@ -69,9 +69,9 @@ function AppSidebar() {
       className={sidebarClass}
       aria-hidden={isMobile ? !isMobileDrawerOpen : false}
     >
-      {(isMobileDrawerOpen || isExpanded) && (
+      {(isMobileDrawerOpen || isExpanded || isSemi) && (
         <div className={topperClass}>
-          {(showExpandedUi || isMobileDrawerOpen) && (
+          {(isExpanded || isMobileDrawerOpen) && (
             <div className={styles.appsidebar_wikilogo_container}>
               <Link
                 href="/"
@@ -95,7 +95,13 @@ function AppSidebar() {
       )}
       <div className={styles.appsidebar_navbar} />
       <div className={styles.appsidebar_hr_box} />
-      <div className={styles.appsidebar_dropdown_wrap}>
+      <div
+        className={`${styles.appsidebar_dropdown_wrap} ${
+          isAuthenticated
+            ? styles.appsidebar_dropdown_auth
+            : styles.appsidebar_dropdown_guest
+        }`}
+      >
         {isAuthenticated ? (
           <DropdownProfile
             isAuthenticated={isAuthenticated}

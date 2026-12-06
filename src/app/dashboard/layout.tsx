@@ -7,9 +7,9 @@ import { UserProvider } from "@/providers/user-provider";
 import { PreferencesProvider } from "@/providers/preferences-provider";
 import AppHeader from "@/components/tsx/header/header";
 import AppSidebar from "@/components/tsx/sidebar/sidebar";
-import { MobileSidebarBackdrop } from "@/components/tsx/sidebar/sidebar-backdrop";
 import { SidebarMain } from "@/components/tsx/sidebar/sidebar-main";
 import Footer from "@/components/tsx/footer";
+import { MobileSidebarBackdrop } from "@/components/tsx/sidebar/sidebar-backdrop";
 
 export default async function DashboardLayout({
   children,

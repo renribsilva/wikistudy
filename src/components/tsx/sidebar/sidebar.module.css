@@ -2,14 +2,14 @@
 /*****************SIDEBAR-BACKDROP******************/
 /***************************************************/
 
-/* Backdrop - O fundo claro */
+/* Backdrop - Véu adaptado ao tema */
 .backdrop {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(255, 255, 255, 0.75);
+  background-color: var(--backdrop-color);
   z-index: 50;
   opacity: 0;
   visibility: hidden;
@@ -88,10 +88,51 @@
   }
 }
 
+.appsidebar_topper {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (min-width: 720px) and (max-width: 900px) {
+  .appsidebar_topper.appsidebar_topper_semi {
+    padding-left: 5px;
+    justify-content: center;
+  }
+}
+
+.appsidebar_wikilogo_container {
+  margin-right: auto;
+  height: 100%;
+}
+
+.appsidebar_topper_semi .appsidebar_wikilogo_container {
+  margin-right: 0;
+}
+
+.appsidebar_wikilogo {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+
+.appsidebar_wikilogo:hover {
+  color: var(--text-primary);
+}
+
 .appsidebar_toggle_btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border: none;
@@ -118,53 +159,14 @@
   opacity: 0.3;
 }
 
-.appsidebar_topper {
-  padding-top: 10px;
-  padding-right: 10px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.appsidebar_topper_semi {
-  padding-right: 0;
-  justify-content: center;
-}
-
-@media (min-width: 720px) and (max-width: 900px) {
-  .appsidebar_topper.appsidebar_topper_semi {
-    padding-right: 0;
-    justify-content: center;
-  }
-}
-
 .appsidebar_footer {
   padding-block: 15px;
 }
 
-.appsidebar_wikilogo_container {
-  /* background-color: yellow; */
-  height: 100%;
-}
-
-.appsidebar_wikilogo {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  white-space: nowrap;
-  padding-inline: 10px;
-}
-
-.appsidebar_wikilogo:hover {
-  color: var(--text-primary);
-}
-
 .appsidebar_login {
   font-size: 12px;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
 /*************************************************/
@@ -176,9 +178,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex: 1;
   gap: 8px;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .dropdown_theme_footer {
@@ -193,7 +195,7 @@
   justify-content: center;
   width: 100%;
   max-width: 400px;
-  min-height: 38px;
+  height: 38px;
   padding: 0 1rem;
   border-radius: 8px;
   font-size: 14px;
@@ -256,15 +258,17 @@
   background-color: var(--border-button);
   opacity: 0.6;
 }
+
 /********************************************************/
 /*******************DROPDOWN PROFILE*********************/
 /********************************************************/
 
 .dropdown_container {
-  /* background-color: blue; */
   position: relative;
   display: inline-flex;
   width: 100%;
+  height: 100%;
+  align-items: center;
   justify-content: center;
 }
 
@@ -290,13 +294,13 @@
 
 .dropdown_list {
   position: absolute;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 15px);
   left: 5px;
   width: 280px;
   min-width: 240px;
   max-width: min(340px, calc(100vw - 34px));
-  min-height: calc(100svh - 80px);
-  max-height: calc(100dvh - 80px);
+  min-height: calc(100svh - 85px);
+  max-height: calc(100dvh - 85px);
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
@@ -414,7 +418,22 @@
 
 .appsidebar_dropdown_wrap {
   border-top: 1px solid var(--border-button);
-  padding-block: 20px;
+  padding-block: 16px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Altura fixa quando autenticado (perfil) */
+.appsidebar_dropdown_auth {
+  height: 60px;
+}
+
+/* Altura fixa quando não autenticado (texto + botão Entrar) */
+.appsidebar_dropdown_guest {
+  height: 148px;
 }
 
 /****************************************************/
@@ -440,7 +459,8 @@
 }
 
 @media (min-width: 721px) and (max-width: 900px) {
-  .layout_main {
+  .layout_main,
+  .layout_main.layout_main_semi {
     margin-left: 68px;
     width: calc(100% - 68px);
   }

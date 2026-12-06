@@ -4,7 +4,7 @@
   --color-bg-secondary-light: hsl(0, 0%, 100%);
   --color-txt-primary-light: hsl(240, 2%, 10%);
   --color-txt-secondary-light: hsl(240, 3%, 42%);
-  --color-border-button-light: #efeeee;
+  --color-border-button-light: #e1e1e1ab;
   --color-accent-light: #3284eb;
 
   /* --- TEMA DARK --- */
@@ -63,6 +63,7 @@
   --text-secondary: var(--color-txt-secondary-dark);
   --border-button: var(--color-border-button-dark);
   --accent: var(--color-accent-dark);
+  --backdrop-color: #23231ebf;
 
   --google-bg: #131314;
   --google-text: #e3e3e3;
@@ -79,6 +80,7 @@
   --text-secondary: var(--color-txt-secondary-light);
   --border-button: var(--color-border-button-light);
   --accent: var(--color-accent-light);
+  --backdrop-color: rgba(255, 255, 255, 0.75);
 
   --google-bg: #ffffff;
   --google-text: #1f1f1f;
@@ -95,6 +97,7 @@
   --text-secondary: var(--color-txt-secondary-tokyonight);
   --border-button: var(--color-border-button-tokyonight);
   --accent: var(--color-accent-tokyonight);
+  --backdrop-color: #191900c2;
 
   --google-bg: #16161e;
   --google-text: #c0caf5;
@@ -111,6 +114,7 @@
   --text-secondary: var(--color-txt-secondary-cafeteria);
   --border-button: var(--color-border-button-cafeteria);
   --accent: var(--color-accent-cafeteria);
+  --backdrop-color: rgba(247, 243, 235, 0.75);
 
   --google-bg: #f2e6d8;
   --google-text: #593e2e;
@@ -127,6 +131,7 @@
   --text-secondary: var(--color-txt-secondary-savana);
   --border-button: var(--color-border-button-savana);
   --accent: var(--color-accent-savana);
+  --backdrop-color: rgba(22, 18, 14, 0.75);
 
   --google-bg: #16120e;
   --google-text: #f4e8d1;
@@ -143,6 +148,7 @@
   --text-secondary: var(--color-txt-secondary-terracota);
   --border-button: var(--color-border-button-terracota);
   --accent: var(--color-accent-terracota);
+  --backdrop-color: rgba(247, 239, 230, 0.75);
 
   --google-bg: #f7efe6;
   --google-text: #231914;
