@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import styles from "./header.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
@@ -35,11 +34,14 @@ function AppHeader() {
       <div className={styles.appheader_actions}>
         {!isAuthenticated && (
           <>
-            <Link href="/login" className={styles.appheader_login_btn}>
-              Entrar
-            </Link>
             <AuthPrimaryLink
-              href="/register"
+              href="/login"
+              className={styles.appheader_login_btn}
+            >
+              Entrar
+            </AuthPrimaryLink>
+            <AuthPrimaryLink
+              href="/signup"
               className={styles.appheader_signup_btn}
             >
               Criar conta

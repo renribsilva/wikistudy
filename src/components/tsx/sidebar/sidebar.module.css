@@ -191,6 +191,10 @@
   text-decoration: none;
 }
 
+.dropdown_auth_login {
+  width: 100% !important;
+}
+
 .dropdown_auth_non_expanded a:hover {
   color: var(--text-primary);
   background-color: var(--tab-hover);
@@ -213,8 +217,6 @@
   background-color: transparent;
   color: var(--text-secondary);
   border: none;
-  padding: 0;
-  border-radius: 50%;
   cursor: pointer;
   display: inline-flex;
   gap: 10px;
@@ -227,6 +229,12 @@
 
 .dropdown_face:hover {
   color: var(--text-primary);
+}
+
+.dropdown_username {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .dropdown_list {

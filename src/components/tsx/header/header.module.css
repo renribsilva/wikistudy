@@ -60,25 +60,9 @@
 }
 
 .appheader_login_btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-sizing: border-box;
-}
-
-.appheader_login_btn {
-  color: var(--text-primary);
-  border: 1px solid var(--border-button);
-  background-color: transparent;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-button) !important;
+  background-color: transparent !important;
 }
 
 .appheader_login_btn:hover {

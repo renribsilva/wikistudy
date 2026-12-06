@@ -86,10 +86,12 @@ function DropdownProfile({
         className={styles.dropdown_face}
       >
         {isHydrated && (
-          <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
+          <div>
+            <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
+          </div>
         )}
         {showUsername && (
-          <span className={styles.dropdown_username}>{userName}</span>
+          <div className={styles.dropdown_username}>{userName}</div>
         )}
       </button>
       {isOpen && (
