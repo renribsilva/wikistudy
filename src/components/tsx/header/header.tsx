@@ -40,12 +40,7 @@ function AppHeader() {
             >
               Entrar
             </AuthPrimaryLink>
-            <AuthPrimaryLink
-              href="/signup"
-              className={styles.appheader_signup_btn}
-            >
-              Criar conta
-            </AuthPrimaryLink>
+            <AuthPrimaryLink href="/signup">Criar conta</AuthPrimaryLink>
           </>
         )}
       </div>

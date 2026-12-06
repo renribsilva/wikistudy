@@ -66,5 +66,6 @@
 }
 
 .appheader_login_btn:hover {
-  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  background-color: var(--border-button) !important;
+  border: none;
 }

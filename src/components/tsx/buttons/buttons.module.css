@@ -263,6 +263,10 @@
 /*****************************************/
 
 .menu_button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background-color: transparent;
   color: var(--text-secondary);
   border: none;
@@ -272,13 +276,36 @@
   padding: 0;
   line-height: 0;
   cursor: pointer;
+  flex-shrink: 0;
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
 }
 
-.menu_button:hover {
-  color: var(--text-primary);
+.menu_icon_default,
+.menu_icon_hover {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.12s ease;
+}
+
+.menu_icon_default {
+  opacity: 1;
+}
+
+.menu_icon_hover {
+  opacity: 0;
+}
+
+.menu_button:hover .menu_icon_default {
+  opacity: 0;
+}
+
+.menu_button:hover .menu_icon_hover {
+  opacity: 1;
 }
 
 /*****************************************/

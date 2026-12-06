@@ -31,22 +31,16 @@ export function Footer({
       className={styles.footer_container}
       aria-label="Rodapé institucional"
     >
-      {hasActions && (
-        <div className={styles.home_theme_row}>
-          {showHome && <HomeButton />}
-          {showTheme && <Theme />}
-        </div>
-      )}
       <div className={styles.footer_inner}>
-        <p className={styles.footer_meta}>
+        <div className={styles.footer_meta}>
           <span>
             © {currentYear} {brandName}
           </span>
           <span className={styles.footer_sep} aria-hidden="true">
-            |
+            ·
           </span>
-          <span>Licença GNU GPL v3</span>
-        </p>
+          <span>Licença GNU GPL v2</span>
+        </div>
 
         <nav className={styles.footer_nav} aria-label="Links legais">
           <ul className={styles.footer_links}>
@@ -56,7 +50,7 @@ export function Footer({
               </Link>
             </li>
             <li className={styles.footer_sep} aria-hidden="true">
-              |
+              ·
             </li>
             <li>
               <Link href={privacyHref} className={styles.footer_link}>
@@ -64,7 +58,7 @@ export function Footer({
               </Link>
             </li>
             <li className={styles.footer_sep} aria-hidden="true">
-              |
+              ·
             </li>
             <li>
               <Link href={cookiesHref} className={styles.footer_link}>
@@ -73,6 +67,13 @@ export function Footer({
             </li>
           </ul>
         </nav>
+
+        {hasActions && (
+          <div className={styles.home_theme_row}>
+            {showHome && <HomeButton />}
+            {showTheme && <Theme />}
+          </div>
+        )}
       </div>
     </footer>
   );

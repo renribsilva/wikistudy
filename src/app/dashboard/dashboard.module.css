@@ -46,7 +46,7 @@
   height: 60px;
   box-sizing: border-box;
   position: fixed;
-  z-index: 75;
+  z-index: 25;
 }
 
 /*****************************************/

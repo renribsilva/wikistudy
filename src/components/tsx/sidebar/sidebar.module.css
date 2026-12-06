@@ -28,7 +28,8 @@
 /***************SIDEBAR**************/
 /************************************/
 
-.appsidebar_container {
+.sidebar_container {
+  /* background-color: green !important; */
   position: relative;
   z-index: 1200;
   background-color: var(--background-primary);
@@ -37,6 +38,7 @@
   height: 100%;
   padding: 10px;
   padding-top: 0;
+  padding-bottom: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -45,13 +47,13 @@
   overflow: visible;
 }
 
-.appsidebar_container.appsidebar_semi_expanded {
+.sidebar_container.sidebar_semi {
   width: 68px;
 }
 
 /* Faixa intermediária (720px a 900px) */
 @media (min-width: 721px) and (max-width: 900px) {
-  .appsidebar_container {
+  .sidebar_container {
     position: fixed;
     left: 0;
     width: 68px;
@@ -59,7 +61,7 @@
     z-index: 40;
   }
 
-  .appsidebar_container.appsidebar_expanded {
+  .sidebar_container.sidebar_expanded {
     width: 250px;
   }
 }
@@ -67,7 +69,7 @@
 /* Mobile (até 720px): recolhe animando até 0px e abre em 250px */
 
 @media (max-width: 720px) {
-  .appsidebar_container {
+  .sidebar_container {
     position: fixed;
     left: 0;
     width: 0;
@@ -79,7 +81,7 @@
     z-index: 50;
   }
 
-  .appsidebar_container.appsidebar_mobile_open {
+  .sidebar_container.sidebar_mobile_open {
     width: 250px;
     padding-inline: 10px;
     border-right-width: 1px;
@@ -88,32 +90,36 @@
   }
 }
 
-.appsidebar_topper {
-  padding: 10px;
+.sidebar_header {
+  /* background-color: green; */
+  height: 60px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  justify-content: center;
+}
+
+.sidebar_header.sidebar_header_expanded {
+  justify-content: space-between;
+}
+
+.sidebar_header.sidebar_header_semi {
+  justify-content: center;
 }
 
 @media (min-width: 720px) and (max-width: 900px) {
-  .appsidebar_topper.appsidebar_topper_semi {
-    padding-left: 5px;
+  .sidebar_header.sidebar_header_semi {
     justify-content: center;
   }
 }
 
-.appsidebar_wikilogo_container {
-  margin-right: auto;
-  height: 100%;
+.sidebar_brand_wrap {
 }
 
-.appsidebar_topper_semi .appsidebar_wikilogo_container {
-  margin-right: 0;
+.sidebar_header_semi .sidebar_brand_wrap {
 }
 
-.appsidebar_wikilogo {
-  height: 100%;
+.sidebar_brand_link {
+  /* background-color: blue; */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,14 +127,15 @@
   color: var(--text-secondary);
   text-decoration: none;
   white-space: nowrap;
-  padding-inline: 10px;
 }
 
-.appsidebar_wikilogo:hover {
+.sidebar_brand_link:hover {
   color: var(--text-primary);
 }
 
-.appsidebar_toggle_btn {
+.sidebar_toggle_btn {
+  /* background-color: blue !important; */
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -140,41 +147,116 @@
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  padding-top: 8px;
 }
 
-.appsidebar_toggle_btn:hover {
-  background-color: var(--tab-hover);
-  color: var(--text-primary);
+.sidebar_toggle_icon_default,
+.sidebar_toggle_icon_hover {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.12s ease;
 }
 
-.appsidebar_hr_box {
-  padding-top: 10px;
+.sidebar_toggle_icon_default {
+  opacity: 1;
 }
 
-.appsidebar_hr {
-  border: none;
-  border-top: 0.5px solid var(--tick);
-  width: 100%;
-  opacity: 0.3;
+.sidebar_toggle_icon_hover {
+  opacity: 0;
 }
 
-.appsidebar_footer {
-  padding-block: 15px;
+.sidebar_toggle_btn:hover .sidebar_toggle_icon_default {
+  opacity: 0;
 }
 
-.appsidebar_guest_login {
+.sidebar_toggle_btn:hover .sidebar_toggle_icon_hover {
+  opacity: 1;
+}
+
+.sidebar_footer_section {
+  /* background-color: green; */
+  border-top: 1px solid var(--border-button);
+  padding-block: 16px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Altura fixa quando autenticado (perfil) */
+.sidebar_footer_auth {
+  height: 60px;
+}
+
+/* Altura fixa quando não autenticado (texto + botão Entrar) */
+.sidebar_footer_guest {
+  height: 170px;
+}
+
+/* Quando não autenticado no modo semi, mantém a mesma altura do autenticado */
+.sidebar_footer_guest.sidebar_footer_guest_semi {
+  height: 60px;
+}
+
+.sidebar_guest_actions_row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.sidebar_guest_actions_slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.sidebar_guest_box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .sidebar_guest_box_expanded {
+    display: none;
+  }
+
+  .sidebar_container.sidebar_expanded .sidebar_guest_box_expanded {
+    display: flex;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .sidebar_guest_cta_expanded {
+    display: none;
+  }
+
+  .sidebar_container.sidebar_expanded .sidebar_guest_cta_expanded {
+    display: flex;
+  }
+}
+
+.sidebar_footer_extra {
+  /* background-color: green; */
+}
+
+.sidebar_guest_copy {
   font-size: 12px;
   text-align: center;
   margin-bottom: 12px;
   flex-shrink: 0;
 }
 
-/*******************************************************/
-/***************DROPDOWN AUTH NON EXPANDED**************/
-/*******************************************************/
-
-.dropdown_auth_non_expanded {
+.sidebar_guest_cta_compact {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,7 +264,7 @@
   flex-shrink: 0;
 }
 
-.dropdown_auth_non_expanded a {
+.sidebar_guest_cta_compact a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -191,13 +273,8 @@
   text-decoration: none;
 }
 
-.dropdown_auth_login {
+.sidebar_guest_login_btn {
   width: 100% !important;
-}
-
-.dropdown_auth_non_expanded a:hover {
-  color: var(--text-primary);
-  background-color: var(--tab-hover);
 }
 
 /********************************************************/
@@ -329,26 +406,6 @@
   color: var(--text-primary);
 }
 
-.appsidebar_dropdown_wrap {
-  border-top: 1px solid var(--border-button);
-  padding-block: 16px;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-/* Altura fixa quando autenticado (perfil) */
-.appsidebar_dropdown_auth {
-  height: 60px;
-}
-
-/* Altura fixa quando não autenticado (texto + botão Entrar) */
-.appsidebar_dropdown_guest {
-  height: 170px;
-}
-
 /* Faixa intermediária (721px a 900px) */
 @media (min-width: 721px) and (max-width: 900px) {
   .appsidebar_container {
@@ -370,11 +427,6 @@
   .appsidebar_container.appsidebar_expanded .appsidebar_dropdown_guest {
     height: 170px;
   }
-}
-
-/* Quando não autenticado no modo semi, mantém a mesma altura do autenticado */
-.appsidebar_dropdown_guest.appsidebar_dropdown_guest_semi {
-  height: 60px;
 }
 
 /****************************************************/
@@ -418,49 +470,5 @@
     margin-left: 0;
     width: 100%;
     min-height: calc(100svh - 60px);
-  }
-}
-
-.appsidebar_guest_theme_row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 40px;
-}
-
-.appsidebar_guest_theme_slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 40px;
-}
-
-.appsidebar_guest_message_box {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-}
-
-@media (min-width: 721px) and (max-width: 900px) {
-  .appsidebar_guest_message_expanded {
-    display: none;
-  }
-
-  .appsidebar_container.appsidebar_expanded .appsidebar_guest_message_expanded {
-    display: flex;
-  }
-}
-
-@media (min-width: 721px) and (max-width: 900px) {
-  .dropdown_auth_expanded {
-    display: none;
-  }
-
-  .appsidebar_container.appsidebar_expanded .dropdown_auth_expanded {
-    display: flex;
   }
 }

@@ -12,6 +12,7 @@ import Login from "@/components/svg/login";
 import HomeButton from "../buttons/home-button";
 import Theme from "../buttons/theme-button";
 import AuthPrimaryLink from "../links/auth-link";
+import DockToRight from "@/components/svg/dock-to-right";
 
 function AppSidebar() {
   const {
@@ -40,17 +41,19 @@ function AppSidebar() {
   const isAuthenticated = Boolean(user);
 
   const sidebarClass = [
-    styles.appsidebar_container,
-    isSemi ? styles.appsidebar_semi_expanded : "",
-    showExpandedUi ? styles.appsidebar_expanded : "",
-    isMobileDrawerOpen ? styles.appsidebar_mobile_open : "",
+    styles.sidebar_container,
+    isSemi ? styles.sidebar_semi : "",
+    showExpandedUi ? styles.sidebar_expanded : "",
+    isMobileDrawerOpen ? styles.sidebar_mobile_open : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   const topperClass = [
-    styles.appsidebar_topper,
-    isSemi ? styles.appsidebar_topper_semi : "",
+    styles.sidebar_header,
+    isSemi ? styles.sidebar_header_semi : "",
+    showExpandedUi ? styles.sidebar_header_expanded : "",
+    isMobileDrawerOpen ? styles.sidebar_header_expanded : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -83,10 +86,10 @@ function AppSidebar() {
       {(isMobileDrawerOpen || isExpanded || isSemi) && (
         <div className={topperClass}>
           {(isExpanded || isMobileDrawerOpen) && (
-            <div className={styles.appsidebar_wikilogo_container}>
+            <div className={styles.sidebar_brand_wrap}>
               <Link
                 href="/"
-                className={styles.appsidebar_wikilogo}
+                className={styles.sidebar_brand_link}
                 onClick={handleLogoClick}
               >
                 WikiStudy
@@ -98,20 +101,24 @@ function AppSidebar() {
             onClick={handleToggleClick}
             aria-label={isOpenOrExpanded ? "Fechar sidebar" : "Abrir sidebar"}
             title={isOpenOrExpanded ? "Fechar sidebar" : "Abrir sidebar"}
-            className={styles.appsidebar_toggle_btn}
+            className={styles.sidebar_toggle_btn}
           >
-            {isOpenOrExpanded ? <LeftPanelClose /> : <LeftPanelOpen />}
+            <span className={styles.sidebar_toggle_icon_default}>
+              <DockToRight />
+            </span>
+            <span className={styles.sidebar_toggle_icon_hover}>
+              {isOpenOrExpanded ? <LeftPanelClose /> : <LeftPanelOpen />}
+            </span>
           </button>
         </div>
       )}
-      <div className={styles.appsidebar_navbar} />
-      <div className={styles.appsidebar_hr_box} />
+      <div></div>
       <div
-        className={`${styles.appsidebar_dropdown_wrap} ${
+        className={`${styles.sidebar_footer_section} ${
           isAuthenticated
-            ? styles.appsidebar_dropdown_auth
-            : `${styles.appsidebar_dropdown_guest} ${
-                isSemi ? styles.appsidebar_dropdown_guest_semi : ""
+            ? styles.sidebar_footer_auth
+            : `${styles.sidebar_footer_guest} ${
+                isSemi ? styles.sidebar_footer_guest_semi : ""
               }`
         }`}
       >
@@ -127,33 +134,33 @@ function AppSidebar() {
           <>
             {showGuestExpanded && (
               <div
-                className={`${styles.appsidebar_guest_message_box} ${styles.appsidebar_guest_message_expanded}`}
+                className={`${styles.sidebar_guest_box} ${styles.sidebar_guest_box_expanded}`}
               >
-                <div className={styles.appsidebar_guest_theme_row}>
-                  <div className={styles.appsidebar_guest_theme_slot}>
+                <div className={styles.sidebar_guest_actions_row}>
+                  <div className={styles.sidebar_guest_actions_slot}>
                     {isThemeMounted && <HomeButton />}
                     <Theme />
                   </div>
                 </div>
 
-                <div className={styles.appsidebar_guest_login}>
+                <div className={styles.sidebar_guest_copy}>
                   Entre na sua conta para conectar ideias, fortalecer seus
                   estudos e construir conhecimento livre e acessível.
                 </div>
               </div>
             )}
             {showGuestExpanded ? (
-              <div className={styles.dropdown_auth_expanded}>
+              <div className={styles.sidebar_guest_cta_expanded}>
                 <AuthPrimaryLink
                   href="/login"
-                  className={styles.dropdown_auth_login}
+                  className={styles.sidebar_guest_login_btn}
                   onClick={handleAuthLinkClick}
                 >
-                  <span className={styles.auth_label}>Entrar</span>
+                  <span>Entrar</span>
                 </AuthPrimaryLink>
               </div>
             ) : (
-              <div className={styles.dropdown_auth_non_expanded}>
+              <div className={styles.sidebar_guest_cta_compact}>
                 <Link href="/login" onClick={handleAuthLinkClick}>
                   <Login />
                 </Link>

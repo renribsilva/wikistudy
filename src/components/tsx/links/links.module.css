@@ -21,6 +21,5 @@
 }
 
 .auth_primary_link:hover {
-  color: var(--background-primary);
   background-color: color-mix(in srgb, var(--text-primary) 85%, transparent);
 }
