@@ -18,6 +18,7 @@ function AppSidebar() {
   const {
     isReady,
     isMobileOpen,
+    isSemiMobile,
     isMobile,
     isExpanded,
     toggleExpandSidebar,
@@ -71,6 +72,15 @@ function AppSidebar() {
     if (isMobile) {
       toggleHeaderSidebar();
     } else {
+      toggleExpandSidebar();
+    }
+  };
+
+  const handleHomeClick = () => {
+    if (isMobileOpen) {
+      toggleHeaderSidebar();
+    }
+    if (isExpanded && isSemiMobile) {
       toggleExpandSidebar();
     }
   };
@@ -130,9 +140,11 @@ function AppSidebar() {
             >
               <div className={styles.sidebar_guest_actions_row}>
                 <div className={styles.sidebar_guest_actions_slot}>
-                  {isThemeMounted && <HomeButton />}
+                  {isThemeMounted && (
+                    <HomeButton onNavigate={handleHomeClick} />
+                  )}
                   <Theme />
-                </div>
+                </div>{" "}
               </div>
 
               <div className={styles.sidebar_guest_copy}>

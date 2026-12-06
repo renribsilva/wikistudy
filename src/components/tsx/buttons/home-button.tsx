@@ -11,13 +11,15 @@ interface HomeButtonProps {
   width?: string;
   height?: string;
   ariaLabel?: string;
+  onNavigate?: () => void;
 }
 
 export function HomeButton({
   href = "/",
-  width = "18px",
-  height = "18px",
+  width = "22px",
+  height = "22px",
   ariaLabel = "Ir para a home",
+  onNavigate,
 }: HomeButtonProps) {
   const pathname = usePathname();
   const isActive = pathname === href;
@@ -32,6 +34,7 @@ export function HomeButton({
         href={href}
         aria-label={ariaLabel}
         aria-current={isActive ? "page" : undefined}
+        onClick={onNavigate}
         className={clsx(
           styles.home_button,
           isActive && styles.home_button_active,
