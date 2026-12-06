@@ -29,8 +29,14 @@ function DropdownProfile({
 }: DropdownProfileProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const { isMobileOpen, isExpanded, toggleHeaderSidebar } = useSidebar();
-
+  const {
+    isMobileOpen,
+    isSemiMobile,
+    isExpanded,
+    windowWidth,
+    toggleHeaderSidebar,
+  } = useSidebar();
+  const isHydrated = windowWidth !== null;
   useEffect(() => {
     if (!isOpen) return;
 
@@ -55,10 +61,8 @@ function DropdownProfile({
   };
 
   const handleItemDropdown = () => {
-    if (isMobileOpen) {
-      toggleHeaderSidebar();
-      setIsOpen(false);
-    }
+    toggleHeaderSidebar();
+    setIsOpen(false);
   };
 
   // Só exibe quando autenticado e com role explícita diferente de "colab" e "admin"
@@ -67,6 +71,12 @@ function DropdownProfile({
     userRole != null &&
     userRole !== "colab" &&
     userRole !== "admin";
+
+  const showUsername =
+    Boolean(isAuthenticated && userName) &&
+    isHydrated &&
+    !isSemiMobile &&
+    (isExpanded || isMobileOpen);
 
   return (
     <div className={styles.dropdown_container} ref={dropdownRef}>
@@ -78,8 +88,10 @@ function DropdownProfile({
         onClick={handleToggleDropdown}
         className={styles.dropdown_face}
       >
-        <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
-        {isAuthenticated && userName && (isExpanded || isMobileOpen) && (
+        {isHydrated && (
+          <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
+        )}
+        {showUsername && (
           <span className={styles.dropdown_username}>{userName}</span>
         )}
       </button>

@@ -97,13 +97,13 @@ function AppSidebar() {
           />
         ) : (
           <>
-            {showExpandedUi && (
+            {(showExpandedUi || isMobileOpen) && (
               <div className={styles.appsidebar_login}>
                 Entre na sua conta para conectar ideias, fortalecer seus estudos
                 e construir conhecimento livre e acessível.
               </div>
             )}
-            {showExpandedUi ? (
+            {showExpandedUi || isMobileOpen ? (
               <div className={styles.dropdown_auth_actions}>
                 <Link
                   href="/login"

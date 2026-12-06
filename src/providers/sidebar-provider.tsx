@@ -25,7 +25,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const [isSemiMobile, setIsSemiMobile] = useState<boolean>(false);
 
   // Inicia expandido por padrão
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [isExpanded, setIsExpanded] = useState<boolean>(true);
   const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -41,14 +41,8 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
 
       if (semiMobile || mobile) {
         setIsExpanded(false);
-      } else {
+      } else if (!mobile && !semiMobile) {
         setIsExpanded(true);
-      }
-
-      if (!mobile && !semiMobile) {
-        setIsExpanded(true);
-      } else {
-        setIsExpanded(false);
       }
 
       if (!mobile) {
