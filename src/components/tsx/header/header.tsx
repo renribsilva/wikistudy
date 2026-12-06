@@ -1,12 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import styles from "./header.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
+import { useUser } from "@/providers/user-provider";
 import MenuButton from "../buttons/menu-button";
+import AuthPrimaryLink from "../links/auth-link";
 
 function AppHeader() {
   const { isMobile, isExpanded } = useSidebar();
+  const { user } = useUser();
 
+  const isAuthenticated = Boolean(user);
   const isSemi = !isMobile && !isExpanded;
 
   const topperClass = [
@@ -19,11 +24,29 @@ function AppHeader() {
 
   return (
     <section className={topperClass}>
-      {isMobile && (
-        <div className={styles.appheader_menu_container}>
-          <MenuButton />
-        </div>
-      )}
+      <div className={styles.appheader_left}>
+        {isMobile && (
+          <div className={styles.appheader_menu_container}>
+            <MenuButton />
+          </div>
+        )}
+      </div>
+
+      <div className={styles.appheader_actions}>
+        {!isAuthenticated && (
+          <>
+            <Link href="/login" className={styles.appheader_login_btn}>
+              Entrar
+            </Link>
+            <AuthPrimaryLink
+              href="/register"
+              className={styles.appheader_signup_btn}
+            >
+              Criar conta
+            </AuthPrimaryLink>
+          </>
+        )}
+      </div>
     </section>
   );
 }

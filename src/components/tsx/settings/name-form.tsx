@@ -3,6 +3,7 @@
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./settings.module.css";
+import PrimaryButton from "../buttons/primary-button";
 
 interface NameFormCardProps {
   initialName?: string | null;
@@ -74,9 +75,13 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
           placeholder="Seu nome"
           className={styles.name_input}
         />
-        <button type="submit" disabled={saving} className={styles.name_button}>
+        <PrimaryButton
+          type="submit"
+          disabled={saving}
+          className={styles.name_button}
+        >
           {saving ? "Salvando..." : "Salvar nome"}
-        </button>
+        </PrimaryButton>{" "}
       </form>
 
       {savedMessage && <p className={styles.name_status}>{savedMessage}</p>}

@@ -163,100 +163,37 @@
   padding-block: 15px;
 }
 
-.appsidebar_login {
+.appsidebar_guest_login {
   font-size: 12px;
+  text-align: center;
   margin-bottom: 12px;
   flex-shrink: 0;
 }
 
-/*************************************************/
-/***************DROPDOWN AUTH ACTION**************/
-/*************************************************/
+/*******************************************************/
+/***************DROPDOWN AUTH NON EXPANDED**************/
+/*******************************************************/
 
-.dropdown_auth_actions {
+.dropdown_auth_non_expanded {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   width: 100%;
   flex-shrink: 0;
 }
 
-.dropdown_theme_footer {
-  margin-top: auto;
-  width: 100%;
-}
-
-.dropdown_auth_login,
-.dropdown_auth_signup {
+.dropdown_auth_non_expanded a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  max-width: 400px;
-  height: 38px;
-  padding: 0 1rem;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  box-sizing: border-box;
-}
-
-.dropdown_auth_login > *,
-.dropdown_auth_signup > * {
-  transform: translateY(-0.75px);
-}
-
-/* Botão secundário (Entrar) */
-.dropdown_auth_login {
-  color: var(--text-primary);
-  border: 1px solid var(--border-button);
-}
-
-.dropdown_auth_login:hover {
-  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
-}
-
-/* Botão primário (Criar conta) */
-.dropdown_auth_signup {
-  color: var(--background-primary);
-  background-color: var(--accent);
-  border: 1px solid var(--accent);
-}
-
-.dropdown_auth_signup:hover {
-  opacity: 0.9;
-}
-
-.oauth_divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin: 0px;
-  width: 100%;
-  max-width: 400px;
-  font-size: 0.8125rem;
-  line-height: 1;
+  padding: 0;
   color: var(--text-secondary);
+  text-decoration: none;
 }
 
-.oauth_divider span {
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.oauth_divider::before,
-.oauth_divider::after {
-  content: "";
-  flex: 1 1 0;
-  min-width: 12px;
-  height: 1px;
-  background-color: var(--border-button);
-  opacity: 0.6;
+.dropdown_auth_non_expanded a:hover {
+  color: var(--text-primary);
+  background-color: var(--tab-hover);
 }
 
 /********************************************************/
@@ -359,26 +296,6 @@
   color: var(--text-primary);
 }
 
-.dropdown_list_user {
-  padding-top: 10px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.dropdown_list_email {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text-secondary);
-  font-size: 12px;
-  opacity: 0.75;
-  padding-bottom: 5px;
-}
-
 .dropdown_divider {
   width: 100%;
   height: 1px;
@@ -404,18 +321,6 @@
   color: var(--text-primary);
 }
 
-.dropdown_profile_button {
-  height: auto;
-  min-height: 48px;
-  padding: 8px 6px;
-}
-
-.dropdown_google_button {
-  width: 100%;
-  max-width: 400px;
-  height: 36px;
-}
-
 .appsidebar_dropdown_wrap {
   border-top: 1px solid var(--border-button);
   padding-block: 16px;
@@ -433,7 +338,35 @@
 
 /* Altura fixa quando não autenticado (texto + botão Entrar) */
 .appsidebar_dropdown_guest {
-  height: 148px;
+  height: 170px;
+}
+
+/* Faixa intermediária (721px a 900px) */
+@media (min-width: 721px) and (max-width: 900px) {
+  .appsidebar_container {
+    position: fixed;
+    left: 0;
+    width: 68px;
+    height: 100dvh;
+    z-index: 40;
+  }
+
+  .appsidebar_container.appsidebar_expanded {
+    width: 250px;
+  }
+
+  .appsidebar_dropdown_guest {
+    height: 60px;
+  }
+
+  .appsidebar_container.appsidebar_expanded .appsidebar_dropdown_guest {
+    height: 170px;
+  }
+}
+
+/* Quando não autenticado no modo semi, mantém a mesma altura do autenticado */
+.appsidebar_dropdown_guest.appsidebar_dropdown_guest_semi {
+  height: 60px;
 }
 
 /****************************************************/
@@ -477,5 +410,49 @@
     margin-left: 0;
     width: 100%;
     min-height: calc(100svh - 60px);
+  }
+}
+
+.appsidebar_guest_theme_row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.appsidebar_guest_theme_slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.appsidebar_guest_message_box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .appsidebar_guest_message_expanded {
+    display: none;
+  }
+
+  .appsidebar_container.appsidebar_expanded .appsidebar_guest_message_expanded {
+    display: flex;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .dropdown_auth_expanded {
+    display: none;
+  }
+
+  .appsidebar_container.appsidebar_expanded .dropdown_auth_expanded {
+    display: flex;
   }
 }

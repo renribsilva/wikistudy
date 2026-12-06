@@ -522,3 +522,32 @@
     align-items: flex-start;
   }
 }
+
+/*******************************************/
+/***************PRIMARY BUTTON**************/
+/*******************************************/
+
+.primary_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--background-primary);
+  background-color: var(--text-primary);
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary_button:hover {
+  background-color: color-mix(in srgb, var(--text-primary) 85%, transparent);
+}
+
+.primary_button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

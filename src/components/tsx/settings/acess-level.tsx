@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { UserRole } from "@/app/lib/database/schema";
 import styles from "./settings.module.css";
+import AuthPrimaryLink from "../links/auth-link";
 
 interface AccessLevelCardProps {
   role: UserRole;
@@ -54,9 +54,12 @@ export function AccessLevelCard({ role }: AccessLevelCardProps) {
 
       {showColabLink && (
         <div className={styles.role_actions}>
-          <Link href="/dashboard/account/colab" className={styles.role_button}>
+          <AuthPrimaryLink
+            href="/dashboard/account/colab"
+            className={styles.role_button}
+          >
             {colabButtonLabel}
-          </Link>
+          </AuthPrimaryLink>
         </div>
       )}
     </section>

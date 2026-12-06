@@ -56,7 +56,9 @@ function DropdownProfile({
   };
 
   const handleItemDropdown = () => {
-    toggleHeaderSidebar();
+    if (isMobileOpen) {
+      toggleHeaderSidebar();
+    }
     setIsOpen(false);
   };
 

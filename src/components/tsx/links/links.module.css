@@ -1,0 +1,27 @@
+/*********************************************/
+/***************AUTH LINK BUTTON**************/
+/*********************************************/
+
+.auth_primary_link {
+  color: var(--background-primary);
+  background-color: var(--text-primary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 400px;
+  height: 38px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+  border: none;
+}
+
+.auth_primary_link:hover {
+  color: var(--background-primary);
+  background-color: color-mix(in srgb, var(--text-primary) 85%, transparent);
+}

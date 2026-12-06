@@ -14,17 +14,26 @@
   padding-inline: 10px;
   position: fixed;
   top: 0;
+  left: 0;
   z-index: 75;
 }
 
 .appheader_container_semi {
-  margin-left: 68px;
+  left: 68px;
   width: calc(100% - 68px);
 }
 
 .appheader_container_mobile {
-  margin-left: 0px;
+  left: 0;
   width: 100%;
+}
+
+.appheader_left {
+  display: inline-flex;
+  align-items: center;
+  min-width: 32px;
+  height: 32px;
+  flex-shrink: 0;
 }
 
 .appheader_menu_container {
@@ -38,64 +47,40 @@
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
-.appheader_wikilogo_container {
-  background-color: yellow;
-  height: 100%;
-}
-
-.appheader_wikilogo {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.appheader_profile_container {
-  /* background-color: green; */
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding-right: 10px;
-  display: flex;
-  gap: 20px;
+.appheader_actions {
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 10px;
+  height: 100%;
+  flex-shrink: 0;
 }
 
-@media (max-width: 720px) {
-  .appheader_container {
-    display: flex;
-    align-items: center;
-  }
+.appheader_login_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
 
-  .appheader_menu_container {
-    grid-column: 1;
-    height: 100%;
-    justify-content: flex-start;
-  }
+.appheader_login_btn {
+  color: var(--text-primary);
+  border: 1px solid var(--border-button);
+  background-color: transparent;
+}
 
-  .appheader_wikilogo_container {
-    grid-column: 2;
-    width: 100%;
-    min-width: 0;
-    flex-shrink: 1;
-    justify-content: center;
-  }
-
-  .appheader_wikilogo {
-    justify-content: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .appheader_profile_container {
-    flex: none;
-    justify-content: flex-end;
-  }
+.appheader_login_btn:hover {
+  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
 }

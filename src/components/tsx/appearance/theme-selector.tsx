@@ -8,6 +8,7 @@ import {
   OptionalTheme,
   THEME_CONFIG,
 } from "@/app/lib/themes/themes-config";
+import PrimaryButton from "../buttons/primary-button";
 
 interface SaveThemeResult {
   ok: boolean;
@@ -145,7 +146,7 @@ export function ThemeSelectorCard({
               </div>
 
               <div className={styles.theme_selector_actions}>
-                <button
+                <PrimaryButton
                   type="button"
                   disabled={Boolean(savingTheme)}
                   aria-pressed={isActive}
@@ -165,7 +166,7 @@ export function ThemeSelectorCard({
                   ) : (
                     <span>{isActive ? "Desativar" : "Ativar"}</span>
                   )}
-                </button>
+                </PrimaryButton>
               </div>
             </div>
             <div

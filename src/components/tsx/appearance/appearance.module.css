@@ -60,33 +60,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.55rem 0.95rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-button);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  white-space: nowrap;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.theme_selector_button:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
-.theme_selector_button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.theme_selector_button_active {
-  border-color: var(--accent);
-  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 .theme_selector_spinner {
