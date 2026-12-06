@@ -366,8 +366,8 @@
   width: 280px;
   min-width: 240px;
   max-width: min(340px, calc(100vw - 34px));
-  min-height: calc(100svh - 85px);
-  max-height: calc(100dvh - 85px);
+  min-height: calc(100svh - 75px);
+  max-height: calc(100dvh - 75px);
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;

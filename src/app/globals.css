@@ -6,14 +6,16 @@
   --color-txt-secondary-light: hsl(240, 3%, 42%);
   --color-border-button-light: #e1e1e1ab;
   --color-accent-light: #3284eb;
+  --backdrop-color-light: rgba(255, 255, 255, 0.12);
 
   /* --- TEMA DARK --- */
-  --color-bg-primary-dark: #23211a;
-  --color-bg-secondary-dark: hsl(240, 8%, 16%);
+  --color-bg-primary-dark: #232323;
+  --color-bg-secondary-dark: #2c2c2c;
   --color-txt-primary-dark: hsl(0, 0%, 98%);
   --color-txt-secondary-dark: hsl(240, 4%, 65%);
   --color-border-button-dark: #30302f;
   --color-accent-dark: #f97316;
+  --backdrop-color-dark: rgba(0, 0, 0, 0.45);
 
   /* --- TEMA TOKYONIGHT --- */
   --color-bg-primary-tokyonight: #16161e;
@@ -54,6 +56,7 @@
   --text-secondary: var(--color-txt-secondary-light);
   --border-button: var(--color-border-button-light);
   --accent: #3284eb;
+  --backdrop-color: rgba(251, 251, 251, 0.75);
 }
 
 .dark {
@@ -63,7 +66,7 @@
   --text-secondary: var(--color-txt-secondary-dark);
   --border-button: var(--color-border-button-dark);
   --accent: var(--color-accent-dark);
-  --backdrop-color: #23231ebf;
+  --backdrop-color: var(--backdrop-color-dark);
 
   --google-bg: #131314;
   --google-text: #e3e3e3;
@@ -80,7 +83,7 @@
   --text-secondary: var(--color-txt-secondary-light);
   --border-button: var(--color-border-button-light);
   --accent: var(--color-accent-light);
-  --backdrop-color: rgba(255, 255, 255, 0.75);
+  --backdrop-color: var(--backdrop-color-light);
 
   --google-bg: #ffffff;
   --google-text: #1f1f1f;
@@ -97,7 +100,7 @@
   --text-secondary: var(--color-txt-secondary-tokyonight);
   --border-button: var(--color-border-button-tokyonight);
   --accent: var(--color-accent-tokyonight);
-  --backdrop-color: #191900c2;
+  --backdrop-color: var(--backdrop-color-dark);
 
   --google-bg: #16161e;
   --google-text: #c0caf5;
@@ -114,7 +117,7 @@
   --text-secondary: var(--color-txt-secondary-cafeteria);
   --border-button: var(--color-border-button-cafeteria);
   --accent: var(--color-accent-cafeteria);
-  --backdrop-color: rgba(247, 243, 235, 0.75);
+  --backdrop-color: var(--backdrop-color-light);
 
   --google-bg: #f2e6d8;
   --google-text: #593e2e;
@@ -131,7 +134,7 @@
   --text-secondary: var(--color-txt-secondary-savana);
   --border-button: var(--color-border-button-savana);
   --accent: var(--color-accent-savana);
-  --backdrop-color: rgba(22, 18, 14, 0.75);
+  --backdrop-color: var(--backdrop-color-dark);
 
   --google-bg: #16120e;
   --google-text: #f4e8d1;
@@ -148,7 +151,7 @@
   --text-secondary: var(--color-txt-secondary-terracota);
   --border-button: var(--color-border-button-terracota);
   --accent: var(--color-accent-terracota);
-  --backdrop-color: rgba(247, 239, 230, 0.75);
+  --backdrop-color: var(--backdrop-color-light);
 
   --google-bg: #f7efe6;
   --google-text: #231914;
