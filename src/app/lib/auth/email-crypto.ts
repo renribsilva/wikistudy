@@ -6,7 +6,8 @@ const IV_LENGTH = 12;
 const AUTH_TAG_LENGTH = 16;
 
 /**
- * Recupera e valida o segredo de busca (`EMAIL_LOOKUP_SECRET`) do ambiente do servidor.
+ * Recupera e valida o segredo de busca (`EMAIL_LOOKUP_SECRET`)
+ * do ambiente do servidor.
  *
  * @returns Buffer UTF-8 com o segredo usado no HMAC.
  */
@@ -21,7 +22,8 @@ function getLookupSecret(): Buffer {
 /**
  * Recupera e valida a chave de criptografia simétrica (`EMAIL_ENCRYPTION_KEY`).
  *
- * A chave deve estar em `base64` e decodificar para exatamente 32 bytes (256 bits).
+ * A chave deve estar em `base64` e decodificar para exatamente
+ * 32 bytes (256 bits).
  *
  * @returns Buffer de 32 bytes para uso com `AES-256-GCM`.
  */
@@ -42,7 +44,8 @@ function getEncryptionKey(): Buffer {
 }
 
 /**
- * Normaliza um e-mail removendo espaços nas extremidades e convertendo para minúsculas.
+ * Normaliza um e-mail removendo espaços nas extremidades e convertendo
+ * para minúsculas.
  *
  * @param email - Endereço de e-mail bruto.
  * @returns E-mail normalizado (`trim().toLowerCase()`).
@@ -52,10 +55,11 @@ export function normalizeEmail(email: string): string {
 }
 
 /**
- * Gera um blind index determinístico (`HMAC-SHA256` em hex) para o e-mail normalizado.
+ * Gera um blind index determinístico (`HMAC-SHA256` em hex) para o
+ * e-mail normalizado.
  *
- * Utilizado para buscas e restrição de unicidade no banco sem armazenar o e-mail
- * em texto puro.
+ * Utilizado para buscas e restrição de unicidade no banco sem
+ * armazenar o e-mail em texto puro.
  *
  * @param email - Endereço de e-mail a ser indexado.
  * @returns Hash HMAC-SHA256 em formato hexadecimal.
@@ -71,12 +75,14 @@ export function createEmailBlindIndex(email: string): string {
 /**
  * Cifra o e-mail normalizado usando `AES-256-GCM`.
  *
- * ATENÇÃO: Esta criptografia é **reversível** por meio de `decryptEmail` utilizando
- * a `EMAIL_ENCRYPTION_KEY`. Quem tiver acesso à chave no ambiente do servidor e ao
- * valor cifrado pode recuperar o e-mail em texto puro.
+ * ATENÇÃO: Esta criptografia é **reversível** por meio de `decryptEmail`
+ * utilizando a `EMAIL_ENCRYPTION_KEY`. Quem tiver acesso à chave no
+ * ambiente do servidor e ao valor cifrado pode recuperar o e-mail
+ * em texto puro.
  *
  * @param email - Endereço de e-mail a ser cifrado.
- * @returns Payload codificado em `base64url` contendo `IV + authTag + ciphertext`.
+ * @returns Payload codificado em `base64url` contendo `IV +
+ * authTag + ciphertext`.
  */
 export function encryptEmail(email: string): string {
   const normalized = normalizeEmail(email);
@@ -97,7 +103,8 @@ export function encryptEmail(email: string): string {
 }
 
 /**
- * Reverte a criptografia `AES-256-GCM` e recupera o e-mail normalizado em texto puro.
+ * Reverte a criptografia `AES-256-GCM` e recupera o e-mail normalizado
+ * em texto puro.
  *
  * Requer a mesma `EMAIL_ENCRYPTION_KEY` usada na cifragem e valida a `authTag`
  * para garantir a integridade do payload.

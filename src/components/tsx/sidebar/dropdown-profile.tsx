@@ -65,7 +65,8 @@ function DropdownProfile({
     setIsOpen(false);
   };
 
-  // Só exibe quando autenticado e com role explícita diferente de "colab" e "admin"
+  // Só exibe quando autenticado e com role explícita diferente de
+  // "colab" e "admin"
   const canBecomeCollaborator =
     isAuthenticated &&
     userRole != null &&

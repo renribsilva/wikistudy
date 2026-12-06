@@ -44,7 +44,8 @@ export async function deletePendingAccountInsideTx(
     throw new DistributedLockLostError();
   }
 
-  // Garante que nunca apagaremos uma pendência criada/assumida por um fencingToken mais recente
+  // Garante que nunca apagaremos uma pendência criada/assumida por um
+  // fencingToken mais recente
   const [newerPending] = await tx
     .select({
       lastFencingToken: mediawikiAccountPending.lastFencingToken,

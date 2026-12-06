@@ -152,8 +152,14 @@ export function CreateWikiAccountButton({
     initialMwUsername,
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
   const phaseTimersRef = useRef<number[]>([]);
+  const [previousInitialMwUsername, setPreviousInitialMwUsername] =
+    useState(initialMwUsername);
+
+  if (initialMwUsername !== previousInitialMwUsername) {
+    setPreviousInitialMwUsername(initialMwUsername);
+    setMwUsername(initialMwUsername ?? null);
+  }
 
   function clearPhaseTimers() {
     for (const id of phaseTimersRef.current) {
@@ -166,10 +172,6 @@ export function CreateWikiAccountButton({
   useEffect(() => {
     return () => clearPhaseTimers();
   }, []);
-
-  useEffect(() => {
-    setMwUsername(initialMwUsername ?? null);
-  }, [initialMwUsername]);
 
   function startProgressPhases() {
     clearPhaseTimers();

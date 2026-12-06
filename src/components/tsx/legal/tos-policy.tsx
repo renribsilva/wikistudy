@@ -288,21 +288,17 @@ export function TermsOfService({
                   <p>{section.intro}</p>
                 </Fragment>
               )}
-              {section.paragraphs.map((paragraph, index) => (
-                <Fragment key={`${section.id}-p-${index}`}>
+              {section.paragraphs.map((paragraph) => (
+                <Fragment key={(paragraph as React.ReactElement).key}>
                   <p>{paragraph}</p>
                 </Fragment>
               ))}
               {section.bullets && section.bullets.length > 0 && (
-                <Fragment key={`${section.id}-bullets`}>
-                  <ul>
-                    {section.bullets.map((bullet, index) => (
-                      <Fragment key={`${section.id}-b-${index}`}>
-                        <li>{bullet}</li>
-                      </Fragment>
-                    ))}
-                  </ul>
-                </Fragment>
+                <ul>
+                  {section.bullets.map((bullet) => (
+                    <li key={(bullet as React.ReactElement).key}>{bullet}</li>
+                  ))}
+                </ul>
               )}
             </section>
           </Fragment>

@@ -6,10 +6,11 @@ const MW_IV_BYTES = 12;
 const MW_AUTH_TAG_BYTES = 16;
 
 /**
- * Lê e valida a chave simétrica (`MW_PASSWORD_ENCRYPTION_KEY`) usada para cifrar
- * e decifrar senhas de contas MediaWiki no servidor.
+ * Lê e valida a chave simétrica (`MW_PASSWORD_ENCRYPTION_KEY`) usada
+ * para cifrar e decifrar senhas de contas MediaWiki no servidor.
  *
- * A chave deve estar codificada em `base64` e decodificar para 32 bytes (256 bits).
+ * A chave deve estar codificada em `base64` e decodificar para 32
+ * bytes (256 bits).
  *
  * @returns Buffer de 32 bytes pronto para o `AES-256-GCM`.
  */
@@ -65,7 +66,8 @@ export function encryptMwPassword(plainPassword: string): string {
  * Decifra o payload `base64url` gerado por `encryptMwPassword` e valida a
  * integridade autenticada via `authTag` do `AES-256-GCM`.
  *
- * @param encryptedPayload - Valor armazenado em `mediawiki_accounts.mw_password_encrypted`.
+ * @param encryptedPayload - Valor armazenado em
+ * `mediawiki_accounts.mw_password_encrypted`.
  * @returns Senha da conta MediaWiki em UTF-8.
  */
 export function decryptMwPassword(encryptedPayload: string): string {

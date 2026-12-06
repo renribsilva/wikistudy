@@ -33,7 +33,8 @@ function redirectToLogin(origin: string, errorCode: string): NextResponse {
 
 /**
  * Processa o retorno do Google OAuth 2.0 / OpenID Connect, cria ou localiza
- * o usuário no banco, abre a sessão (`session`) e redireciona para `/dashboard`.
+ * o usuário no banco, abre a sessão (`session`) e redireciona para
+ * `/dashboard`.
  */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;

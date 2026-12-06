@@ -3,7 +3,8 @@ import "server-only";
 import crypto from "node:crypto";
 
 export function toValidMwUsername(rawId: string): string {
-  // Remove espaços e underscores para evitar que o MediaWiki converta '_' em espaço
+  // Remove espaços e underscores para evitar que o MediaWiki
+  // converta '_' em espaço
   const compact = rawId
     .trim()
     .replace(/[^a-zA-Z0-9-]/g, "")
@@ -16,7 +17,8 @@ export function toValidMwUsername(rawId: string): string {
 }
 
 export function generateMwPassword(): string {
-  // Garante maiúscula, minúscula, número e símbolo para atender políticas de senha do MediaWiki
+  // Garante maiúscula, minúscula, número e símbolo para atender
+  // políticas de senha do MediaWiki
   const randomPart = crypto.randomBytes(18).toString("base64url");
   return `Ws#${randomPart}aA1`;
 }

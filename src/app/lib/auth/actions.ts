@@ -54,10 +54,13 @@ function hashResetToken(rawToken: string): string {
  * gera o hash da senha, insere o usuário no banco de dados via Drizzle,
  * inicia a sessão e redireciona para `/dashboard`.
  *
- * @param _state - Estado anterior do formulário gerenciado por `useActionState`.
- * @param formData - Dados enviados pelo formulário de cadastro (`name`, `email`, `password`).
- * @returns Objeto `FormState` com erros de campo ou mensagem geral em caso de falha;
- *          em caso de sucesso, encerra o fluxo redirecionando para `/dashboard`.
+ * @param _state - Estado anterior do formulário gerenciado por
+ * `useActionState`.
+ * @param formData - Dados enviados pelo formulário de cadastro
+ * (`name`, `email`, `password`).
+ * @returns Objeto `FormState` com erros de campo ou mensagem
+ * geral em caso de falha; em caso de sucesso, encerra o fluxo
+ * redirecionando para `/dashboard`.
  */
 export async function signup(
   _state: FormState,
@@ -76,7 +79,8 @@ export async function signup(
     };
   }
 
-  // 2. Normaliza os dados, prepara blind index + cifra do e-mail e gera o hash da senha
+  // 2. Normaliza os dados, prepara blind index + cifra do e-mail
+  // e gera o hash da senha
   const name = validatedFields.data.name.trim();
   const email = validatedFields.data.email;
   const emailBlindIndex = createEmailBlindIndex(email);
@@ -86,7 +90,8 @@ export async function signup(
 
   let user: { id: string } | undefined;
 
-  // 3. Insere o usuário na tabela `users` tratando violação de unicidade (código Postgres 23505)
+  // 3. Insere o usuário na tabela `users` tratando violação de
+  // unicidade (código Postgres 23505)
   try {
     const data = await db
       .insert(users)
@@ -125,7 +130,8 @@ export async function signup(
   // 4. Cria a sessão do usuário recém-cadastrado (ID UUIDv7)
   await createSession(user.id);
 
-  // 5. Redireciona para a área autenticada (chamado fora do try/catch pois lança erro interno do Next.js)
+  // 5. Redireciona para a área autenticada (chamado fora do
+  // try/catch pois lança erro interno do Next.js)
   redirect("/dashboard");
 }
 
@@ -135,10 +141,13 @@ export async function signup(
  * Valida e-mail e senha, busca o usuário pelo `emailBlindIndex`, compara o hash
  * da senha com `bcryptjs`, cria a sessão e redireciona para `/dashboard`.
  *
- * @param _state - Estado anterior do formulário gerenciado por `useActionState`.
- * @param formData - Dados enviados pelo formulário de login (`email`, `password`).
- * @returns Objeto `FormState` com erros de campo ou mensagem genérica em caso de falha;
- *          em caso de sucesso, encerra o fluxo redirecionando para `/dashboard`.
+ * @param _state - Estado anterior do formulário gerenciado por
+ * `useActionState`.
+ * @param formData - Dados enviados pelo formulário de login
+ * (`email`, `password`).
+ * @returns Objeto `FormState` com erros de campo ou mensagem genérica
+ * em caso de falha; em caso de sucesso, encerra o fluxo redirecionando para
+ * `/dashboard`.
  */
 export async function login(
   _state: FormState,
@@ -211,9 +220,12 @@ export async function login(
  * e monta o link de redefinição para `/account/reset-password`. Retorna sempre
  * uma resposta neutra para não expor se o e-mail existe na base.
  *
- * @param _state - Estado anterior do formulário gerenciado por `useActionState`.
- * @param formData - Dados enviados pelo formulário (`email`).
- * @returns Objeto `FormState` com erros de campo ou mensagem neutra de confirmação.
+ * @param _state - Estado anterior do formulário gerenciado por
+ * `useActionState`.
+ * @param formData - Dados enviados pelo formulário
+ * (`email`).
+ * @returns Objeto `FormState` com erros de campo ou mensagem neutra
+ * de confirmação.
  */
 export async function requestPasswordReset(
   _state: FormState,
@@ -291,13 +303,17 @@ export async function requestPasswordReset(
 /**
  * Server Action responsável por concluir a redefinição de senha.
  *
- * Valida o token e a nova senha, verifica se o token não foi usado (`usedAt` nulo)
- * e ainda não expirou (`expiresAt > now`), atualiza o hash `password` em `users`,
- * marca o token como usado e redireciona para `/login`.
+ * Valida o token e a nova senha, verifica se o token não foi usado
+ * (`usedAt` nulo) e ainda não expirou (`expiresAt > now`),
+ * atualiza o hash `password` em `users`, marca o token como usado
+ * e redireciona para `/login`.
  *
- * @param _state - Estado anterior do formulário gerenciado por `useActionState`.
- * @param formData - Dados enviados pelo formulário (`token`, `password`, `confirmPassword`).
- * @returns Objeto `FormState` com erros de campo ou mensagem de erro; redireciona em caso de sucesso.
+ * @param _state - Estado anterior do formulário gerenciado por
+ * `useActionState`.
+ * @param formData - Dados enviados pelo formulário (`token`,
+ * `password`, `confirmPassword`).
+ * @returns Objeto `FormState` com erros de campo ou mensagem de erro;
+ * redireciona em caso de sucesso.
  */
 export async function resetPassword(
   _state: FormState,

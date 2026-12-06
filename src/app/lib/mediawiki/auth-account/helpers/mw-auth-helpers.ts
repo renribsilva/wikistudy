@@ -123,7 +123,8 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason ?? err);
 
-    // Falha no fetch do token: retorna timeout se o sinal indicou tempo esgotado, ou transport para falha de rede/aborto local.
+    // Falha no fetch do token: retorna timeout se o sinal indicou tempo
+    // esgotado, ou transport para falha de rede/aborto local.
     return {
       ok: false,
       stage: "token",
@@ -162,7 +163,8 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       tokenSignal.aborted && isTimeoutOrAbortError(tokenSignal.reason);
 
-    // Falha ao ler/parsear o JSON do token (ou timeout durante a leitura do corpo).
+    // Falha ao ler/parsear o JSON do token (ou timeout durante a
+    // leitura do corpo).
     return {
       ok: false,
       stage: "token",
@@ -232,7 +234,8 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       loginSignal.aborted && isTimeoutOrAbortError(loginSignal.reason ?? err);
 
-    // Falha no fetch do clientlogin: distingue timeout de falha de comunicação/transporte.
+    // Falha no fetch do clientlogin: distingue timeout de falha de
+    // comunicação/transporte.
     return {
       ok: false,
       stage: "login",
@@ -271,7 +274,8 @@ export async function authenticateMediaWikiAccount(
     const timedOut =
       loginSignal.aborted && isTimeoutOrAbortError(loginSignal.reason);
 
-    // Falha ao ler/parsear o JSON da resposta de clientlogin (ou timeout na leitura).
+    // Falha ao ler/parsear o JSON da resposta de clientlogin
+    // (ou timeout na leitura).
     return {
       ok: false,
       stage: "login",
@@ -301,7 +305,8 @@ export async function authenticateMediaWikiAccount(
   const status = clientLogin?.status;
 
   if (status === "UI" || status === "CONTINUE") {
-    // MediaWiki exige passo interativo adicional (ex.: 2FA/desafio); rejeita login não concluído.
+    // MediaWiki exige passo interativo adicional (ex.: 2FA/desafio);
+    // rejeita login não concluído.
     return {
       ok: false,
       stage: "login",
@@ -314,7 +319,8 @@ export async function authenticateMediaWikiAccount(
   }
 
   if (status !== "PASS") {
-    // Autenticação falhou ou retornou status diferente de PASS (ex.: FAIL ou ausente).
+    // Autenticação falhou ou retornou status diferente de PASS
+    // (ex.: FAIL ou ausente).
     return {
       ok: false,
       stage: "login",

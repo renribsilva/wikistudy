@@ -35,27 +35,36 @@ export function ThemeSelectorCard({
     Record<string, string[]>
   >({});
 
-  useEffect(() => {
-    const rootStyles = getComputedStyle(document.documentElement);
-    const nextMap: Record<string, string[]> = {};
+  const [previousInitialTheme, setPreviousInitialTheme] =
+    useState(initialTheme);
 
-    for (const themeKey of OPTIONAL_THEMES) {
-      const cfg = THEME_CONFIG[themeKey];
-      if (!cfg) continue;
+  if (initialTheme !== previousInitialTheme) {
+    setPreviousInitialTheme(initialTheme);
 
-      nextMap[themeKey] = cfg.colors.map(({ variable }) =>
-        rootStyles.getPropertyValue(variable).trim(),
-      );
-    }
-
-    setComputedByTheme(nextMap);
-  }, [confirmedTheme]);
-
-  useEffect(() => {
     if (!savingTheme) {
       setConfirmedTheme(initialTheme);
     }
-  }, [initialTheme, savingTheme]);
+  }
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const rootStyles = getComputedStyle(document.documentElement);
+      const nextMap: Record<string, string[]> = {};
+
+      for (const themeKey of OPTIONAL_THEMES) {
+        const cfg = THEME_CONFIG[themeKey];
+        if (!cfg) continue;
+
+        nextMap[themeKey] = cfg.colors.map(({ variable }) =>
+          rootStyles.getPropertyValue(variable).trim(),
+        );
+      }
+
+      setComputedByTheme(nextMap);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [confirmedTheme]);
 
   function applyTheme(themeValue: OptionalTheme | null) {
     if (typeof document !== "undefined") {

@@ -23,6 +23,7 @@ function AppSidebar() {
   const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);
   const isSemi = isHydrated && !isMobile && !isExpanded;
   const showExpandedUi = isHydrated && isExpanded;
+  const isOpenOrExpanded = isMobile ? isMobileDrawerOpen : isExpanded;
 
   const { user } = useUser();
   const isAuthenticated = Boolean(user);
@@ -55,14 +56,22 @@ function AppSidebar() {
     }
   };
 
+  const handleToggleClick = () => {
+    if (isMobile) {
+      toggleHeaderSidebar();
+    } else {
+      toggleExpandSidebar();
+    }
+  };
+
   return (
     <aside
       className={sidebarClass}
       aria-hidden={isMobile ? !isMobileDrawerOpen : false}
     >
-      {(!isMobile || isExpanded) && (
+      {(isMobileDrawerOpen || isExpanded) && (
         <div className={topperClass}>
-          {showExpandedUi && (
+          {(showExpandedUi || isMobileDrawerOpen) && (
             <div className={styles.appsidebar_wikilogo_container}>
               <Link
                 href="/"
@@ -75,12 +84,12 @@ function AppSidebar() {
           )}
           <button
             type="button"
-            onClick={toggleExpandSidebar}
-            aria-label={isExpanded ? "Recolher sidebar" : "Expandir sidebar"}
-            title={isExpanded ? "Recolher sidebar" : "Expandir sidebar"}
+            onClick={handleToggleClick}
+            aria-label={isOpenOrExpanded ? "Fechar sidebar" : "Abrir sidebar"}
+            title={isOpenOrExpanded ? "Fechar sidebar" : "Abrir sidebar"}
             className={styles.appsidebar_toggle_btn}
           >
-            {isExpanded ? <LeftPanelClose /> : <LeftPanelOpen />}
+            {isOpenOrExpanded ? <LeftPanelClose /> : <LeftPanelOpen />}
           </button>
         </div>
       )}

@@ -2,7 +2,8 @@ import "server-only";
 import { getUser } from "./dal";
 
 /**
- * Representa o usuário autenticado que está solicitando a visualização de um perfil.
+ * Representa o usuário autenticado que está solicitando a visualização
+ * de um perfil.
  */
 type Viewer = NonNullable<Awaited<ReturnType<typeof getUser>>>;
 
@@ -17,7 +18,8 @@ function canSeeName(viewer: Viewer) {
 }
 
 /**
- * Determina se o visualizador autenticado pode visualizar o e-mail do perfil alvo.
+ * Determina se o visualizador autenticado pode visualizar o e-mail
+ * do perfil alvo.
  *
  * Restringe a visualização do e-mail ao próprio titular do perfil.
  *
@@ -30,19 +32,24 @@ function canSeeEmail(viewer: Viewer, profileUserId: string) {
 }
 
 /**
- * Retorna o DTO seguro do perfil do usuário autenticado a partir do `targetUserId` (UUIDv7).
+ * Retorna o DTO seguro do perfil do usuário autenticado a partir do
+ * `targetUserId` (UUIDv7).
  *
- * Valida a sessão via `getUser()`, garante que o usuário só acesse o próprio perfil,
- * descriptografa o e-mail no servidor quando permitido por `canSeeEmail`, expõe
- * `avatarFace` e `role` para a interface e omite campos sensíveis como `password`,
+ * Valida a sessão via `getUser()`, garante que o usuário só acesse
+ * o próprio perfil, descriptografa o e-mail no servidor quando
+ * permitido por `canSeeEmail`, expõe `avatarFace` e `role` para a
+ * interface e omite campos sensíveis como `password`,
  * `emailBlindIndex` e `emailEncrypted`.
  *
  * @remarks
- * - Retorna `null` se não houver usuário autenticado ou se `currentUser.id` diferir de `targetUserId`.
- * - `avatarFace` carrega o índice (`1` a `6`) da face do perfil e `role` o papel (`user`, `colab` ou `admin`).
+ * - Retorna `null` se não houver usuário autenticado ou se `currentUser.id`
+ *   diferir de `targetUserId`.
+ * - `avatarFace` carrega o índice (`1` a `6`) da face do perfil e `role`
+ *   o papel (`user`, `colab` ou `admin`).
  *
  * @param targetUserId - Identificador único (UUIDv7) do perfil solicitado.
- * @returns Objeto `{ id, name, email, avatarFace, role }` ou `null` se não autorizado ou não encontrado.
+ * @returns Objeto `{ id, name, email, avatarFace, role }` ou `null` se
+ * não autorizado ou não encontrado.
  */
 export async function getProfileDTO(targetUserId: string) {
   const currentUser = await getUser();

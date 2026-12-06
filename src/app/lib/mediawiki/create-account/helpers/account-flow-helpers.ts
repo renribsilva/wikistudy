@@ -221,8 +221,9 @@ export async function isCreatingStaleWithLease(
       );
     }
 
-    // Se houver lock ativo correspondente ao mesmo token, a operação ainda está em andamento
-    // mesmo que a chamada externa tenha ultrapassado STALE_CREATING_MS.
+    // Se houver lock ativo correspondente ao mesmo token, a operação ainda
+    // está em andamento mesmo que a chamada externa tenha ultrapassado
+    // STALE_CREATING_MS.
     if (dbLockToken !== null && dbLockToken === pendingToken) {
       return false;
     }
@@ -486,9 +487,10 @@ export async function recoverAlreadyCreatedPendingAccount(
       }
     }
 
-    // Não envolver em runWithLease: a persistência já valida o lease dentro da transação.
-    // Uma verificação posterior ao commit poderia retornar erro de lock perdido
-    // mesmo que a conta já tenha sido persistida com sucesso.
+    // Não envolver em runWithLease: a persistência já valida o lease dentro
+    // da transação. Uma verificação posterior ao commit poderia retornar
+    // erro de lock perdido mesmo que a conta já tenha sido persistida
+    // com sucesso.
     const persisted = await persistAccountAndSyncRole(
       {
         userId,

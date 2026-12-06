@@ -1,24 +1,19 @@
 "use client";
 
 import { SidebarContextType } from "@/types/sidebar-types";
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from "react";
+import { createContext, use, useState, useEffect, ReactNode } from "react";
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export const useSidebar = () => {
-  const context = useContext(SidebarContext);
+  const context = use(SidebarContext);
+
   if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider");
   }
+
   return context;
 };
-
 export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const [windowWidth, setWindowWidth] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState<boolean>(false);
@@ -51,10 +46,13 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
       }
     };
 
-    handleResize();
     window.addEventListener("resize", handleResize);
+
+    const frame = window.requestAnimationFrame(handleResize);
+
     return () => {
       window.removeEventListener("resize", handleResize);
+      window.cancelAnimationFrame(frame);
       document.body.style.overflow = "unset";
     };
   }, []);
@@ -75,7 +73,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const effectiveExpanded = isMobile ? false : isExpanded;
 
   return (
-    <SidebarContext.Provider
+    <SidebarContext
       value={{
         windowWidth,
         isMobile,
@@ -87,6 +85,6 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
       }}
     >
       {children}
-    </SidebarContext.Provider>
+    </SidebarContext>
   );
 };

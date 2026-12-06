@@ -12,7 +12,8 @@ const STATE_MAX_AGE_SECONDS = 60 * 10; // 10 minutos
  * retorno no callback e redireciona o navegador para a tela de consentimento.
  *
  * @param req - Requisição HTTP recebida (`NextRequest`).
- * @returns Resposta de redirecionamento para o Google ou para `/login` em caso de falha de configuração.
+ * @returns Resposta de redirecionamento para o Google ou para
+ * `/login` em caso de falha de configuração.
  */
 export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();

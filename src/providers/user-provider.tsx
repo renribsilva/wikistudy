@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, use } from "react";
 
 export interface ContextUser {
   id?: string;
@@ -21,11 +21,9 @@ export function UserProvider({
   user: ContextUser | null;
   children: React.ReactNode;
 }) {
-  return (
-    <UserContext.Provider value={{ user }}>{children}</UserContext.Provider>
-  );
+  return <UserContext value={{ user }}>{children}</UserContext>;
 }
 
 export function useUser() {
-  return useContext(UserContext);
+  return use(UserContext);
 }

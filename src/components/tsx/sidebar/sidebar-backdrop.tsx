@@ -8,22 +8,22 @@ import styles from "./sidebar.module.css";
 export function MobileSidebarBackdrop() {
   const { isMobile, isMobileOpen, toggleHeaderSidebar } = useSidebar();
 
-  const touchStartX = useRef<number>(0);
-  const touchEndX = useRef<number>(0);
+  const touchStartXRef = useRef<number>(0);
+  const touchEndXRef = useRef<number>(0);
 
   if (!isMobile) return null;
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.targetTouches[0].clientX;
-    touchEndX.current = e.targetTouches[0].clientX;
+    touchStartXRef.current = e.targetTouches[0].clientX;
+    touchEndXRef.current = e.targetTouches[0].clientX;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.targetTouches[0].clientX;
+    touchEndXRef.current = e.targetTouches[0].clientX;
   };
 
   const handleTouchEnd = () => {
-    const swipeDistance = touchStartX.current - touchEndX.current;
+    const swipeDistance = touchStartXRef.current - touchEndXRef.current;
     const minSwipeDistance = 40;
 
     if (swipeDistance > minSwipeDistance) {

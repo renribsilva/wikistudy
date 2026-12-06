@@ -2,11 +2,11 @@
 
 import { useTheme } from "next-themes";
 import styles from "./buttons.module.css";
-import { useEffect, useState } from "react";
 import clsx from "clsx";
 import System from "@/components/svg/system";
 import Light from "@/components/svg/light";
 import Dark from "@/components/svg/dark";
+import { useSyncExternalStore } from "react";
 
 interface ThemeProps {
   width?: string;
@@ -20,11 +20,11 @@ function Theme({
   compact = false,
 }: ThemeProps) {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   if (!mounted) {
     return null;

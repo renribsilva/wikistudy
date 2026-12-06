@@ -280,9 +280,10 @@ export async function executeCreateAccountFlow(
         );
       }
 
-      // Não envolver em runWithLease: a persistência já valida o lease dentro da transação.
-      // Uma verificação posterior ao commit poderia retornar erro de lock perdido
-      // mesmo que a conta já tenha sido persistida com sucesso.
+      // Não envolver em runWithLease: a persistência já valida o lease
+      // dentro da transação.Uma verificação posterior ao commit poderia
+      // retornar erro de lock perdido mesmo que a conta já tenha sido
+      // persistida com sucesso.
       const persisted = await persistAccountAndSyncRole(
         {
           userId,
@@ -515,9 +516,9 @@ export async function executeCreateAccountFlow(
       }
     }
 
-    // Não envolver em runWithLease: a persistência já valida o lease dentro da transação.
-    // Uma verificação posterior ao commit poderia retornar erro de lock perdido
-    // mesmo que a conta já tenha sido persistida com sucesso.
+    // Não envolver em runWithLease: a persistência já valida o lease dentro
+    // da transação. Uma verificação posterior ao commit poderia retornar erro
+    // de lock perdido mesmo que a conta já tenha sido persistida com sucesso.
     const persisted = await persistAccountAndSyncRole(
       {
         userId,

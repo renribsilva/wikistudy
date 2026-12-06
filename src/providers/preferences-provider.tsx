@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, use, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { OptionalTheme } from "@/app/lib/themes/themes-config";
 
@@ -22,27 +22,25 @@ export function PreferencesProvider({
   children: React.ReactNode;
 }) {
   const { theme, setTheme } = useTheme();
-  const initialized = useRef(false);
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    if (initialized.current) return;
+    if (initializedRef.current) return;
 
     const serverTheme = preferences?.theme;
     if (!serverTheme) return;
 
-    initialized.current = true;
+    initializedRef.current = true;
     if (theme !== serverTheme) {
       setTheme(serverTheme);
     }
   }, [preferences?.theme, theme, setTheme]);
 
   return (
-    <PreferencesContext.Provider value={{ preferences }}>
-      {children}
-    </PreferencesContext.Provider>
+    <PreferencesContext value={{ preferences }}>{children}</PreferencesContext>
   );
 }
 
 export function usePreferences() {
-  return useContext(PreferencesContext);
+  return use(PreferencesContext);
 }

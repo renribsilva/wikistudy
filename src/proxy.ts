@@ -36,8 +36,8 @@ function isProtectedRoute(path: string): boolean {
  *   para `/dashboard`.
  *
  * @param req - Requisição HTTP recebida (`NextRequest`).
- * @returns Resposta de redirecionamento (`NextResponse.redirect`) ou continuação
- *   do fluxo (`NextResponse.next`).
+ * @returns Resposta de redirecionamento (`NextResponse.redirect`) ou
+ * continuação do fluxo (`NextResponse.next`).
  */
 export default async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;

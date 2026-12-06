@@ -62,6 +62,7 @@ export type LockClock = {
 export interface StartLockRenewalLoopOptions {
   ttlMs?: number;
   clock?: LockClock;
-  /** Expiração efetiva do lock em ms (no relógio do DB), definida na aquisição */
+  /** Expiração efetiva do lock em ms (no relógio do DB), definida
+   * na aquisição */
   initialExpiresAtMs?: number;
 }

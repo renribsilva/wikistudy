@@ -2,14 +2,14 @@
 
 import { useSidebar } from "@/providers/sidebar-provider";
 import styles from "./buttons.module.css";
-import Menu from "@/components/svg/menu";
+import LeftPanelOpen from "@/components/svg/leftpanel-open";
 
 function MenuButton() {
   const { toggleHeaderSidebar } = useSidebar();
 
   return (
     <button className={styles.menu_button} onClick={toggleHeaderSidebar}>
-      <Menu />
+      <LeftPanelOpen />
     </button>
   );
 }

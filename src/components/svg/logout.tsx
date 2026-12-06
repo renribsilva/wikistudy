@@ -7,7 +7,6 @@ const Logout = ({ width = "24px", height = "24px", ...props }) => (
     fill="currentColor"
     {...props}
   >
-    {/*eslint-disable-next-line*/}
     <path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3h7V5H5V19h7v2H5Zm11-4l-1.38-1.45L17.18,13H9V11h8.18L14.63,8.45L16,7l5,5l-5,5Z" />
   </svg>
 );

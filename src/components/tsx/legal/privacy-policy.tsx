@@ -228,20 +228,17 @@ export function PrivacyPolicy({
           }`}
         >
           <h2>{section.label}</h2>
-
           {section.intro && <p>{section.intro}</p>}
-
           {section.bullets && section.bullets.length > 0 && (
             <ul>
-              {section.bullets.map((bullet, index) => (
-                <li key={index}>{bullet}</li>
+              {section.bullets.map((bullet) => (
+                <li key={(bullet as React.ReactElement).key}>{bullet}</li>
               ))}
             </ul>
           )}
-
-          {section.paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          {section.paragraphs.map((paragraph) => (
+            <p key={(paragraph as React.ReactElement).key}>{paragraph}</p>
+          ))}{" "}
         </section>
       ))}
     </article>

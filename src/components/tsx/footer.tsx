@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import styles from "./components.module.css";
 import HomeButton from "./buttons/home-button";
 import Theme from "./buttons/theme-button";
+import { useState } from "react";
 
 interface FooterProps {
   brandName?: string;
@@ -20,7 +23,7 @@ export function Footer({
   showHome = false,
   showTheme = false,
 }: FooterProps) {
-  const currentYear = new Date().getFullYear();
+  const [currentYear] = useState(() => new Date().getFullYear());
   const hasActions = showHome || showTheme;
 
   return (
