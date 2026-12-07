@@ -180,14 +180,14 @@ export async function executeCreateAccountFlow(
           status: 502,
           body: {
             ok: false,
-            code: "USER_MW_GROUP_CHECK_FAILED",
+            code: "SYSOP_GROUP_CHECK_FAILED",
             error: initialGroupsCheck.error,
           },
         };
       }
 
       if (!initialGroupsCheck.hasSysop) {
-        const userPermissionGrant = await runWithLease(
+        const sysopGrant = await runWithLease(
           lease,
           () =>
             grantSysopGroupToColab(
@@ -198,13 +198,13 @@ export async function executeCreateAccountFlow(
           { confirmDbBefore: true, confirmDbAfter: true },
         );
 
-        if (userPermissionGrant.ok === false) {
+        if (sysopGrant.ok === false) {
           return {
             status: 502,
             body: {
               ok: false,
-              code: "USER_MW_GROUP_GRANT_FAILED",
-              error: userPermissionGrant.error,
+              code: "SYSOP_GROUP_GRANT_FAILED",
+              error: sysopGrant.error,
             },
           };
         }
@@ -224,11 +224,11 @@ export async function executeCreateAccountFlow(
             status: 502,
             body: {
               ok: false,
-              code: "USER_MW_GROUP_CONFIRMATION_FAILED",
+              code: "SYSOP_GROUP_CONFIRMATION_FAILED",
               error:
                 confirmedGroupsCheck.ok === false
                   ? confirmedGroupsCheck.error
-                  : "A permissão user do MediaWiki não foi confirmada nos grupos da conta após a concessão.",
+                  : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
             },
           };
         }

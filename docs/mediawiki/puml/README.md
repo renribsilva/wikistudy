@@ -118,9 +118,9 @@ rota com o status definido no respectivo resultado.
 | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `ACCOUNT_VERIFICATION_FAILED`       | Falha ao autenticar uma conta já vinculada ou uma conta pendente recuperada.                   |
 | `BUREAUCRAT_LOGIN_FAILED`           | Falha na autenticação da sessão burocrata necessária à operação.                               |
-| `USER_MW_GROUP_CHECK_FAILED`        | Não foi possível consultar os grupos da conta no MediaWiki.                                    |
-| `USER_MW_GROUP_GRANT_FAILED`        | Falha ao conceder o grupo `user`.                                                              |
-| `USER_MW_GROUP_CONFIRMATION_FAILED` | A concessão do grupo `user` não pôde ser confirmada.                                           |
+| `SYSOP_GROUP_CHECK_FAILED`          | Não foi possível consultar os grupos da conta no MediaWiki.                                    |
+| `SYSOP_GROUP_GRANT_FAILED`          | Falha ao conceder o grupo `sysop`.                                                             |
+| `SYSOP_GROUP_CONFIRMATION_FAILED`   | A concessão do grupo `sysop` não pôde ser confirmada.                                          |
 | `ACCOUNT_USER_ID_LOOKUP_FAILED`     | Consulta do identificador da conta inconclusiva.                                               |
 | `ACCOUNT_USER_ID_NOT_FOUND`         | O identificador esperado não foi encontrado durante a recuperação.                             |
 | `ACCOUNT_USER_ID_MISMATCH`          | O identificador retornado pelo MediaWiki diverge do identificador registrado.                  |

@@ -277,7 +277,7 @@ export async function grantSysopGroupToColab(
   const formBody = new URLSearchParams({
     action: "userrights",
     user: targetUsername,
-    add: "user",
+    add: "sysop",
     token: rightsToken,
     format: "json",
     formatversion: "2",
@@ -308,8 +308,8 @@ export async function grantSysopGroupToColab(
     return {
       ok: false,
       error: isTimeout
-        ? "Tempo limite esgotado ao atribuir grupo user ao colab no MediaWiki."
-        : "Falha de rede ao atribuir grupo user ao colab no MediaWiki.",
+        ? "Tempo limite esgotado ao atribuir grupo sysop ao colab no MediaWiki."
+        : "Falha de rede ao atribuir grupo sysop ao colab no MediaWiki.",
     };
   }
 
@@ -322,13 +322,13 @@ export async function grantSysopGroupToColab(
   if (!rightsRes.ok) {
     return {
       ok: false,
-      error: `Falha ao atribuir grupo user ao colab no MediaWiki (HTTP ${rightsRes.status}).`,
+      error: `Falha ao atribuir grupo sysop ao colab no MediaWiki (HTTP ${rightsRes.status}).`,
     };
   }
 
   const parsedRights = await parseMediaWikiJsonResponse(
     rightsRes,
-    "atribuir grupo user ao colab",
+    "atribuir grupo sysop ao colab",
   );
 
   if (leaseSignal.aborted) {
@@ -342,7 +342,7 @@ export async function grantSysopGroupToColab(
     return {
       ok: false,
       error: isReadTimeout
-        ? "Tempo limite esgotado ao ler resposta de atribuição do grupo user ao colab."
+        ? "Tempo limite esgotado ao ler resposta de atribuição do grupo sysop ao colab."
         : parsedRights.error,
     };
   }
@@ -357,7 +357,7 @@ export async function grantSysopGroupToColab(
       ok: false,
       error:
         rightsData.error.info ??
-        `Erro da API do MediaWiki ao conceder user ao colab (${rightsData.error.code ?? "unknown"}).`,
+        `Erro da API do MediaWiki ao conceder sysop ao colab (${rightsData.error.code ?? "unknown"}).`,
       details: rightsData,
     };
   }
@@ -396,8 +396,8 @@ export async function grantSysopGroupToColab(
     return {
       ok: false,
       error: isTimeout
-        ? "Tempo limite esgotado ao confirmar grupo user do usuário no MediaWiki."
-        : "Falha de rede ao confirmar grupo user do usuário no MediaWiki.",
+        ? "Tempo limite esgotado ao confirmar grupo sysop do usuário no MediaWiki."
+        : "Falha de rede ao confirmar grupo sysop do usuário no MediaWiki.",
     };
   }
 
@@ -416,7 +416,7 @@ export async function grantSysopGroupToColab(
 
   const parsedGroups = await parseMediaWikiJsonResponse(
     groupsRes,
-    "confirmar grupo user do usuário",
+    "confirmar grupo sysop do usuário",
   );
 
   if (leaseSignal.aborted) {
@@ -460,7 +460,7 @@ export async function grantSysopGroupToColab(
   if (!mwUser || mwUser.missing) {
     return {
       ok: false,
-      error: `Usuário "${targetUsername}" não encontrado ao confirmar grupo user no MediaWiki.`,
+      error: `Usuário "${targetUsername}" não encontrado ao confirmar grupo sysop no MediaWiki.`,
       details: groupsData,
     };
   }
@@ -477,10 +477,10 @@ export async function grantSysopGroupToColab(
   }
 
   const groups = mwUser.groups;
-  if (!groups.includes("user")) {
+  if (!groups.includes("sysop")) {
     return {
       ok: false,
-      error: `O grupo user não consta nos grupos atuais de "${targetUsername}" após a concessão.`,
+      error: `O grupo sysop não consta nos grupos atuais de "${targetUsername}" após a concessão.`,
       details: {
         username: targetUsername,
         groups,
@@ -768,7 +768,7 @@ export async function hasSysopGroupInMediaWiki(
 
     return {
       ok: true,
-      hasSysop: mwUser.groups.includes("user"),
+      hasSysop: mwUser.groups.includes("sysop"),
     };
   } catch (err) {
     if (leaseSignal.aborted) {

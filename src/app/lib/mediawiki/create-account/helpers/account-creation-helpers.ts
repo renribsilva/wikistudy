@@ -296,7 +296,7 @@ export async function ensureSysopAndReconcileAccount(params: {
 
     if (identityLookup.userId !== expectedMwUserId) {
       console.error(
-        "[MediaWiki] Divergência de mwUserId durante reconciliação; bloqueando concessão de user no MediaWiki e vinculação:",
+        "[MediaWiki] Divergência de mwUserId durante reconciliação; bloqueando concessão de sysop e vinculação:",
         {
           userId,
           username,
@@ -359,19 +359,19 @@ export async function ensureSysopAndReconcileAccount(params: {
   }
 
   if (!initialGroupsCheck.hasSysop) {
-    const userPermissionGrant = await runWithLease(
+    const sysopGrant = await runWithLease(
       lease,
       () => grantSysopGroupToColab(username, bureaucratCookieJar, lease.signal),
       { confirmDbBefore: true, confirmDbAfter: true },
     );
 
-    if (userPermissionGrant.ok === false) {
+    if (sysopGrant.ok === false) {
       return {
         ok: false,
         stage: "login",
         failure: "rejected",
         status: 502,
-        error: userPermissionGrant.error,
+        error: sysopGrant.error,
       };
     }
 
@@ -390,7 +390,7 @@ export async function ensureSysopAndReconcileAccount(params: {
         error:
           confirmedGroupsCheck.ok === false
             ? confirmedGroupsCheck.error
-            : `A permissão user no MediaWiki não foi confirmada nos grupos de "${username}" após a concessão.`,
+            : `A permissão sysop não foi confirmada nos grupos de "${username}" após a concessão.`,
       };
     }
   }
@@ -411,7 +411,7 @@ export async function ensureSysopAndReconcileAccount(params: {
   await lease.assertActiveInDb();
 
   console.info(
-    `[MediaWiki] Conta reconciliada com permissão user no MediaWiki confirmada (${logContext}):`,
+    `[MediaWiki] Conta reconciliada com permissão sysop confirmada (${logContext}):`,
     {
       userId,
       username,
