@@ -183,46 +183,44 @@ export async function executeMediaWikiAccountCreation(
           { confirmDbAfter: true },
         );
 
-        if (AUTO_GRANT_SYSOP) {
-          if (priorAuthCheck.ok) {
-            console.info(
-              `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
-              {
-                userId,
-                username: persistedUsername,
-                priorMwUserId,
-                fencingToken: lease.fencingToken.toString(),
-                snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
-              },
-            );
-
-            const reconciliation = await ensureSysopAndReconcileAccount({
+        if (priorAuthCheck.ok) {
+          console.info(
+            `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+            {
               userId,
               username: persistedUsername,
-              password: persistedPassword,
-              expectedMwUserId: priorMwUserId,
-              lease,
-              logContext: `priorAuthCheck:${sourceStatus}`,
-            });
+              priorMwUserId,
+              fencingToken: lease.fencingToken.toString(),
+              snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
+            },
+          );
 
-            if (reconciliation.ok === false) {
-              return reconciliation;
-            }
+          const reconciliation = await ensureSysopAndReconcileAccount({
+            userId,
+            username: persistedUsername,
+            password: persistedPassword,
+            expectedMwUserId: priorMwUserId,
+            lease,
+            logContext: `priorAuthCheck:${sourceStatus}`,
+          });
 
-            const mwUserId = reconciliation.account.mwUserId;
-
-            return {
-              ok: true,
-              authenticatedUsername: persistedUsername,
-              account: {
-                username: persistedUsername,
-                password: persistedPassword,
-                mwUserId,
-                alreadyVerified: true,
-                recovered: true,
-              },
-            };
+          if (reconciliation.ok === false) {
+            return reconciliation;
           }
+
+          const mwUserId = reconciliation.account.mwUserId;
+
+          return {
+            ok: true,
+            authenticatedUsername: persistedUsername,
+            account: {
+              username: persistedUsername,
+              password: persistedPassword,
+              mwUserId,
+              alreadyVerified: true,
+              recovered: true,
+            },
+          };
         }
       }
 
@@ -238,46 +236,44 @@ export async function executeMediaWikiAccountCreation(
           { confirmDbAfter: true },
         );
 
-        if (AUTO_GRANT_SYSOP) {
-          if (currentAuthCheck.ok) {
-            console.info(
-              `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
-              {
-                userId,
-                username: requestedUsername,
-                priorMwUserId,
-                fencingToken: lease.fencingToken.toString(),
-                snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
-              },
-            );
-
-            const reconciliation = await ensureSysopAndReconcileAccount({
+        if (currentAuthCheck.ok) {
+          console.info(
+            `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+            {
               userId,
               username: requestedUsername,
-              password,
-              expectedMwUserId: priorMwUserId,
-              lease,
-              logContext: `currentAuthCheck:${sourceStatus}`,
-            });
+              priorMwUserId,
+              fencingToken: lease.fencingToken.toString(),
+              snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
+            },
+          );
 
-            if (reconciliation.ok === false) {
-              return reconciliation;
-            }
+          const reconciliation = await ensureSysopAndReconcileAccount({
+            userId,
+            username: requestedUsername,
+            password,
+            expectedMwUserId: priorMwUserId,
+            lease,
+            logContext: `currentAuthCheck:${sourceStatus}`,
+          });
 
-            const mwUserId = reconciliation.account.mwUserId;
-
-            return {
-              ok: true,
-              authenticatedUsername: requestedUsername,
-              account: {
-                username: requestedUsername,
-                password,
-                mwUserId,
-                alreadyVerified: true,
-                recovered: true,
-              },
-            };
+          if (reconciliation.ok === false) {
+            return reconciliation;
           }
+
+          const mwUserId = reconciliation.account.mwUserId;
+
+          return {
+            ok: true,
+            authenticatedUsername: requestedUsername,
+            account: {
+              username: requestedUsername,
+              password,
+              mwUserId,
+              alreadyVerified: true,
+              recovered: true,
+            },
+          };
         }
       }
 
