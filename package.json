@@ -21,7 +21,9 @@
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
-    "diagrams:watch": "chokidar 'docs/create-account/puml/**/*.puml' --initial -c 'mkdir -p docs/create-account/svg && plantuml -tsvg -o ../svg \"$CHOKIDAR_PATH\"'"
+    "diagrams:watch": "chokidar 'docs/create-account/puml/**/*.puml' --initial -c 'mkdir -p docs/create-account/svg && plantuml -tsvg -o ../svg \"$CHOKIDAR_PATH\"'",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.30.8",

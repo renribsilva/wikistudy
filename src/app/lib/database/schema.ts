@@ -106,6 +106,7 @@ export const users = pgTable("users", {
   /** Data e hora de criação do registro (preenchida automaticamente
    * pelo banco). */
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  sessionVersion: integer("session_version").default(0).notNull(),
 });
 
 /**
