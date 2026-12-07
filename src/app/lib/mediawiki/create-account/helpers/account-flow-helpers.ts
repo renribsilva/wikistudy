@@ -410,25 +410,25 @@ export async function recoverAlreadyCreatedPendingAccount(
       );
     }
 
-    const bureaucratCookieJar = new Map<string, string>();
-    const bureaucratLogin = await runWithLease(
-      lease,
-      () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
-      { confirmDbBefore: true, confirmDbAfter: true },
-    );
-
-    if (bureaucratLogin.ok === false) {
-      return {
-        status: bureaucratLogin.status,
-        body: {
-          ok: false,
-          code: "BUREAUCRAT_LOGIN_FAILED",
-          error: bureaucratLogin.error,
-        },
-      };
-    }
-
     if (AUTO_GRANT_SYSOP) {
+      const bureaucratCookieJar = new Map<string, string>();
+      const bureaucratLogin = await runWithLease(
+        lease,
+        () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (bureaucratLogin.ok === false) {
+        return {
+          status: bureaucratLogin.status,
+          body: {
+            ok: false,
+            code: "BUREAUCRAT_LOGIN_FAILED",
+            error: bureaucratLogin.error,
+          },
+        };
+      }
+
       const initialGroupsCheck = await runWithLease(
         lease,
         () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),

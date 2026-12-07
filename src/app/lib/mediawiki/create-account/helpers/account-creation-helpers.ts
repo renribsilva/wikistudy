@@ -319,32 +319,32 @@ export async function ensureSysopAndReconcileAccount(params: {
     }
   }
 
-  const bureaucratCookieJar = new Map<string, string>();
-  const bureaucratLogin = await runWithLease(
-    lease,
-    () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
-    { confirmDbBefore: true, confirmDbAfter: true },
-  );
-
-  if (bureaucratLogin.ok === false) {
-    if (bureaucratLogin.status === 500) {
-      await recordPendingStatusBestEffort(
-        userId,
-        "FAILED",
-        lease,
-        "bureaucrat_env_missing",
-      );
-    }
-    return {
-      ok: false,
-      stage: "login",
-      failure: "rejected",
-      status: bureaucratLogin.status,
-      error: bureaucratLogin.error,
-    };
-  }
-
   if (AUTO_GRANT_SYSOP) {
+    const bureaucratCookieJar = new Map<string, string>();
+    const bureaucratLogin = await runWithLease(
+      lease,
+      () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
+      { confirmDbBefore: true, confirmDbAfter: true },
+    );
+
+    if (bureaucratLogin.ok === false) {
+      if (bureaucratLogin.status === 500) {
+        await recordPendingStatusBestEffort(
+          userId,
+          "FAILED",
+          lease,
+          "bureaucrat_env_missing",
+        );
+      }
+      return {
+        ok: false,
+        stage: "login",
+        failure: "rejected",
+        status: bureaucratLogin.status,
+        error: bureaucratLogin.error,
+      };
+    }
+
     const initialGroupsCheck = await runWithLease(
       lease,
       () => hasSysopGroupInMediaWiki(username, lease.signal),
