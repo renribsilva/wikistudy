@@ -5,11 +5,11 @@ import {
 } from "@/app/lib/authorization/dal";
 import { UserProvider } from "@/providers/user-provider";
 import { PreferencesProvider } from "@/providers/preferences-provider";
-import AppHeader from "@/components/tsx/header/header";
-import AppSidebar from "@/components/tsx/sidebar/sidebar";
-import { SidebarMain } from "@/components/tsx/sidebar/sidebar-main";
-import Footer from "@/components/tsx/footer";
-import { MobileSidebarBackdrop } from "@/components/tsx/sidebar/sidebar-backdrop";
+import { MobileSidebarBackdrop } from "@/components/tsx/layout/sidebar/sidebar-backdrop";
+import AppSidebar from "@/components/tsx/layout/sidebar/sidebar";
+import AppHeader from "@/components/tsx/layout/header/header";
+import { SidebarMain } from "@/components/tsx/layout/sidebar/sidebar-main";
+import Footer from "@/components/tsx/layout/footer/footer";
 
 export default async function DashboardLayout({
   children,

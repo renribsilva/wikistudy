@@ -6,9 +6,9 @@ import {
   mediawikiAccounts,
 } from "@/app/lib/database/schema";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
-import { CopyAccountId } from "@/components/tsx/copy/copy-box";
-import { WikiAuthCardSection } from "../../../../components/tsx/colab/wiki-auth-section";
+import { CopyAccountId } from "@/components/tsx/copy-box/copy-box";
 import styles from "./colab.module.css";
+import { WikiAuthCardSection } from "@/components/tsx/routes/colab/wiki-auth-section";
 
 function getWikiAccountStatusDescription(params: {
   hasAccount: boolean;
@@ -64,7 +64,7 @@ export default async function ColabPage() {
       <header className={styles.colab_header}>
         <h1 className={styles.colab_title}>Ser um colaborador na WikiStudy</h1>
         <p className={styles.colab_subtitle}>
-          Sua conta WikiStudy gerencia seu perfil e login; a conta da wiki é
+          Sua conta WikiStudy gerencia seu perfil e login; a conta MediaWiki é
           usada nos bastidores para criar e editar páginas no WikiStudy. A wiki
           roda no MediaWiki, o mesmo software usado pela Wikipédia.
         </p>

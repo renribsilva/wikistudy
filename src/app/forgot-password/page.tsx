@@ -4,10 +4,10 @@ import { useActionState, useState } from "react";
 import { requestPasswordReset } from "@/app/lib/auth/actions";
 import type { FormState } from "@/app/lib/auth/definitions";
 import styles from "./forgot.module.css";
-import PrimaryInput from "@/components/tsx/primary/primary-input";
-import PrimaryButton from "@/components/tsx/primary/primary-button";
-import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
 import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
+import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
+import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
+import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
 
 export default function ForgotPasswordPage() {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -67,7 +67,6 @@ export default function ForgotPasswordPage() {
             disabled={pending}
             aria-busy={pending}
             onClick={() => setDismissedNotice(false)}
-            className={styles.submit_button}
           >
             {pending && <ButtonSpinner />}
             <span>{pending ? "Enviando..." : "Enviar link"}</span>

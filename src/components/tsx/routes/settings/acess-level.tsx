@@ -1,6 +1,6 @@
 import type { UserRole } from "@/app/lib/database/schema";
 import styles from "./settings.module.css";
-import PrimaryAuthLink from "../primary/primary-link";
+import PrimaryAuthLink from "../../buttons/primary/primary-link";
 
 interface AccessLevelCardProps {
   role: UserRole;

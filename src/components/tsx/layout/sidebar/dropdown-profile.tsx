@@ -5,13 +5,13 @@ import styles from "./sidebar.module.css";
 import { logout } from "@/app/lib/session/actions";
 import Link from "next/link";
 import { useSidebar } from "@/providers/sidebar-provider";
-import { AvatarFace } from "../settings/face-index";
 import Logout from "@/components/svg/sidebar/logout";
 import Home from "@/components/svg/home";
-import Theme from "../buttons/theme-button";
 import Palette from "@/components/svg/sidebar/palette";
 import Code from "@/components/svg/sidebar/code";
 import Settings from "@/components/svg/sidebar/settings";
+import { AvatarFace } from "../../routes/settings/face-index";
+import Theme from "../../buttons/theme-button";
 
 interface DropdownProfileProps {
   isAuthenticated?: boolean;

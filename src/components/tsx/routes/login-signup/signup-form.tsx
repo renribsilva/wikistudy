@@ -5,10 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { signup } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
-import PrimaryInput from "@/components/tsx/primary/primary-input";
-import PrimaryButton from "@/components/tsx/primary/primary-button";
 import { PasswordInput } from "./password-input";
-import ButtonSpinner from "../buttons/button-spiner";
+import ButtonSpinner from "../../buttons/button-spiner";
+import PrimaryInput from "../../buttons/primary/primary-input";
+import PrimaryButton from "../../buttons/primary/primary-button";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_denied: "O login com Google foi cancelado.",

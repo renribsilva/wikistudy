@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import SignupForm from "@/components/tsx/login/signup-form";
+import SignupForm from "@/components/tsx/routes/login-signup/signup-form";
 import styles from "./signup.module.css";
-import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
-import LegalNotice from "@/components/tsx/login/legal-notice";
+import LegalNotice from "@/components/tsx/routes/login-signup/legal-notice";
+import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
 
 export default function SignupPage() {
   return (

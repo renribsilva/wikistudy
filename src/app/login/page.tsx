@@ -5,12 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { login } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
-import PrimaryInput from "@/components/tsx/primary/primary-input";
-import PrimaryButton from "@/components/tsx/primary/primary-button";
-import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
-import { PasswordInput } from "@/components/tsx/login/password-input";
+import { PasswordInput } from "@/components/tsx/routes/login-signup/password-input";
 import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
-import LegalNotice from "@/components/tsx/login/legal-notice";
+import LegalNotice from "@/components/tsx/routes/login-signup/legal-notice";
+import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
+import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
+import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_denied: "O login com Google foi cancelado.",
@@ -93,12 +93,7 @@ function LoginContent() {
           {state?.message && (
             <p className={styles.form_alert}>{state.message}</p>
           )}
-          <PrimaryButton
-            type="submit"
-            disabled={pending}
-            aria-busy={pending}
-            className={styles.submit_button}
-          >
+          <PrimaryButton type="submit" disabled={pending} aria-busy={pending}>
             {pending && <ButtonSpinner />}
             <span>{pending ? "Entrando..." : "Entrar"}</span>
           </PrimaryButton>

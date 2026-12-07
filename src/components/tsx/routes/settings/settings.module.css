@@ -112,16 +112,6 @@
   flex-wrap: wrap;
 }
 
-.name_input {
-  flex: 1 1 220px;
-  padding: 0.6rem 0.75rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-button);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-}
-
 .name_status {
   margin: 0;
   font-size: 0.875rem;

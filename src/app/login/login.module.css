@@ -71,14 +71,6 @@
   border: 1px solid color-mix(in srgb, #dc2626 30%, transparent);
 }
 
-.legal_notice {
-  margin: 1.15rem 0 0;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-  text-align: center;
-}
-
 .signup_prompt {
   margin: 1.15rem 0 0;
   padding-top: 1rem;
@@ -154,4 +146,11 @@
 .forgot_link:focus-visible {
   text-decoration: underline;
   text-underline-offset: 1px;
+}
+
+.field_error {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #dc2626;
 }

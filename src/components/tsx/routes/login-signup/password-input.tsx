@@ -2,8 +2,8 @@
 
 import Visibility from "@/components/svg/inputs/visibility";
 import VisibilityOff from "@/components/svg/inputs/visibility-off";
-import PrimaryInput from "@/components/tsx/primary/primary-input";
 import { useState } from "react";
+import PrimaryInput from "../../buttons/primary/primary-input";
 
 type PasswordInputProps = {
   id: string;

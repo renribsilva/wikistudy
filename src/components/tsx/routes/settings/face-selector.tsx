@@ -1,13 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import styles from "./settings.module.css";
 import {
   AVATAR_FACES,
   AvatarFaceId,
   normalizeAvatarFaceId,
-} from "@/components/tsx/settings/face-index";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import styles from "./settings.module.css";
+} from "./face-index";
 
 const DEFAULT_AVATAR_FACE: AvatarFaceId = 1;
 

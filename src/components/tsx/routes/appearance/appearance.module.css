@@ -56,12 +56,6 @@
   flex-shrink: 0;
 }
 
-.theme_selector_button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 .theme_selector_swatches {
   display: flex;
   flex-direction: row;

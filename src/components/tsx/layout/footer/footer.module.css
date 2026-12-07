@@ -20,7 +20,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 5px;
 }
 
 @media (min-width: 720px) and (max-width: 900px) {
@@ -88,4 +89,25 @@
   justify-content: center;
   gap: 8px;
   flex-shrink: 0;
+  height: 40px;
+  min-width: 88px;
+}
+
+@media (max-width: 720px) {
+  .home_theme_row {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 900px) {
+  .home_theme_row {
+    min-width: 88px;
+  }
+}
+
+@media (min-width: 901px) {
+  .home_theme_row {
+    min-width: 88px;
+  }
 }

@@ -4,10 +4,10 @@ import { use, useActionState } from "react";
 import { resetPassword } from "@/app/lib/auth/actions";
 import type { FormState } from "@/app/lib/auth/definitions";
 import styles from "./reset.module.css";
-import { PasswordInput } from "@/components/tsx/login/password-input";
-import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
-import PrimaryButton from "@/components/tsx/primary/primary-button";
+import { PasswordInput } from "@/components/tsx/routes/login-signup/password-input";
 import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
+import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
+import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
 
 type ResetPasswordPageProps = {
   searchParams: Promise<{ token?: string }>;
@@ -41,7 +41,7 @@ export default function ResetPasswordPage({
               autoComplete="new-password"
               disabled={pending}
               wrapperClassName={styles.password_wrapper}
-              inputClassName={`${styles.field_input} ${styles.password_input}`}
+              inputClassName={styles.field_input}
               toggleClassName={styles.password_toggle}
             />
             {state?.errors?.password && (
@@ -66,7 +66,7 @@ export default function ResetPasswordPage({
               autoComplete="new-password"
               disabled={pending}
               wrapperClassName={styles.password_wrapper}
-              inputClassName={`${styles.field_input} ${styles.password_input}`}
+              inputClassName={styles.field_input}
               toggleClassName={styles.password_toggle}
             />
             {state?.errors?.confirmPassword && (
@@ -84,12 +84,7 @@ export default function ResetPasswordPage({
             <p className={styles.form_alert}>{state.message}</p>
           )}
 
-          <PrimaryButton
-            type="submit"
-            disabled={pending}
-            aria-busy={pending}
-            className={styles.submit_button}
-          >
+          <PrimaryButton type="submit" disabled={pending} aria-busy={pending}>
             {pending && <ButtonSpinner />}
             <span>{pending ? "Salvando..." : "Redefinir senha"}</span>
           </PrimaryButton>

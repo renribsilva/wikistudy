@@ -5,10 +5,10 @@ import { deleteAccount } from "@/app/lib/settings/delete-account";
 import { updateAvatarFace } from "@/app/lib/settings/update-avatar";
 import { updateUserName } from "@/app/lib/settings/update-name";
 import styles from "./settings.module.css";
-import { FaceSelectorCard } from "@/components/tsx/settings/face-selector";
-import { NameFormCard } from "@/components/tsx/settings/name-form";
-import { DeleteAccountCard } from "@/components/tsx/settings/delete-account";
-import { AccessLevelCard } from "@/components/tsx/settings/acess-level";
+import { NameFormCard } from "@/components/tsx/routes/settings/name-form";
+import { AccessLevelCard } from "@/components/tsx/routes/settings/acess-level";
+import { FaceSelectorCard } from "@/components/tsx/routes/settings/face-selector";
+import { DeleteAccountCard } from "@/components/tsx/routes/settings/delete-account";
 
 export const metadata: Metadata = {
   title: "Configurações da conta | WikiStudy",

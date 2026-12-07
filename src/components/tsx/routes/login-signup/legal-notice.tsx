@@ -1,5 +1,5 @@
+import PrimaryInnerLink from "../../buttons/primary/primary-inner-link";
 import styles from "./login.module.css";
-import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
 
 export default function LegalNotice() {
   return (

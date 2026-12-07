@@ -1,12 +1,12 @@
 "use client";
 
-import LegalNav from "@/components/tsx/legal/legal-nav";
-import styles from "./cookie.module.css";
 import CookiePolicy, {
   buildCookiesItems,
-} from "@/components/tsx/legal/cookies-policy";
+} from "@/components/tsx/routes/legals/cookies-policy";
+import styles from "./cookie.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
-import Footer from "@/components/tsx/footer";
+import LegalNav from "@/components/tsx/routes/legals/legal-nav";
+import Footer from "@/components/tsx/layout/footer/footer";
 
 export default function CookiesPage() {
   const cookieProps = {

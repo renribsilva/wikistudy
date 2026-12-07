@@ -1,12 +1,12 @@
 "use client";
 
-import LegalNav from "@/components/tsx/legal/legal-nav";
 import TermsOfService, {
   buildTosItems,
-} from "@/components/tsx/legal/tos-policy";
+} from "@/components/tsx/routes/legals/tos-policy";
 import styles from "./tos.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
-import Footer from "@/components/tsx/footer";
+import LegalNav from "@/components/tsx/routes/legals/legal-nav";
+import Footer from "@/components/tsx/layout/footer/footer";
 
 export default function TosPage() {
   const tosProps = {

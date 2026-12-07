@@ -27,14 +27,6 @@
   line-height: 1.2;
 }
 
-.legal_notice {
-  margin: 1.15rem 0 0;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-  text-align: center;
-}
-
 .login_prompt {
   margin: 1.15rem 0 0;
   padding-top: 1rem;

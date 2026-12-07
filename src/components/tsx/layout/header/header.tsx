@@ -3,8 +3,8 @@
 import styles from "./header.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
-import MenuButton from "../buttons/menu-button";
-import PrimaryAuthLink from "../primary/primary-link";
+import MenuButton from "../../buttons/menu-button";
+import PrimaryAuthLink from "../../buttons/primary/primary-link";
 
 function AppHeader() {
   const { isMobile, isExpanded } = useSidebar();

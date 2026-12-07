@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import styles from "./components.module.css";
-import HomeButton from "./buttons/home-button";
-import Theme from "./buttons/theme-button";
+import styles from "./footer.module.css";
 import { useState } from "react";
+import HomeButton from "../../buttons/home-button";
+import Theme from "../../buttons/theme-button";
+import { useSidebar } from "@/providers/sidebar-provider";
 
 interface FooterProps {
   brandName?: string;
@@ -25,6 +26,7 @@ export function Footer({
 }: FooterProps) {
   const [currentYear] = useState(() => new Date().getFullYear());
   const hasActions = showHome || showTheme;
+  const { isReady } = useSidebar();
 
   return (
     <footer
@@ -34,8 +36,12 @@ export function Footer({
       <div className={styles.footer_inner}>
         {hasActions && (
           <div className={styles.home_theme_row}>
-            {showHome && <HomeButton />}
-            {showTheme && <Theme />}
+            {isReady && (
+              <>
+                {showHome && <HomeButton />}
+                {showTheme && <Theme />}
+              </>
+            )}
           </div>
         )}
         <div className={styles.footer_meta}>

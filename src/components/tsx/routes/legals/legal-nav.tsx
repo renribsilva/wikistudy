@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import styles from "./legal.module.css";
-import Footer from "../footer";
+import Footer from "../../layout/footer/footer";
 
 export interface LegalNavItem {
   id: string;

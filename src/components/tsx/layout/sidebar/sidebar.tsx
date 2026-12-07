@@ -9,10 +9,10 @@ import Link from "next/link";
 import { useUser } from "@/providers/user-provider";
 import DropdownProfile from "./dropdown-profile";
 import Login from "@/components/svg/sidebar/login";
-import HomeButton from "../buttons/home-button";
-import Theme from "../buttons/theme-button";
-import PrimaryAuthLink from "../primary/primary-link";
 import DockToRight from "@/components/svg/sidebar/dock-to-right";
+import HomeButton from "../../buttons/home-button";
+import Theme from "../../buttons/theme-button";
+import PrimaryAuthLink from "../../buttons/primary/primary-link";
 
 function AppSidebar() {
   const {

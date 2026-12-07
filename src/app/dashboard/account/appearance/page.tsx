@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { updateUserTheme } from "@/app/lib/settings/update-theme";
-import { ThemeSelectorCard } from "@/components/tsx/appearance/theme-selector";
 import styles from "./appearance.module.css";
 import { getUser, getUserPreferences } from "@/app/lib/authorization/dal";
+import { ThemeSelectorCard } from "@/components/tsx/routes/appearance/theme-selector";
 
 export const metadata: Metadata = {
   title: "Aparência | WikiStudy",

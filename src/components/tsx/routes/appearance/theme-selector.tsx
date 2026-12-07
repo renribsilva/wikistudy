@@ -8,8 +8,8 @@ import {
   OptionalTheme,
   THEME_CONFIG,
 } from "@/app/lib/themes/themes-config";
-import PrimaryButton from "../primary/primary-button";
-import ButtonSpinner from "../buttons/button-spiner";
+import PrimaryButton from "../../buttons/primary/primary-button";
+import ButtonSpinner from "../../buttons/button-spiner";
 
 interface SaveThemeResult {
   ok: boolean;
@@ -152,7 +152,6 @@ export function ThemeSelectorCard({
                   disabled={Boolean(savingTheme)}
                   aria-pressed={isActive}
                   onClick={() => handleToggle(item)}
-                  className={styles.theme_selector_button}
                 >
                   {isThisSaving ? (
                     <>
