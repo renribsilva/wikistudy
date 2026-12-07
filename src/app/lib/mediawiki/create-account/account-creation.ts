@@ -32,7 +32,7 @@ import { DistributedLockLostError } from "../lock-lease/classes-types";
 import { isTimeoutOrAbortError } from "../auth-account/helpers/mw-http-helpers";
 import { createRequestSignal } from "../auth-account/helpers/mw-auth-helpers";
 import {
-  ensureSysopAndReconcileAccount,
+  ensureReconcileAccount,
   extractSnapshotFencingToken,
   extractSnapshotMwUserId,
   hasMissingLocalCredentialsSnapshot,
@@ -185,7 +185,7 @@ export async function executeMediaWikiAccountCreation(
 
         if (priorAuthCheck.ok) {
           console.info(
-            `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+            `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e permissões antes da reconciliação:`,
             {
               userId,
               username: persistedUsername,
@@ -195,7 +195,7 @@ export async function executeMediaWikiAccountCreation(
             },
           );
 
-          const reconciliation = await ensureSysopAndReconcileAccount({
+          const reconciliation = await ensureReconcileAccount({
             userId,
             username: persistedUsername,
             password: persistedPassword,
@@ -238,7 +238,7 @@ export async function executeMediaWikiAccountCreation(
 
         if (currentAuthCheck.ok) {
           console.info(
-            `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+            `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e permissões antes da reconciliação:`,
             {
               userId,
               username: requestedUsername,
@@ -248,7 +248,7 @@ export async function executeMediaWikiAccountCreation(
             },
           );
 
-          const reconciliation = await ensureSysopAndReconcileAccount({
+          const reconciliation = await ensureReconcileAccount({
             userId,
             username: requestedUsername,
             password,
@@ -792,7 +792,7 @@ export async function executeMediaWikiAccountCreation(
     );
 
     if (verified.ok) {
-      const reconciliation = await ensureSysopAndReconcileAccount({
+      const reconciliation = await ensureReconcileAccount({
         userId,
         username: resolvedUsername,
         password,

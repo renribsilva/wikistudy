@@ -520,7 +520,7 @@ export async function recoverAlreadyCreatedPendingAccount(
     }
 
     console.info(
-      "[MediaWiki] Conta pendente recuperada, permissão sysop confirmada, persistida e pendência removida atomicamente.",
+      "[MediaWiki] Conta pendente recuperada, persistida e pendência removida atomicamente.",
       { userId },
     );
     return {

@@ -223,7 +223,7 @@ export function extractSnapshotMwUserId(snapshot: unknown): number | null {
   return null;
 }
 
-export async function ensureSysopAndReconcileAccount(params: {
+export async function ensureReconcileAccount(params: {
   userId: string;
   username: string;
   password: string;
@@ -415,15 +415,12 @@ export async function ensureSysopAndReconcileAccount(params: {
   lease.throwIfLostLocally();
   await lease.assertActiveInDb();
 
-  console.info(
-    `[MediaWiki] Conta reconciliada com permissão sysop confirmada (${logContext}):`,
-    {
-      userId,
-      username,
-      mwUserId,
-      fencingToken: lease.fencingToken.toString(),
-    },
-  );
+  console.info(`[MediaWiki] Conta reconciliada com sucesso (${logContext}):`, {
+    userId,
+    username,
+    mwUserId,
+    fencingToken: lease.fencingToken.toString(),
+  });
 
   return {
     ok: true,
