@@ -10,13 +10,14 @@ export async function reactivateMediaWikiAccount(
   userId: string,
   signal?: AbortSignal,
 ): Promise<ReactivateResult> {
-  const existingAccount = await db.query.mediawikiAccounts.findFirst({
-    where: eq(mediawikiAccounts.userId, userId),
-    columns: {
-      mwUsername: true,
-      mwPasswordEncrypted: true,
-    },
-  });
+  const [existingAccount] = await db
+    .select({
+      mwUsername: mediawikiAccounts.mwUsername,
+      mwPasswordEncrypted: mediawikiAccounts.mwPasswordEncrypted,
+    })
+    .from(mediawikiAccounts)
+    .where(eq(mediawikiAccounts.userId, userId))
+    .limit(1);
 
   const mwUsername = existingAccount?.mwUsername?.trim() ?? null;
   const mwPasswordEncrypted = existingAccount?.mwPasswordEncrypted ?? null;

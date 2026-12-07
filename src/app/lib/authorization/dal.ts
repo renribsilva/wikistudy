@@ -50,16 +50,16 @@ export const getOptionalUser = cache(async () => {
   }
 
   try {
-    const data = await db.query.users.findMany({
-      where: eq(users.id, session.userId),
-      columns: {
-        id: true,
-        name: true,
-        emailEncrypted: true,
-        avatarFace: true,
-        role: true,
-      },
-    });
+    const data = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        emailEncrypted: users.emailEncrypted,
+        avatarFace: users.avatarFace,
+        role: users.role,
+      })
+      .from(users)
+      .where(eq(users.id, session.userId));
 
     const user = data[0];
     if (!user) return null;
@@ -81,16 +81,16 @@ export const getUser = cache(async () => {
   const session = await verifySession();
 
   try {
-    const data = await db.query.users.findMany({
-      where: eq(users.id, session.userId),
-      columns: {
-        id: true,
-        name: true,
-        emailEncrypted: true,
-        avatarFace: true,
-        role: true,
-      },
-    });
+    const data = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        emailEncrypted: users.emailEncrypted,
+        avatarFace: users.avatarFace,
+        role: users.role,
+      })
+      .from(users)
+      .where(eq(users.id, session.userId));
 
     const user = data[0];
     if (!user) return null;

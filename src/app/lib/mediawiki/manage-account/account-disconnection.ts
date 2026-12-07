@@ -17,12 +17,13 @@ import { DisconnectResult } from "./classes-types";
 export async function disconnectMediaWikiAccount(
   userId: string,
 ): Promise<DisconnectResult> {
-  const currentUser = await db.query.users.findFirst({
-    where: eq(users.id, userId),
-    columns: {
-      role: true,
-    },
-  });
+  const [currentUser] = await db
+    .select({
+      role: users.role,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
 
   if (!currentUser) {
     return {
@@ -32,12 +33,13 @@ export async function disconnectMediaWikiAccount(
     };
   }
 
-  const existingAccount = await db.query.mediawikiAccounts.findFirst({
-    where: eq(mediawikiAccounts.userId, userId),
-    columns: {
-      mwUsername: true,
-    },
-  });
+  const [existingAccount] = await db
+    .select({
+      mwUsername: mediawikiAccounts.mwUsername,
+    })
+    .from(mediawikiAccounts)
+    .where(eq(mediawikiAccounts.userId, userId))
+    .limit(1);
 
   const mwUsername = existingAccount?.mwUsername?.trim();
 

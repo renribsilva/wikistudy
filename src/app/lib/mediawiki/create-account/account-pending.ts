@@ -69,9 +69,13 @@ function toBigIntOrNull(candidate: unknown): bigint | null {
 }
 
 export async function findPendingAccountByUserId(userId: string) {
-  return await db.query.mediawikiAccountPending.findFirst({
-    where: eq(mediawikiAccountPending.userId, userId),
-  });
+  const [pending] = await db
+    .select()
+    .from(mediawikiAccountPending)
+    .where(eq(mediawikiAccountPending.userId, userId))
+    .limit(1);
+
+  return pending;
 }
 
 export async function insertPendingAccountIfAbsent(

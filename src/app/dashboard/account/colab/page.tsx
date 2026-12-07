@@ -36,14 +36,24 @@ export default async function ColabPage() {
   const user = await getUser();
 
   const [existingAccount, pendingAccount] = await Promise.all([
-    db.query.mediawikiAccounts.findFirst({
-      where: eq(mediawikiAccounts.userId, user.id),
-      columns: { mwUsername: true },
-    }),
-    db.query.mediawikiAccountPending.findFirst({
-      where: eq(mediawikiAccountPending.userId, user.id),
-      columns: { mwUsername: true, status: true },
-    }),
+    db
+      .select({
+        mwUsername: mediawikiAccounts.mwUsername,
+      })
+      .from(mediawikiAccounts)
+      .where(eq(mediawikiAccounts.userId, user.id))
+      .limit(1)
+      .then((rows) => rows[0]),
+
+    db
+      .select({
+        mwUsername: mediawikiAccountPending.mwUsername,
+        status: mediawikiAccountPending.status,
+      })
+      .from(mediawikiAccountPending)
+      .where(eq(mediawikiAccountPending.userId, user.id))
+      .limit(1)
+      .then((rows) => rows[0]),
   ]);
 
   const mwUsername = existingAccount?.mwUsername?.trim() || null;

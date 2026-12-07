@@ -171,13 +171,13 @@ export async function login(
 
   try {
     // 2. Busca o usuário pelo blind index do e-mail normalizado
-    const data = await db.query.users.findMany({
-      where: eq(users.emailBlindIndex, emailBlindIndex),
-      columns: {
-        id: true,
-        password: true,
-      },
-    });
+    const data = await db
+      .select({
+        id: users.id,
+        password: users.password,
+      })
+      .from(users)
+      .where(eq(users.emailBlindIndex, emailBlindIndex));
 
     const user = data[0];
     if (!user) {
@@ -246,13 +246,13 @@ export async function requestPasswordReset(
 
   try {
     const emailBlindIndex = createEmailBlindIndex(validatedFields.data.email);
-    const data = await db.query.users.findMany({
-      where: eq(users.emailBlindIndex, emailBlindIndex),
-      columns: {
-        id: true,
-        emailEncrypted: true,
-      },
-    });
+    const data = await db
+      .select({
+        id: users.id,
+        emailEncrypted: users.emailEncrypted,
+      })
+      .from(users)
+      .where(eq(users.emailBlindIndex, emailBlindIndex));
 
     const user = data[0];
     if (user) {
@@ -260,10 +260,13 @@ export async function requestPasswordReset(
       const tokenHash = hashResetToken(rawToken);
       const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
-      const existingToken = await db.query.passwordResetTokens.findFirst({
-        where: eq(passwordResetTokens.userId, user.id),
-        columns: { id: true },
-      });
+      const [existingToken] = await db
+        .select({
+          id: passwordResetTokens.id,
+        })
+        .from(passwordResetTokens)
+        .where(eq(passwordResetTokens.userId, user.id))
+        .limit(1);
 
       if (existingToken) {
         await db
@@ -335,17 +338,19 @@ export async function resetPassword(
   const now = new Date();
 
   try {
-    const tokens = await db.query.passwordResetTokens.findMany({
-      where: and(
-        eq(passwordResetTokens.tokenHash, tokenHash),
-        isNull(passwordResetTokens.usedAt),
-        gt(passwordResetTokens.expiresAt, now),
-      ),
-      columns: {
-        id: true,
-        userId: true,
-      },
-    });
+    const tokens = await db
+      .select({
+        id: passwordResetTokens.id,
+        userId: passwordResetTokens.userId,
+      })
+      .from(passwordResetTokens)
+      .where(
+        and(
+          eq(passwordResetTokens.tokenHash, tokenHash),
+          isNull(passwordResetTokens.usedAt),
+          gt(passwordResetTokens.expiresAt, now),
+        ),
+      );
 
     const resetToken = tokens[0];
     if (!resetToken) {

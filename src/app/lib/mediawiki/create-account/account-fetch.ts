@@ -84,7 +84,7 @@ export async function assertLeaseTokenActiveInTx(
 //Resultado confirmado com api/test-db-clock
 export const postgresClock: LockClock = {
   async nowMs(): Promise<number> {
-    const result = await db.transaction(async (tx) => {
+    const rawResult = await db.transaction(async (tx) => {
       await tx.execute(
         sql`SELECT set_config(
           'statement_timeout',
@@ -93,12 +93,16 @@ export const postgresClock: LockClock = {
         )`,
       );
 
-      return tx.execute(
+      return tx.execute<{ now_ms: string | number }>(
         sql`SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS now_ms`,
       );
     });
 
-    const parsed = Number(result.rows[0]?.now_ms);
+    const firstRow = Array.isArray(rawResult)
+      ? rawResult[0]
+      : (rawResult as { rows?: Array<{ now_ms?: string | number }> }).rows?.[0];
+
+    const parsed = Number(firstRow?.now_ms);
 
     if (!Number.isFinite(parsed)) {
       throw new Error("Horário inválido retornado pelo PostgreSQL.");

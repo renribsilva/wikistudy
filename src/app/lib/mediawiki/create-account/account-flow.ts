@@ -113,10 +113,15 @@ export async function executeCreateAccountFlow(
 
     const existingAccount = await runWithLease(
       lease,
-      () =>
-        db.query.mediawikiAccounts.findFirst({
-          where: eq(mediawikiAccounts.userId, userId),
-        }),
+      async () => {
+        const [account] = await db
+          .select()
+          .from(mediawikiAccounts)
+          .where(eq(mediawikiAccounts.userId, userId))
+          .limit(1);
+
+        return account;
+      },
       { confirmDbAfter: true },
     );
 
@@ -336,10 +341,15 @@ export async function executeCreateAccountFlow(
 
     const pendingAccount = await runWithLease(
       lease,
-      () =>
-        db.query.mediawikiAccountPending.findFirst({
-          where: eq(mediawikiAccountPending.userId, userId),
-        }),
+      async () => {
+        const [pending] = await db
+          .select()
+          .from(mediawikiAccountPending)
+          .where(eq(mediawikiAccountPending.userId, userId))
+          .limit(1);
+
+        return pending;
+      },
       { confirmDbAfter: true },
     );
 
