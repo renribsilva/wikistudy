@@ -62,21 +62,6 @@
   gap: 0.5rem;
 }
 
-.theme_selector_spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 9999px;
-  animation: theme-selector-spin 0.7s linear infinite;
-}
-
-@keyframes theme-selector-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .theme_selector_swatches {
   display: flex;
   flex-direction: row;

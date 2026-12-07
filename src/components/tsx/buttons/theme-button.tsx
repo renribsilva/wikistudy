@@ -3,9 +3,9 @@
 import { useTheme } from "next-themes";
 import styles from "./buttons.module.css";
 import clsx from "clsx";
-import System from "@/components/svg/system";
-import Light from "@/components/svg/light";
-import Dark from "@/components/svg/dark";
+import System from "@/components/svg/theme/system";
+import Light from "@/components/svg/theme/light";
+import Dark from "@/components/svg/theme/dark";
 import { useSyncExternalStore } from "react";
 
 interface ThemeProps {

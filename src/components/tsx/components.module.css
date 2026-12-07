@@ -18,11 +18,25 @@
   width: 100%;
   margin: 0 auto;
   display: flex;
-  flex-direction: column;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 12px 20px;
+  justify-content: space-between;
+}
+
+@media (min-width: 720px) and (max-width: 900px) {
+  .footer_inner {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 720px) {
+  .footer_inner {
+    width: 100%;
+    flex-direction: column;
+    gap: 5px;
+  }
 }
 
 .footer_meta {
@@ -74,11 +88,4 @@
   justify-content: center;
   gap: 8px;
   flex-shrink: 0;
-}
-
-@media (max-width: 720px) {
-  .footer_inner {
-    justify-content: center;
-    text-align: center;
-  }
 }

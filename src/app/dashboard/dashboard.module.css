@@ -11,7 +11,7 @@
 }
 
 .layout_sidebar {
-  width: 250px;
+  width: 270px;
   height: calc(100svh);
   box-sizing: border-box;
   position: fixed;

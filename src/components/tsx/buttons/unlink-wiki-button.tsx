@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./buttons.module.css";
 import { DisconnectResult } from "@/app/lib/mediawiki/manage-account/classes-types";
-import PrimaryButton from "./primary-button";
+import PrimaryButton from "../primary/primary-button";
+import ButtonSpinner from "./button-spiner";
 
 type DisconnectWikiAccountButtonProps = {
   mwUsername?: string | null;
@@ -146,9 +147,7 @@ export function DisconnectWikiAccountButton({
             aria-label={`Reativar conta de edição (${normalizedUsername})`}
             className={styles.reactivate_btn}
           >
-            {isReactivating && (
-              <span className={styles.button_spinner} aria-hidden="true" />
-            )}
+            {isReactivating && <ButtonSpinner />}
             <span>
               {isReactivating ? "Reativando..." : "Reativar conta de edição"}
             </span>
@@ -163,9 +162,7 @@ export function DisconnectWikiAccountButton({
             aria-label={`Desvincular conta de edição (${normalizedUsername})`}
             className={styles.activate_btn}
           >
-            {isDisconnecting && (
-              <span className={styles.button_spinner} aria-hidden="true" />
-            )}
+            {isDisconnecting && <ButtonSpinner />}
             <span>
               {isDisconnecting
                 ? "Desvinculando..."

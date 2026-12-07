@@ -312,37 +312,6 @@
 /***************COLAB BUTTON**************/
 /*****************************************/
 
-@keyframes colabPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0
-      color-mix(in srgb, var(--accent, currentColor) 28%, transparent);
-    transform: translateY(0);
-  }
-  50% {
-    box-shadow: 0 0 0 6px
-      color-mix(in srgb, var(--accent, currentColor) 0%, transparent);
-    transform: translateY(-1px);
-  }
-}
-
-@keyframes colabSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.button_spinner {
-  display: inline-block;
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: colabSpin 0.8s linear infinite;
-}
-
 .colab_button_wrapper {
   display: flex;
   flex-direction: row;
@@ -468,30 +437,26 @@
 }
 
 /*******************************************/
-/***************PRIMARY BUTTON**************/
+/***************BUTTON SPINNER**************/
 /*******************************************/
 
-.primary_button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--background-primary);
-  background-color: var(--text-primary);
-  border: none;
-  text-decoration: none;
-  cursor: pointer;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+.button_spinner_wrapper {
+  padding-inline: 5px;
 }
 
-.primary_button:hover {
-  background-color: color-mix(in srgb, var(--text-primary) 85%, transparent);
+.button_spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: button-spinner-rotate 0.65s linear infinite;
 }
 
-.primary_button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+@keyframes button-spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
 }

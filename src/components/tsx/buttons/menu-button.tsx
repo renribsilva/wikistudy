@@ -2,8 +2,8 @@
 
 import { useSidebar } from "@/providers/sidebar-provider";
 import styles from "./buttons.module.css";
-import LeftPanelOpen from "@/components/svg/leftpanel-open";
-import DockToRight from "@/components/svg/dock-to-right";
+import LeftPanelOpen from "@/components/svg/sidebar/leftpanel-open";
+import DockToRight from "@/components/svg/sidebar/dock-to-right";
 
 function MenuButton() {
   const { toggleHeaderSidebar } = useSidebar();

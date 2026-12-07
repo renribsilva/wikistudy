@@ -34,7 +34,7 @@
   z-index: 1200;
   background-color: var(--background-primary);
   border-right: 1px solid var(--border-button);
-  width: 250px;
+  width: 270px;
   height: 100%;
   padding: 10px;
   padding-top: 0;
@@ -62,7 +62,7 @@
   }
 
   .sidebar_container.sidebar_expanded {
-    width: 250px;
+    width: 270px;
   }
 }
 
@@ -82,7 +82,7 @@
   }
 
   .sidebar_container.sidebar_mobile_open {
-    width: 250px;
+    width: 270px;
     padding-inline: 10px;
     border-right-width: 1px;
     visibility: visible;
@@ -401,7 +401,7 @@
   border: 0;
   border-radius: 8px;
   background-color: transparent;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font: inherit;
   font-size: 14px;
   text-align: left;
@@ -412,6 +412,14 @@
 
 .dropdown_list_button:hover {
   background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  color: var(--text-primary);
+}
+
+.dropdown_theme_row,
+.dropdown_theme_row:hover {
+  background-color: transparent;
+  cursor: default;
+  color: var(--text-secondary);
 }
 
 .dropdown_list_icon {
@@ -419,11 +427,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--text-secondary);
 }
 
-.dropdown_list_button:hover .dropdown_list_icon {
-  color: var(--text-primary);
+.dropdown_list_icon:hover {
+  color: var(--text-primary) !important;
 }
 
 .dropdown_divider {
@@ -447,10 +454,6 @@
   width: 100%;
 }
 
-.dropdown_logout_form .dropdown_list_button {
-  color: var(--text-primary);
-}
-
 /****************************************************/
 /*******************SIDEBAR MAIN*********************/
 /****************************************************/
@@ -461,8 +464,8 @@
   z-index: 1;
   overflow-y: auto;
   position: relative;
-  margin-left: 250px;
-  width: calc(100% - 250px);
+  margin-left: 270px;
+  width: calc(100% - 270px);
   min-height: calc(100svh - 60px);
   display: flex;
   flex-direction: column;
@@ -481,8 +484,8 @@
   }
 
   .layout_main.layout_main_expanded {
-    margin-left: 250px;
-    width: calc(100% - 250px);
+    margin-left: 270px;
+    width: calc(100% - 270px);
   }
 }
 

@@ -4,9 +4,11 @@ import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signup } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
-import { PasswordInput } from "./password-input";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
-import SubmitButton from "@/components/tsx/buttons/submit-button";
+import PrimaryInput from "@/components/tsx/primary/primary-input";
+import PrimaryButton from "@/components/tsx/primary/primary-button";
+import { PasswordInput } from "./password-input";
+import ButtonSpinner from "../buttons/button-spiner";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_denied: "O login com Google foi cancelado.",
@@ -34,7 +36,7 @@ export default function SignupForm() {
         </p>
       )}
 
-      <GoogleSignInButton style={{ width: "400px", maxWidth: "100%" }} />
+      <GoogleSignInButton />
 
       <div className={styles.oauth_divider}>
         <span>ou</span>
@@ -45,11 +47,13 @@ export default function SignupForm() {
           <label htmlFor="name" className={styles.field_label}>
             Nome
           </label>
-          <input
+          <PrimaryInput
             id="name"
             name="name"
+            type="text"
             autoComplete="name"
             placeholder="Seu nome"
+            disabled={pending}
             className={styles.field_input}
           />
           {state?.errors?.name && (
@@ -61,12 +65,13 @@ export default function SignupForm() {
           <label htmlFor="email" className={styles.field_label}>
             E-mail
           </label>
-          <input
+          <PrimaryInput
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             placeholder="seu@email.com"
+            disabled={pending}
             className={styles.field_input}
           />
           {state?.errors?.email && (
@@ -82,6 +87,7 @@ export default function SignupForm() {
             id="password"
             name="password"
             autoComplete="new-password"
+            disabled={pending}
             wrapperClassName={styles.password_wrapper}
             inputClassName={styles.field_input}
             toggleClassName={styles.password_toggle}
@@ -100,12 +106,15 @@ export default function SignupForm() {
 
         {state?.message && <p className={styles.form_alert}>{state.message}</p>}
 
-        <SubmitButton
-          pending={pending}
-          label="Cadastrar"
-          pendingLabel="Cadastrando..."
+        <PrimaryButton
+          type="submit"
+          disabled={pending}
+          aria-busy={pending}
           className={styles.submit_button}
-        />
+        >
+          {pending && <ButtonSpinner />}
+          <span>{pending ? "Cadastrando..." : "Cadastrar"}</span>
+        </PrimaryButton>
       </form>
     </div>
   );

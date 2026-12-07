@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import type { FlowResult } from "@/app/lib/mediawiki/classes-types";
 import styles from "./buttons.module.css";
-import PrimaryButton from "./primary-button";
+import PrimaryButton from "../primary/primary-button";
+import ButtonSpinner from "./button-spiner";
 
 type CreateAccountResponse = FlowResult["body"];
 
@@ -287,9 +288,7 @@ export function CreateWikiAccountButton({
           aria-busy={loading}
           className={styles.colab_button_button}
         >
-          {loading && (
-            <span className={styles.button_spinner} aria-hidden="true" />
-          )}
+          {loading && <ButtonSpinner />}
 
           <span>{buttonLabel}</span>
         </PrimaryButton>

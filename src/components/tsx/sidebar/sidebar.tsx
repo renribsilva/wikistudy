@@ -3,16 +3,16 @@
 import { useSyncExternalStore } from "react";
 import styles from "./sidebar.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
-import LeftPanelClose from "@/components/svg/leftpanel-close";
-import LeftPanelOpen from "@/components/svg/leftpanel-open";
+import LeftPanelClose from "@/components/svg/sidebar/leftpanel-close";
+import LeftPanelOpen from "@/components/svg/sidebar/leftpanel-open";
 import Link from "next/link";
 import { useUser } from "@/providers/user-provider";
 import DropdownProfile from "./dropdown-profile";
-import Login from "@/components/svg/login";
+import Login from "@/components/svg/sidebar/login";
 import HomeButton from "../buttons/home-button";
 import Theme from "../buttons/theme-button";
-import AuthPrimaryLink from "../links/auth-link";
-import DockToRight from "@/components/svg/dock-to-right";
+import PrimaryAuthLink from "../primary/primary-link";
+import DockToRight from "@/components/svg/sidebar/dock-to-right";
 
 function AppSidebar() {
   const {
@@ -154,13 +154,13 @@ function AppSidebar() {
             </div>
 
             <div className={styles.sidebar_guest_cta_expanded}>
-              <AuthPrimaryLink
+              <PrimaryAuthLink
                 href="/login"
                 className={styles.sidebar_guest_login_btn}
                 onClick={handleAuthLinkClick}
               >
                 <span>Entrar</span>
-              </AuthPrimaryLink>
+              </PrimaryAuthLink>
             </div>
 
             <div className={styles.sidebar_guest_cta_compact}>

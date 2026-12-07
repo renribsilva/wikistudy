@@ -1,13 +1,16 @@
 "use client";
 
 import { Suspense, useActionState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { login } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
-import SubmitButton from "@/components/tsx/buttons/submit-button";
+import PrimaryInput from "@/components/tsx/primary/primary-input";
+import PrimaryButton from "@/components/tsx/primary/primary-button";
+import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
 import { PasswordInput } from "@/components/tsx/login/password-input";
+import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
+import LegalNotice from "@/components/tsx/login/legal-notice";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_denied: "O login com Google foi cancelado.",
@@ -38,7 +41,7 @@ function LoginContent() {
           </p>
         )}
 
-        <GoogleSignInButton className={styles.google_button} />
+        <GoogleSignInButton />
 
         <div className={styles.oauth_divider}>
           <span>ou</span>
@@ -49,12 +52,13 @@ function LoginContent() {
             <label htmlFor="email" className={styles.field_label}>
               E-mail
             </label>
-            <input
+            <PrimaryInput
               id="email"
               name="email"
               type="email"
               autoComplete="username"
               required
+              disabled={pending}
               className={styles.field_input}
             />
             {state?.errors?.email && (
@@ -70,46 +74,39 @@ function LoginContent() {
               id="password"
               name="password"
               autoComplete="current-password"
+              disabled={pending}
               wrapperClassName={styles.password_wrapper}
-              inputClassName={`${styles.field_input}`}
+              inputClassName={styles.field_input}
               toggleClassName={styles.password_toggle}
             />
             {state?.errors?.password && (
               <p className={styles.field_error}>{state.errors.password[0]}</p>
             )}
-            <Link href="/forgot-password" className={styles.forgot_link}>
+            <PrimaryInnerLink
+              href="/forgot-password"
+              className={styles.forgot_link}
+            >
               Esqueceu a senha?
-            </Link>
+            </PrimaryInnerLink>
           </div>
 
           {state?.message && (
             <p className={styles.form_alert}>{state.message}</p>
           )}
-          <SubmitButton
-            pending={pending}
-            label="Entrar"
-            pendingLabel="Entrando..."
+          <PrimaryButton
+            type="submit"
+            disabled={pending}
+            aria-busy={pending}
             className={styles.submit_button}
-          />
+          >
+            {pending && <ButtonSpinner />}
+            <span>{pending ? "Entrando..." : "Entrar"}</span>
+          </PrimaryButton>
         </form>
-
-        <p className={styles.legal_notice}>
-          Ao continuar, concordas com os nossos{" "}
-          <Link href="/tos" className={styles.legal_link}>
-            Termos de Serviço
-          </Link>
-          ,{" "}
-          <Link href="/privacy" className={styles.legal_link}>
-            Política de Privacidade
-          </Link>{" "}
-          e{" "}
-          <Link href="/cookies" className={styles.legal_link}>
-            Uso de cookies
-          </Link>
-          .
-        </p>
+        <LegalNotice />
         <p className={styles.signup_prompt}>
-          Ainda não tem conta? <Link href="/signup">Criar conta</Link>
+          Ainda não tem conta?{" "}
+          <PrimaryInnerLink href="/signup">Criar conta</PrimaryInnerLink>
         </p>
       </div>
     </div>

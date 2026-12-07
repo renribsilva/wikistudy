@@ -8,7 +8,8 @@ import {
   OptionalTheme,
   THEME_CONFIG,
 } from "@/app/lib/themes/themes-config";
-import PrimaryButton from "../buttons/primary-button";
+import PrimaryButton from "../primary/primary-button";
+import ButtonSpinner from "../buttons/button-spiner";
 
 interface SaveThemeResult {
   ok: boolean;
@@ -155,10 +156,7 @@ export function ThemeSelectorCard({
                 >
                   {isThisSaving ? (
                     <>
-                      <span
-                        className={styles.theme_selector_spinner}
-                        aria-hidden="true"
-                      />
+                      <ButtonSpinner />
                       <span>Aguarde...</span>
                     </>
                   ) : (

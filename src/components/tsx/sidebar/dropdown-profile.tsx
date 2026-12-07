@@ -6,12 +6,12 @@ import { logout } from "@/app/lib/session/actions";
 import Link from "next/link";
 import { useSidebar } from "@/providers/sidebar-provider";
 import { AvatarFace } from "../settings/face-index";
-import Logout from "@/components/svg/logout";
+import Logout from "@/components/svg/sidebar/logout";
 import Home from "@/components/svg/home";
 import Theme from "../buttons/theme-button";
-import Palette from "@/components/svg/palette";
-import Public from "@/components/svg/public";
-import Settings from "@/components/svg/settings";
+import Palette from "@/components/svg/sidebar/palette";
+import Code from "@/components/svg/sidebar/code";
+import Settings from "@/components/svg/sidebar/settings";
 
 interface DropdownProfileProps {
   isAuthenticated?: boolean;
@@ -132,11 +132,13 @@ function DropdownProfile({
                   >
                     <div>Seja um colaborador</div>
                     <div className={styles.dropdown_list_icon}>
-                      <Public width="20px" height="20px" />
+                      <Code width="20px" height="20px" />
                     </div>
                   </Link>
                 )}
-                <div className={styles.dropdown_list_button}>
+                <div
+                  className={`${styles.dropdown_list_button} ${styles.dropdown_theme_row}`}
+                >
                   <div>Tema</div>
                   <div>
                     <Theme compact />

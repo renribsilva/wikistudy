@@ -4,7 +4,7 @@ import styles from "./header.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
 import MenuButton from "../buttons/menu-button";
-import AuthPrimaryLink from "../links/auth-link";
+import PrimaryAuthLink from "../primary/primary-link";
 
 function AppHeader() {
   const { isMobile, isExpanded } = useSidebar();
@@ -34,13 +34,13 @@ function AppHeader() {
       <div className={styles.appheader_actions}>
         {!isAuthenticated && (
           <>
-            <AuthPrimaryLink
+            <PrimaryAuthLink
               href="/login"
               className={styles.appheader_login_btn}
             >
               Entrar
-            </AuthPrimaryLink>
-            <AuthPrimaryLink href="/signup">Criar conta</AuthPrimaryLink>
+            </PrimaryAuthLink>
+            <PrimaryAuthLink href="/signup">Criar conta</PrimaryAuthLink>
           </>
         )}
       </div>

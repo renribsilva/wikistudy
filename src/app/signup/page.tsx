@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import SignupForm from "@/components/tsx/login/signup-form";
 import styles from "./signup.module.css";
+import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
+import LegalNotice from "@/components/tsx/login/legal-notice";
 
 export default function SignupPage() {
   return (
@@ -11,23 +12,10 @@ export default function SignupPage() {
         <Suspense>
           <SignupForm />
         </Suspense>
-        <p className={styles.legal_notice}>
-          Ao continuar, concordas com os nossos{" "}
-          <Link href="/tos" className={styles.legal_link}>
-            Termos de Serviço
-          </Link>
-          ,{" "}
-          <Link href="/privacy" className={styles.legal_link}>
-            Política de Privacidade
-          </Link>{" "}
-          e{" "}
-          <Link href="/cookies" className={styles.legal_link}>
-            Uso de cookies
-          </Link>
-          .
-        </p>
+        <LegalNotice />
         <p className={styles.login_prompt}>
-          Já tem conta? <Link href="/login">Entrar</Link>
+          Já tem conta?{" "}
+          <PrimaryInnerLink href="/login">Entrar</PrimaryInnerLink>
         </p>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import styles from "./links.module.css";
+import styles from "./primary.module.css";
 import type { ReactNode, MouseEventHandler } from "react";
 
 type AuthPrimaryLinkProps = {
@@ -9,7 +9,7 @@ type AuthPrimaryLinkProps = {
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 };
 
-function AuthPrimaryLink({
+function PrimaryAuthLink({
   href,
   children,
   className,
@@ -18,7 +18,7 @@ function AuthPrimaryLink({
   return (
     <Link
       href={href}
-      className={`${styles.auth_primary_link} ${className ?? ""}`}
+      className={`${styles.primary_link} ${className ?? ""}`}
       onClick={onClick}
     >
       {children}
@@ -26,4 +26,4 @@ function AuthPrimaryLink({
   );
 }
 
-export default AuthPrimaryLink;
+export default PrimaryAuthLink;
