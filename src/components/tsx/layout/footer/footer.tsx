@@ -14,6 +14,7 @@ interface FooterProps {
   cookiesHref?: string;
   showHome?: boolean;
   showTheme?: boolean;
+  className?: string;
 }
 
 export function Footer({
@@ -23,6 +24,7 @@ export function Footer({
   cookiesHref = "/cookies",
   showHome = false,
   showTheme = false,
+  className = "",
 }: FooterProps) {
   const [currentYear] = useState(() => new Date().getFullYear());
   const hasActions = showHome || showTheme;
@@ -30,7 +32,7 @@ export function Footer({
 
   return (
     <footer
-      className={styles.footer_container}
+      className={`${styles.footer_container} ${className ?? ""}`}
       aria-label="Rodapé institucional"
     >
       <div className={styles.footer_inner}>

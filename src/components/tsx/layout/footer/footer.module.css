@@ -20,15 +20,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 5px;
+}
+
+.footer_inner {
+  justify-content: var(--footer-justify, center);
 }
 
 @media (min-width: 720px) and (max-width: 900px) {
   .footer_inner {
     width: 100%;
     flex-direction: row;
-    justify-content: space-between;
+    --footer-justify: space-between;
   }
 }
 

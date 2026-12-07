@@ -53,3 +53,7 @@
   padding: 20px;
   flex: 1 0 auto;
 }
+
+.dashboard_footer {
+  --footer-justify: space-between;
+}
