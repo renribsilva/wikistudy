@@ -183,7 +183,7 @@ export async function executeMediaWikiAccountCreation(
 
         if (priorAuthCheck.ok) {
           console.info(
-            `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+            `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e permissões antes da reconciliação:`,
             {
               userId,
               username: persistedUsername,
@@ -236,7 +236,7 @@ export async function executeMediaWikiAccountCreation(
 
         if (currentAuthCheck.ok) {
           console.info(
-            `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+            `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e permissões antes da reconciliação:`,
             {
               userId,
               username: requestedUsername,
@@ -750,19 +750,19 @@ export async function executeMediaWikiAccountCreation(
         "executeMediaWikiAccountCreation",
       ));
 
-    const sysopGrant = await runWithLease(
+    const userPermissionGrant = await runWithLease(
       lease,
       () => grantSysopGroupToColab(resolvedUsername, cookieJar, lease.signal),
       { confirmDbBefore: true, confirmDbAfter: true },
     );
 
-    if (sysopGrant.ok === false) {
+    if (userPermissionGrant.ok === false) {
       return {
         ok: false,
         stage: "login",
         failure: "rejected",
         status: 502,
-        error: sysopGrant.error,
+        error: userPermissionGrant.error,
       };
     }
 
