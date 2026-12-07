@@ -9,7 +9,7 @@ import {
   THEME_CONFIG,
 } from "@/app/lib/themes/themes-config";
 import PrimaryButton from "../../buttons/primary/primary-button";
-import ButtonSpinner from "../../buttons/button-spiner";
+import ButtonSpinner from "../../snacks/button-spiner";
 
 interface SaveThemeResult {
   ok: boolean;
@@ -145,24 +145,21 @@ export function ThemeSelectorCard({
                   {config.description}
                 </p>
               </div>
-
-              <div className={styles.theme_selector_actions}>
-                <PrimaryButton
-                  type="button"
-                  disabled={Boolean(savingTheme)}
-                  aria-pressed={isActive}
-                  onClick={() => handleToggle(item)}
-                >
-                  {isThisSaving ? (
-                    <>
-                      <ButtonSpinner />
-                      <span>Aguarde...</span>
-                    </>
-                  ) : (
-                    <span>{isActive ? "Desativar" : "Ativar"}</span>
-                  )}
-                </PrimaryButton>
-              </div>
+              <PrimaryButton
+                type="button"
+                disabled={Boolean(savingTheme)}
+                aria-pressed={isActive}
+                onClick={() => handleToggle(item)}
+              >
+                {isThisSaving ? (
+                  <>
+                    <ButtonSpinner />
+                    <span>Aguarde...</span>
+                  </>
+                ) : (
+                  <span>{isActive ? "Desativar" : "Ativar"}</span>
+                )}
+              </PrimaryButton>
             </div>
             <div
               className={styles.theme_selector_swatches}

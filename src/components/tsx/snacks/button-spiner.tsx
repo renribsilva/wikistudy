@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./buttons.module.css";
+import styles from "./snacks.module.css";
 
 export type ButtonSpinnerProps = {
   className?: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import styles from "./copy-box.module.css";
+import styles from "./snacks.module.css";
 import ContentCopy from "@/components/svg/inputs/content-copy";
 import Check from "@/components/svg/inputs/check";
 

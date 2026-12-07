@@ -6,7 +6,7 @@ import {
   mediawikiAccounts,
 } from "@/app/lib/database/schema";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
-import { CopyAccountId } from "@/components/tsx/copy-box/copy-box";
+import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
 import styles from "./colab.module.css";
 import { WikiAuthCardSection } from "@/components/tsx/routes/colab/wiki-auth-section";
 

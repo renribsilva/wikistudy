@@ -5,7 +5,7 @@ import { resetPassword } from "@/app/lib/auth/actions";
 import type { FormState } from "@/app/lib/auth/definitions";
 import styles from "./reset.module.css";
 import { PasswordInput } from "@/components/tsx/routes/login-signup/password-input";
-import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
+import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
 

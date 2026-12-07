@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./buttons.module.css";
 import { DisconnectResult } from "@/app/lib/mediawiki/manage-account/classes-types";
-import ButtonSpinner from "./button-spiner";
+import ButtonSpinner from "../snacks/button-spiner";
 import PrimaryButton from "./primary/primary-button";
 
 type DisconnectWikiAccountButtonProps = {

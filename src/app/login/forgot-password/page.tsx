@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { requestPasswordReset } from "@/app/lib/auth/actions";
 import type { FormState } from "@/app/lib/auth/definitions";
 import styles from "./forgot.module.css";
-import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
+import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";

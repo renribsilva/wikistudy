@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import type { FlowResult } from "@/app/lib/mediawiki/classes-types";
 import styles from "./buttons.module.css";
-import ButtonSpinner from "./button-spiner";
+import ButtonSpinner from "../snacks/button-spiner";
 import PrimaryButton from "./primary/primary-button";
 
 type CreateAccountResponse = FlowResult["body"];

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import styles from "./settings.module.css";
 import PrimaryInput from "../../buttons/primary/primary-input";
 import PrimaryButton from "../../buttons/primary/primary-button";
-import ButtonSpinner from "../../buttons/button-spiner";
+import ButtonSpinner from "../../snacks/button-spiner";
 
 interface NameFormCardProps {
   initialName?: string | null;

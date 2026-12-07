@@ -6,7 +6,7 @@ import { login } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
 import { PasswordInput } from "@/components/tsx/routes/login-signup/password-input";
-import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
+import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import LegalNotice from "@/components/tsx/routes/login-signup/legal-notice";
 import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";

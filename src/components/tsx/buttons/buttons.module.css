@@ -377,28 +377,3 @@
     width: 100%;
   }
 }
-
-/*******************************************/
-/***************BUTTON SPINNER**************/
-/*******************************************/
-
-.button_spinner_wrapper {
-  padding-inline: 5px;
-}
-
-.button_spinner {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  display: inline-block;
-  flex-shrink: 0;
-  animation: button-spinner-rotate 0.65s linear infinite;
-}
-
-@keyframes button-spinner-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
