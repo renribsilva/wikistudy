@@ -1,5 +1,3 @@
-"use server";
-
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
@@ -7,7 +5,7 @@ import type { UserRole } from "@/app/lib/database/schema";
 import { SessionPayload } from "./definitions";
 
 /** Nome do cookie HTTP-only que armazena o token JWT de sessão. */
-const SESSION_COOKIE_NAME = "session";
+export const SESSION_COOKIE_NAME = "session";
 
 /** Tempo de validade criptográfica do token JWT (`24h`). */
 const SESSION_EXPIRATION = "24h";
@@ -92,6 +90,10 @@ export async function decrypt(
       return null;
     }
 
+    if (typeof payload.sv !== "number" || !Number.isInteger(payload.sv)) {
+      return null;
+    }
+
     return payload as SessionPayload;
   } catch {
     return null;
@@ -104,6 +106,8 @@ export async function decrypt(
  *
  * @param userId - Identificador único do usuário autenticado
  * (UUIDv7 em `string`).
+ * @param sessionVersion - Valor atual de `users.session_version`; fica
+ * gravado no token como `sv` e é conferido pelo DAL a cada requisição.
  * @param role - Papel inicial opcional do usuário (`user`, `colab` ou `admin`)
  * embutido no token.
  *
@@ -113,10 +117,12 @@ export async function decrypt(
  */
 export async function createSession(
   userId: string,
+  sessionVersion: number,
   role?: UserRole,
 ): Promise<void> {
   const session = await encrypt({
     userId,
+    sv: sessionVersion,
     ...(role ? { role } : {}),
   });
   const cookieStore = await cookies();
@@ -151,6 +157,7 @@ export async function updateSession(nextRole?: UserRole): Promise<void | null> {
   const resolvedRole = nextRole ?? payload.role;
   const renewedSession = await encrypt({
     userId: String(payload.userId),
+    sv: payload.sv,
     ...(resolvedRole ? { role: resolvedRole } : {}),
   });
 

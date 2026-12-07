@@ -3,7 +3,7 @@
 import crypto from "crypto";
 import * as z from "zod";
 import bcrypt from "bcryptjs";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/app/lib/database/db";
 import { passwordResetTokens, users } from "@/app/lib/database/schema";
@@ -88,7 +88,7 @@ export async function signup(
   const password = validatedFields.data.password;
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  let user: { id: string } | undefined;
+  let user: { id: string; sessionVersion: number } | undefined;
 
   // 3. Insere o usuário na tabela `users` tratando violação de
   // unicidade (código Postgres 23505)
@@ -101,7 +101,7 @@ export async function signup(
         emailEncrypted,
         password: hashedPassword,
       })
-      .returning({ id: users.id });
+      .returning({ id: users.id, sessionVersion: users.sessionVersion });
 
     user = data[0];
   } catch (error: unknown) {
@@ -128,7 +128,7 @@ export async function signup(
   }
 
   // 4. Cria a sessão do usuário recém-cadastrado (ID UUIDv7)
-  await createSession(user.id);
+  await createSession(user.id, user.sessionVersion);
 
   // 5. Redireciona para a área autenticada (chamado fora do
   // try/catch pois lança erro interno do Next.js)
@@ -175,6 +175,7 @@ export async function login(
       .select({
         id: users.id,
         password: users.password,
+        sessionVersion: users.sessionVersion,
       })
       .from(users)
       .where(eq(users.emailBlindIndex, emailBlindIndex));
@@ -201,7 +202,7 @@ export async function login(
     }
 
     // 4. Cria a sessão do usuário autenticado (ID UUIDv7)
-    await createSession(user.id);
+    await createSession(user.id, user.sessionVersion);
   } catch {
     return {
       message: "Ocorreu um erro ao tentar entrar.",
@@ -363,7 +364,12 @@ export async function resetPassword(
 
     await db
       .update(users)
-      .set({ password: hashedPassword })
+      .set({
+        password: hashedPassword,
+        // Invalida todas as sessões abertas: quem redefine a senha pode
+        // estar justamente recuperando uma conta comprometida.
+        sessionVersion: sql`${users.sessionVersion} + 1`,
+      })
       .where(eq(users.id, resetToken.userId));
 
     await db

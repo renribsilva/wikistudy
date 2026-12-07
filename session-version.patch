@@ -1,0 +1,473 @@
+diff --git a/src/app/api/auth/google/callback/route.ts b/src/app/api/auth/google/callback/route.ts
+index ed0b93a..6d8be83 100644
+--- a/src/app/api/auth/google/callback/route.ts
++++ b/src/app/api/auth/google/callback/route.ts
+@@ -109,14 +109,14 @@ export async function GET(req: NextRequest) {
+     const displayName = profile.name?.trim() || normalizedEmail.split("@")[0];
+ 
+     const existing = await db
+-      .select({ id: users.id })
++      .select({ id: users.id, sessionVersion: users.sessionVersion })
+       .from(users)
+       .where(eq(users.emailBlindIndex, emailBlindIndex))
+       .limit(1);
+ 
+-    let userId = existing[0]?.id;
++    let sessionUser = existing[0];
+ 
+-    if (!userId) {
++    if (!sessionUser) {
+       const inserted = await db
+         .insert(users)
+         .values({
+@@ -125,16 +125,16 @@ export async function GET(req: NextRequest) {
+           emailEncrypted,
+           password: null,
+         })
+-        .returning({ id: users.id });
++        .returning({ id: users.id, sessionVersion: users.sessionVersion });
+ 
+-      userId = inserted[0]?.id;
++      sessionUser = inserted[0];
+     }
+ 
+-    if (!userId) {
++    if (!sessionUser) {
+       return redirectToLogin(origin, "user_create_failed");
+     }
+ 
+-    await createSession(String(userId));
++    await createSession(String(sessionUser.id), sessionUser.sessionVersion);
+ 
+     const dashboardUrl = new URL("/dashboard", origin);
+     const res = NextResponse.redirect(dashboardUrl);
+diff --git a/src/app/api/auth/session-expired/route.ts b/src/app/api/auth/session-expired/route.ts
+new file mode 100644
+index 0000000..3a38cb9
+--- /dev/null
++++ b/src/app/api/auth/session-expired/route.ts
+@@ -0,0 +1,41 @@
++import { eq } from "drizzle-orm";
++import { NextRequest, NextResponse } from "next/server";
++import { db } from "@/app/lib/database/db";
++import { users } from "@/app/lib/database/schema";
++import {
++  decrypt,
++  SESSION_COOKIE_NAME,
++} from "@/app/lib/session/session-cryto";
++
++/**
++ * Apaga o cookie de uma sessão revogada e redireciona para `/login`.
++ *
++ * O DAL redireciona para cá quando o JWT é válido mas a `session_version`
++ * no banco mudou (ou o usuário não existe mais). Server Components não
++ * podem apagar cookies, por isso a limpeza acontece neste Route Handler.
++ *
++ * @remarks
++ * A rota confere de novo a sessão antes de apagar o cookie: uma sessão
++ * ainda válida é mandada para `/dashboard` sem ser apagada. Assim, um link
++ * externo para esta URL não consegue deslogar ninguém.
++ */
++export async function GET(req: NextRequest) {
++  const origin = req.nextUrl.origin;
++  const session = await decrypt(req.cookies.get(SESSION_COOKIE_NAME)?.value);
++
++  if (session) {
++    const [row] = await db
++      .select({ sessionVersion: users.sessionVersion })
++      .from(users)
++      .where(eq(users.id, session.userId))
++      .limit(1);
++
++    if (row && row.sessionVersion === session.sv) {
++      return NextResponse.redirect(new URL("/dashboard", origin));
++    }
++  }
++
++  const res = NextResponse.redirect(new URL("/login", origin));
++  res.cookies.delete(SESSION_COOKIE_NAME);
++  return res;
++}
+diff --git a/src/app/lib/auth/actions.ts b/src/app/lib/auth/actions.ts
+index 8f7ca50..9bda775 100644
+--- a/src/app/lib/auth/actions.ts
++++ b/src/app/lib/auth/actions.ts
+@@ -3,7 +3,7 @@
+ import crypto from "crypto";
+ import * as z from "zod";
+ import bcrypt from "bcryptjs";
+-import { and, eq, gt, isNull } from "drizzle-orm";
++import { and, eq, gt, isNull, sql } from "drizzle-orm";
+ import { redirect } from "next/navigation";
+ import { db } from "@/app/lib/database/db";
+ import { passwordResetTokens, users } from "@/app/lib/database/schema";
+@@ -88,7 +88,7 @@ export async function signup(
+   const password = validatedFields.data.password;
+   const hashedPassword = await bcrypt.hash(password, 10);
+ 
+-  let user: { id: string } | undefined;
++  let user: { id: string; sessionVersion: number } | undefined;
+ 
+   // 3. Insere o usuário na tabela `users` tratando violação de
+   // unicidade (código Postgres 23505)
+@@ -101,7 +101,7 @@ export async function signup(
+         emailEncrypted,
+         password: hashedPassword,
+       })
+-      .returning({ id: users.id });
++      .returning({ id: users.id, sessionVersion: users.sessionVersion });
+ 
+     user = data[0];
+   } catch (error: unknown) {
+@@ -128,7 +128,7 @@ export async function signup(
+   }
+ 
+   // 4. Cria a sessão do usuário recém-cadastrado (ID UUIDv7)
+-  await createSession(user.id);
++  await createSession(user.id, user.sessionVersion);
+ 
+   // 5. Redireciona para a área autenticada (chamado fora do
+   // try/catch pois lança erro interno do Next.js)
+@@ -175,6 +175,7 @@ export async function login(
+       .select({
+         id: users.id,
+         password: users.password,
++        sessionVersion: users.sessionVersion,
+       })
+       .from(users)
+       .where(eq(users.emailBlindIndex, emailBlindIndex));
+@@ -201,7 +202,7 @@ export async function login(
+     }
+ 
+     // 4. Cria a sessão do usuário autenticado (ID UUIDv7)
+-    await createSession(user.id);
++    await createSession(user.id, user.sessionVersion);
+   } catch {
+     return {
+       message: "Ocorreu um erro ao tentar entrar.",
+@@ -363,7 +364,12 @@ export async function resetPassword(
+ 
+     await db
+       .update(users)
+-      .set({ password: hashedPassword })
++      .set({
++        password: hashedPassword,
++        // Invalida todas as sessões abertas: quem redefine a senha pode
++        // estar justamente recuperando uma conta comprometida.
++        sessionVersion: sql`${users.sessionVersion} + 1`,
++      })
+       .where(eq(users.id, resetToken.userId));
+ 
+     await db
+diff --git a/src/app/lib/authorization/dal.ts b/src/app/lib/authorization/dal.ts
+index 08d4ff1..d95bd5c 100644
+--- a/src/app/lib/authorization/dal.ts
++++ b/src/app/lib/authorization/dal.ts
+@@ -5,30 +5,124 @@ import { redirect } from "next/navigation";
+ import { eq } from "drizzle-orm";
+ import { db } from "@/app/lib/database/db";
+ import { users } from "@/app/lib/database/schema";
+-import { decrypt } from "@/app/lib/session/session-cryto";
++import {
++  decrypt,
++  SESSION_COOKIE_NAME,
++} from "@/app/lib/session/session-cryto";
+ import { decryptEmail } from "@/app/lib/auth/email-crypto";
+ import { userPreferences } from "@/app/lib/database/schema";
+ import { OPTIONAL_THEMES, OptionalTheme } from "../themes/themes-config";
+ 
+ /**
+- * Valida a sessão atual a partir do cookie `session` e retorna o `userId`
+- * autenticado.
++ * Rota que apaga o cookie de uma sessão revogada e redireciona para
++ * `/login`.
+  *
+- * Envolvida em `cache()` do React para deduplicar a verificação dentro da
+- * mesma requisição. Caso a sessão seja ausente ou inválida, redireciona
+- * imediatamente para `/`.
++ * Server Components não podem apagar cookies; sem essa rota, o `proxy`
++ * (que só confere a assinatura do JWT) e o DAL (que confere o banco)
++ * ficariam redirecionando um para o outro.
++ */
++export const SESSION_EXPIRED_PATH = "/api/auth/session-expired";
++
++/**
++ * Resultado da validação completa da sessão:
++ * - `anonymous`: não há cookie ou o JWT é inválido/expirado.
++ * - `revoked`: o JWT é válido, mas o usuário não existe mais ou a
++ *   `session_version` no banco é diferente da gravada no token.
++ * - `valid`: sessão válida; inclui os dados do usuário.
++ */
++type SessionState =
++  | { status: "anonymous" }
++  | { status: "revoked" }
++  | {
++      status: "valid";
++      user: Pick<
++        typeof users.$inferSelect,
++        "id" | "name" | "emailEncrypted" | "avatarFace" | "role"
++      >;
++    };
++
++/**
++ * Valida o JWT do cookie e confere, no banco, se o usuário ainda existe e
++ * se a `session_version` do token continua atual.
++ *
++ * Faz uma única consulta por requisição (`cache()`), reaproveitada por
++ * `verifySession`, `getUser` e `getOptionalUser`.
++ *
++ * @remarks
++ * Falhas de banco são propagadas (página de erro) em vez de tratar o
++ * usuário como anônimo, para não mascarar indisponibilidade.
++ */
++export const getSessionState = cache(async (): Promise<SessionState> => {
++  const cookie = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
++  const session = await decrypt(cookie);
++
++  if (!session) {
++    return { status: "anonymous" };
++  }
++
++  const [row] = await db
++    .select({
++      id: users.id,
++      name: users.name,
++      emailEncrypted: users.emailEncrypted,
++      avatarFace: users.avatarFace,
++      role: users.role,
++      sessionVersion: users.sessionVersion,
++    })
++    .from(users)
++    .where(eq(users.id, session.userId))
++    .limit(1);
++
++  if (!row || row.sessionVersion !== session.sv) {
++    return { status: "revoked" };
++  }
++
++  return {
++    status: "valid",
++    user: {
++      id: row.id,
++      name: row.name,
++      emailEncrypted: row.emailEncrypted,
++      avatarFace: row.avatarFace,
++      role: row.role,
++    },
++  };
++});
++
++/**
++ * Converte o registro do banco no objeto de usuário exposto às páginas.
++ */
++function toUserView(user: Extract<SessionState, { status: "valid" }>["user"]) {
++  return {
++    id: user.id,
++    name: user.name,
++    email: decryptEmail(user.emailEncrypted),
++    avatarFace: user.avatarFace,
++    role: user.role,
++  };
++}
++
++/**
++ * Valida a sessão atual e retorna o `userId` autenticado.
++ *
++ * - Sem sessão: redireciona para `/login`.
++ * - Sessão revogada: redireciona para `SESSION_EXPIRED_PATH`, que apaga o
++ *   cookie antes de ir para `/login`.
+  *
+  * @returns Objeto com `{ isAuth: true, userId }` para sessões válidas.
+  */
+ export const verifySession = cache(async () => {
+-  const cookie = (await cookies()).get("session")?.value;
+-  const session = await decrypt(cookie);
++  const state = await getSessionState();
+ 
+-  if (!session?.userId) {
++  if (state.status === "anonymous") {
+     redirect("/login");
+   }
+ 
+-  return { isAuth: true, userId: String(session.userId) };
++  if (state.status === "revoked") {
++    redirect(SESSION_EXPIRED_PATH);
++  }
++
++  return { isAuth: true, userId: state.user.id };
+ });
+ 
+ /**
+@@ -38,74 +132,41 @@ export const verifySession = cache(async () => {
+  * Ideal para páginas híbridas (como `/dashboard` como home) que exibem
+  * conteúdo padrão para visitantes e personalizam quando há usuário logado.
+  *
+- * @returns Dados do usuário autenticado ou `null` quando não há sessão
+- * ou não é encontrado.
++ * @remarks
++ * Uma sessão revogada também redireciona para `SESSION_EXPIRED_PATH`:
++ * se apenas retornasse `null`, o cookie continuaria no navegador e o
++ * `proxy` impediria o acesso a `/login` até o JWT expirar.
++ *
++ * @returns Dados do usuário autenticado ou `null` quando não há sessão.
+  */
+ export const getOptionalUser = cache(async () => {
+-  const cookie = (await cookies()).get("session")?.value;
+-  const session = await decrypt(cookie);
++  const state = await getSessionState();
+ 
+-  if (!session?.userId) {
++  if (state.status === "anonymous") {
+     return null;
+   }
+ 
+-  try {
+-    const data = await db
+-      .select({
+-        id: users.id,
+-        name: users.name,
+-        emailEncrypted: users.emailEncrypted,
+-        avatarFace: users.avatarFace,
+-        role: users.role,
+-      })
+-      .from(users)
+-      .where(eq(users.id, session.userId));
+-
+-    const user = data[0];
+-    if (!user) return null;
+-
+-    return {
+-      id: user.id,
+-      name: user.name,
+-      email: decryptEmail(user.emailEncrypted),
+-      avatarFace: user.avatarFace,
+-      role: user.role,
+-    };
+-  } catch {
+-    console.error("Failed to fetch user");
+-    return null;
++  if (state.status === "revoked") {
++    redirect(SESSION_EXPIRED_PATH);
+   }
++
++  return toUserView(state.user);
+ });
+ 
++/**
++ * Retorna o usuário autenticado; redireciona como `verifySession` quando
++ * não há sessão válida.
++ */
+ export const getUser = cache(async () => {
+-  const session = await verifySession();
+-
+-  try {
+-    const data = await db
+-      .select({
+-        id: users.id,
+-        name: users.name,
+-        emailEncrypted: users.emailEncrypted,
+-        avatarFace: users.avatarFace,
+-        role: users.role,
+-      })
+-      .from(users)
+-      .where(eq(users.id, session.userId));
++  await verifySession();
++  const state = await getSessionState();
+ 
+-    const user = data[0];
+-    if (!user) return null;
+-
+-    return {
+-      id: user.id,
+-      name: user.name,
+-      email: decryptEmail(user.emailEncrypted),
+-      avatarFace: user.avatarFace,
+-      role: user.role,
+-    };
+-  } catch {
+-    console.error("Failed to fetch user");
+-    return null;
++  if (state.status !== "valid") {
++    // Inalcançável: verifySession já redirecionou.
++    redirect("/login");
+   }
++
++  return toUserView(state.user);
+ });
+ 
+ /**
+diff --git a/src/app/lib/session/definitions.ts b/src/app/lib/session/definitions.ts
+index d83aab6..c93205c 100644
+--- a/src/app/lib/session/definitions.ts
++++ b/src/app/lib/session/definitions.ts
+@@ -9,4 +9,11 @@ import type { JWTPayload } from "jose";
+ export interface SessionPayload extends JWTPayload {
+   /** Identificador único do usuário autenticado (UUIDv7). */
+   userId: string;
++
++  /**
++   * Versão da sessão (`users.session_version`) no momento da emissão.
++   * Se o valor no banco for incrementado, todos os tokens com a versão
++   * anterior deixam de valer.
++   */
++  sv: number;
+ }
+diff --git a/src/app/lib/session/session-cryto.ts b/src/app/lib/session/session-cryto.ts
+index fb6b60f..70d7883 100644
+--- a/src/app/lib/session/session-cryto.ts
++++ b/src/app/lib/session/session-cryto.ts
+@@ -1,5 +1,3 @@
+-"use server";
+-
+ import "server-only";
+ import { SignJWT, jwtVerify } from "jose";
+ import { cookies } from "next/headers";
+@@ -7,7 +5,7 @@ import type { UserRole } from "@/app/lib/database/schema";
+ import { SessionPayload } from "./definitions";
+ 
+ /** Nome do cookie HTTP-only que armazena o token JWT de sessão. */
+-const SESSION_COOKIE_NAME = "session";
++export const SESSION_COOKIE_NAME = "session";
+ 
+ /** Tempo de validade criptográfica do token JWT (`24h`). */
+ const SESSION_EXPIRATION = "24h";
+@@ -92,6 +90,10 @@ export async function decrypt(
+       return null;
+     }
+ 
++    if (typeof payload.sv !== "number" || !Number.isInteger(payload.sv)) {
++      return null;
++    }
++
+     return payload as SessionPayload;
+   } catch {
+     return null;
+@@ -104,6 +106,8 @@ export async function decrypt(
+  *
+  * @param userId - Identificador único do usuário autenticado
+  * (UUIDv7 em `string`).
++ * @param sessionVersion - Valor atual de `users.session_version`; fica
++ * gravado no token como `sv` e é conferido pelo DAL a cada requisição.
+  * @param role - Papel inicial opcional do usuário (`user`, `colab` ou `admin`)
+  * embutido no token.
+  *
+@@ -113,10 +117,12 @@ export async function decrypt(
+  */
+ export async function createSession(
+   userId: string,
++  sessionVersion: number,
+   role?: UserRole,
+ ): Promise<void> {
+   const session = await encrypt({
+     userId,
++    sv: sessionVersion,
+     ...(role ? { role } : {}),
+   });
+   const cookieStore = await cookies();
+@@ -151,6 +157,7 @@ export async function updateSession(nextRole?: UserRole): Promise<void | null> {
+   const resolvedRole = nextRole ?? payload.role;
+   const renewedSession = await encrypt({
+     userId: String(payload.userId),
++    sv: payload.sv,
+     ...(resolvedRole ? { role: resolvedRole } : {}),
+   });

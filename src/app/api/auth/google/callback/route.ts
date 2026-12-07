@@ -109,14 +109,14 @@ export async function GET(req: NextRequest) {
     const displayName = profile.name?.trim() || normalizedEmail.split("@")[0];
 
     const existing = await db
-      .select({ id: users.id })
+      .select({ id: users.id, sessionVersion: users.sessionVersion })
       .from(users)
       .where(eq(users.emailBlindIndex, emailBlindIndex))
       .limit(1);
 
-    let userId = existing[0]?.id;
+    let sessionUser = existing[0];
 
-    if (!userId) {
+    if (!sessionUser) {
       const inserted = await db
         .insert(users)
         .values({
@@ -125,16 +125,16 @@ export async function GET(req: NextRequest) {
           emailEncrypted,
           password: null,
         })
-        .returning({ id: users.id });
+        .returning({ id: users.id, sessionVersion: users.sessionVersion });
 
-      userId = inserted[0]?.id;
+      sessionUser = inserted[0];
     }
 
-    if (!userId) {
+    if (!sessionUser) {
       return redirectToLogin(origin, "user_create_failed");
     }
 
-    await createSession(String(userId));
+    await createSession(String(sessionUser.id), sessionUser.sessionVersion);
 
     const dashboardUrl = new URL("/dashboard", origin);
     const res = NextResponse.redirect(dashboardUrl);
