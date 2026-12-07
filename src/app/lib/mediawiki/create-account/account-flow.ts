@@ -35,6 +35,8 @@ import {
 } from "../auth-account/mw-bureau";
 import { loginBureaucratSession } from "../auth-account/mw-auth";
 
+const AUTO_GRANT_SYSOP = false;
+
 type InFlightEntry = {
   fencingToken: bigint;
   promise: Promise<FlowResult>;
@@ -150,87 +152,92 @@ export async function executeCreateAccountFlow(
         };
       }
 
-      const bureaucratCookieJar = new Map<string, string>();
-      const bureaucratLogin = await runWithLease(
-        lease,
-        () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
-        { confirmDbBefore: true, confirmDbAfter: true },
-      );
-
-      if (bureaucratLogin.ok === false) {
-        return {
-          status: bureaucratLogin.status,
-          body: {
-            ok: false,
-            code: "BUREAUCRAT_LOGIN_FAILED",
-            error: bureaucratLogin.error,
-          },
-        };
-      }
-
-      const initialGroupsCheck = await runWithLease(
-        lease,
-        () =>
-          hasSysopGroupInMediaWiki(existingAccount.mwUsername, lease.signal),
-        { confirmDbBefore: true, confirmDbAfter: true },
-      );
-
-      if (initialGroupsCheck.ok === false) {
-        return {
-          status: 502,
-          body: {
-            ok: false,
-            code: "SYSOP_GROUP_CHECK_FAILED",
-            error: initialGroupsCheck.error,
-          },
-        };
-      }
-
-      if (!initialGroupsCheck.hasSysop) {
-        const sysopGrant = await runWithLease(
+      if (AUTO_GRANT_SYSOP) {
+        const bureaucratCookieJar = new Map<string, string>();
+        const bureaucratLogin = await runWithLease(
           lease,
-          () =>
-            grantSysopGroupToColab(
-              existingAccount.mwUsername,
-              bureaucratCookieJar,
-              lease.signal,
-            ),
+          () => loginBureaucratSession(bureaucratCookieJar, lease.signal),
           { confirmDbBefore: true, confirmDbAfter: true },
         );
 
-        if (sysopGrant.ok === false) {
+        if (bureaucratLogin.ok === false) {
           return {
-            status: 502,
+            status: bureaucratLogin.status,
             body: {
               ok: false,
-              code: "SYSOP_GROUP_GRANT_FAILED",
-              error: sysopGrant.error,
+              code: "BUREAUCRAT_LOGIN_FAILED",
+              error: bureaucratLogin.error,
             },
           };
         }
 
-        const confirmedGroupsCheck = await runWithLease(
+        const initialGroupsCheck = await runWithLease(
           lease,
           () =>
             hasSysopGroupInMediaWiki(existingAccount.mwUsername, lease.signal),
           { confirmDbBefore: true, confirmDbAfter: true },
         );
 
-        if (
-          confirmedGroupsCheck.ok === false ||
-          !confirmedGroupsCheck.hasSysop
-        ) {
+        if (initialGroupsCheck.ok === false) {
           return {
             status: 502,
             body: {
               ok: false,
-              code: "SYSOP_GROUP_CONFIRMATION_FAILED",
-              error:
-                confirmedGroupsCheck.ok === false
-                  ? confirmedGroupsCheck.error
-                  : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
+              code: "SYSOP_GROUP_CHECK_FAILED",
+              error: initialGroupsCheck.error,
             },
           };
+        }
+
+        if (!initialGroupsCheck.hasSysop) {
+          const sysopGrant = await runWithLease(
+            lease,
+            () =>
+              grantSysopGroupToColab(
+                existingAccount.mwUsername,
+                bureaucratCookieJar,
+                lease.signal,
+              ),
+            { confirmDbBefore: true, confirmDbAfter: true },
+          );
+
+          if (sysopGrant.ok === false) {
+            return {
+              status: 502,
+              body: {
+                ok: false,
+                code: "SYSOP_GROUP_GRANT_FAILED",
+                error: sysopGrant.error,
+              },
+            };
+          }
+
+          const confirmedGroupsCheck = await runWithLease(
+            lease,
+            () =>
+              hasSysopGroupInMediaWiki(
+                existingAccount.mwUsername,
+                lease.signal,
+              ),
+            { confirmDbBefore: true, confirmDbAfter: true },
+          );
+
+          if (
+            confirmedGroupsCheck.ok === false ||
+            !confirmedGroupsCheck.hasSysop
+          ) {
+            return {
+              status: 502,
+              body: {
+                ok: false,
+                code: "SYSOP_GROUP_CONFIRMATION_FAILED",
+                error:
+                  confirmedGroupsCheck.ok === false
+                    ? confirmedGroupsCheck.error
+                    : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
+              },
+            };
+          }
         }
       }
 

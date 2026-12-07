@@ -18,6 +18,8 @@ import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { runWithLease } from "./account-flow-helpers";
 import { MediaWikiAccountCreationResult } from "../../auth-account/helpers/classes-types";
 
+const AUTO_GRANT_SYSOP = false;
+
 function parseFencingToken(candidate: unknown): bigint | null {
   if (typeof candidate === "bigint") {
     return candidate > BigInt(0) ? candidate : null;
@@ -296,7 +298,7 @@ export async function ensureSysopAndReconcileAccount(params: {
 
     if (identityLookup.userId !== expectedMwUserId) {
       console.error(
-        "[MediaWiki] Divergência de mwUserId durante reconciliação; bloqueando concessão de sysop e vinculação:",
+        "[MediaWiki] Divergência de mwUserId durante reconciliação; bloqueando vinculação:",
         {
           userId,
           username,
@@ -342,56 +344,59 @@ export async function ensureSysopAndReconcileAccount(params: {
     };
   }
 
-  const initialGroupsCheck = await runWithLease(
-    lease,
-    () => hasSysopGroupInMediaWiki(username, lease.signal),
-    { confirmDbBefore: true, confirmDbAfter: true },
-  );
-
-  if (initialGroupsCheck.ok === false) {
-    return {
-      ok: false,
-      stage: "login",
-      failure: "transport",
-      status: 502,
-      error: initialGroupsCheck.error,
-    };
-  }
-
-  if (!initialGroupsCheck.hasSysop) {
-    const sysopGrant = await runWithLease(
-      lease,
-      () => grantSysopGroupToColab(username, bureaucratCookieJar, lease.signal),
-      { confirmDbBefore: true, confirmDbAfter: true },
-    );
-
-    if (sysopGrant.ok === false) {
-      return {
-        ok: false,
-        stage: "login",
-        failure: "rejected",
-        status: 502,
-        error: sysopGrant.error,
-      };
-    }
-
-    const confirmedGroupsCheck = await runWithLease(
+  if (AUTO_GRANT_SYSOP) {
+    const initialGroupsCheck = await runWithLease(
       lease,
       () => hasSysopGroupInMediaWiki(username, lease.signal),
       { confirmDbBefore: true, confirmDbAfter: true },
     );
 
-    if (confirmedGroupsCheck.ok === false || !confirmedGroupsCheck.hasSysop) {
+    if (initialGroupsCheck.ok === false) {
       return {
         ok: false,
         stage: "login",
-        failure: "rejected",
+        failure: "transport",
         status: 502,
-        error:
-          confirmedGroupsCheck.ok === false
-            ? confirmedGroupsCheck.error
-            : `A permissão sysop não foi confirmada nos grupos de "${username}" após a concessão.`,
+        error: initialGroupsCheck.error,
       };
+    }
+
+    if (!initialGroupsCheck.hasSysop) {
+      const sysopGrant = await runWithLease(
+        lease,
+        () =>
+          grantSysopGroupToColab(username, bureaucratCookieJar, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (sysopGrant.ok === false) {
+        return {
+          ok: false,
+          stage: "login",
+          failure: "rejected",
+          status: 502,
+          error: sysopGrant.error,
+        };
+      }
+
+      const confirmedGroupsCheck = await runWithLease(
+        lease,
+        () => hasSysopGroupInMediaWiki(username, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
+
+      if (confirmedGroupsCheck.ok === false || !confirmedGroupsCheck.hasSysop) {
+        return {
+          ok: false,
+          stage: "login",
+          failure: "rejected",
+          status: 502,
+          error:
+            confirmedGroupsCheck.ok === false
+              ? confirmedGroupsCheck.error
+              : `A permissão sysop não foi confirmada nos grupos de "${username}" após a concessão.`,
+        };
+      }
     }
   }
 

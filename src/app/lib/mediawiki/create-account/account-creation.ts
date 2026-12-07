@@ -43,6 +43,8 @@ import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
 import { runWithLease } from "./helpers/account-flow-helpers";
 import { MediaWikiAccountCreationResult } from "../auth-account/helpers/classes-types";
 
+const AUTO_GRANT_SYSOP = false;
+
 export async function executeMediaWikiAccountCreation(
   userId: string,
   lease: LeaseGuard,
@@ -181,44 +183,46 @@ export async function executeMediaWikiAccountCreation(
           { confirmDbAfter: true },
         );
 
-        if (priorAuthCheck.ok) {
-          console.info(
-            `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
-            {
+        if (AUTO_GRANT_SYSOP) {
+          if (priorAuthCheck.ok) {
+            console.info(
+              `[MediaWiki] Conta anterior autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+              {
+                userId,
+                username: persistedUsername,
+                priorMwUserId,
+                fencingToken: lease.fencingToken.toString(),
+                snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
+              },
+            );
+
+            const reconciliation = await ensureSysopAndReconcileAccount({
               userId,
               username: persistedUsername,
-              priorMwUserId,
-              fencingToken: lease.fencingToken.toString(),
-              snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
-            },
-          );
-
-          const reconciliation = await ensureSysopAndReconcileAccount({
-            userId,
-            username: persistedUsername,
-            password: persistedPassword,
-            expectedMwUserId: priorMwUserId,
-            lease,
-            logContext: `priorAuthCheck:${sourceStatus}`,
-          });
-
-          if (reconciliation.ok === false) {
-            return reconciliation;
-          }
-
-          const mwUserId = reconciliation.account.mwUserId;
-
-          return {
-            ok: true,
-            authenticatedUsername: persistedUsername,
-            account: {
-              username: persistedUsername,
               password: persistedPassword,
-              mwUserId,
-              alreadyVerified: true,
-              recovered: true,
-            },
-          };
+              expectedMwUserId: priorMwUserId,
+              lease,
+              logContext: `priorAuthCheck:${sourceStatus}`,
+            });
+
+            if (reconciliation.ok === false) {
+              return reconciliation;
+            }
+
+            const mwUserId = reconciliation.account.mwUserId;
+
+            return {
+              ok: true,
+              authenticatedUsername: persistedUsername,
+              account: {
+                username: persistedUsername,
+                password: persistedPassword,
+                mwUserId,
+                alreadyVerified: true,
+                recovered: true,
+              },
+            };
+          }
         }
       }
 
@@ -234,44 +238,46 @@ export async function executeMediaWikiAccountCreation(
           { confirmDbAfter: true },
         );
 
-        if (currentAuthCheck.ok) {
-          console.info(
-            `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
-            {
+        if (AUTO_GRANT_SYSOP) {
+          if (currentAuthCheck.ok) {
+            console.info(
+              `[MediaWiki] Conta da preparação atual autenticada a partir de estado ${sourceStatus}; verificando identidade e sysop antes da reconciliação:`,
+              {
+                userId,
+                username: requestedUsername,
+                priorMwUserId,
+                fencingToken: lease.fencingToken.toString(),
+                snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
+              },
+            );
+
+            const reconciliation = await ensureSysopAndReconcileAccount({
               userId,
               username: requestedUsername,
-              priorMwUserId,
-              fencingToken: lease.fencingToken.toString(),
-              snapshotFencingToken: snapshotFencingToken?.toString() ?? null,
-            },
-          );
-
-          const reconciliation = await ensureSysopAndReconcileAccount({
-            userId,
-            username: requestedUsername,
-            password,
-            expectedMwUserId: priorMwUserId,
-            lease,
-            logContext: `currentAuthCheck:${sourceStatus}`,
-          });
-
-          if (reconciliation.ok === false) {
-            return reconciliation;
-          }
-
-          const mwUserId = reconciliation.account.mwUserId;
-
-          return {
-            ok: true,
-            authenticatedUsername: requestedUsername,
-            account: {
-              username: requestedUsername,
               password,
-              mwUserId,
-              alreadyVerified: true,
-              recovered: true,
-            },
-          };
+              expectedMwUserId: priorMwUserId,
+              lease,
+              logContext: `currentAuthCheck:${sourceStatus}`,
+            });
+
+            if (reconciliation.ok === false) {
+              return reconciliation;
+            }
+
+            const mwUserId = reconciliation.account.mwUserId;
+
+            return {
+              ok: true,
+              authenticatedUsername: requestedUsername,
+              account: {
+                username: requestedUsername,
+                password,
+                mwUserId,
+                alreadyVerified: true,
+                recovered: true,
+              },
+            };
+          }
         }
       }
 
@@ -750,20 +756,22 @@ export async function executeMediaWikiAccountCreation(
         "executeMediaWikiAccountCreation",
       ));
 
-    const sysopGrant = await runWithLease(
-      lease,
-      () => grantSysopGroupToColab(resolvedUsername, cookieJar, lease.signal),
-      { confirmDbBefore: true, confirmDbAfter: true },
-    );
+    if (AUTO_GRANT_SYSOP) {
+      const sysopGrant = await runWithLease(
+        lease,
+        () => grantSysopGroupToColab(resolvedUsername, cookieJar, lease.signal),
+        { confirmDbBefore: true, confirmDbAfter: true },
+      );
 
-    if (sysopGrant.ok === false) {
-      return {
-        ok: false,
-        stage: "login",
-        failure: "rejected",
-        status: 502,
-        error: sysopGrant.error,
-      };
+      if (sysopGrant.ok === false) {
+        return {
+          ok: false,
+          stage: "login",
+          failure: "rejected",
+          status: 502,
+          error: sysopGrant.error,
+        };
+      }
     }
 
     lease.throwIfLostLocally();

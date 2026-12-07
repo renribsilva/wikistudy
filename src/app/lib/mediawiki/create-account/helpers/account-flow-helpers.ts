@@ -21,6 +21,8 @@ import {
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { persistAccountAndSyncRole } from "../account-persistence";
 
+const AUTO_GRANT_SYSOP = false;
+
 export type VerifyAccountResult =
   | { ok: true }
   | {
@@ -426,64 +428,69 @@ export async function recoverAlreadyCreatedPendingAccount(
       };
     }
 
-    const initialGroupsCheck = await runWithLease(
-      lease,
-      () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),
-      { confirmDbBefore: true, confirmDbAfter: true },
-    );
-
-    if (initialGroupsCheck.ok === false) {
-      return {
-        status: 502,
-        body: {
-          ok: false,
-          code: "SYSOP_GROUP_CHECK_FAILED",
-          error: initialGroupsCheck.error,
-        },
-      };
-    }
-
-    if (!initialGroupsCheck.hasSysop) {
-      const sysopGrant = await runWithLease(
-        lease,
-        () =>
-          grantSysopGroupToColab(
-            normalizedUsername,
-            bureaucratCookieJar,
-            lease.signal,
-          ),
-        { confirmDbBefore: true, confirmDbAfter: true },
-      );
-
-      if (sysopGrant.ok === false) {
-        return {
-          status: 502,
-          body: {
-            ok: false,
-            code: "SYSOP_GROUP_GRANT_FAILED",
-            error: sysopGrant.error,
-          },
-        };
-      }
-
-      const confirmedGroupsCheck = await runWithLease(
+    if (AUTO_GRANT_SYSOP) {
+      const initialGroupsCheck = await runWithLease(
         lease,
         () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),
         { confirmDbBefore: true, confirmDbAfter: true },
       );
 
-      if (confirmedGroupsCheck.ok === false || !confirmedGroupsCheck.hasSysop) {
+      if (initialGroupsCheck.ok === false) {
         return {
           status: 502,
           body: {
             ok: false,
-            code: "SYSOP_GROUP_CONFIRMATION_FAILED",
-            error:
-              confirmedGroupsCheck.ok === false
-                ? confirmedGroupsCheck.error
-                : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
+            code: "SYSOP_GROUP_CHECK_FAILED",
+            error: initialGroupsCheck.error,
           },
         };
+      }
+
+      if (!initialGroupsCheck.hasSysop) {
+        const sysopGrant = await runWithLease(
+          lease,
+          () =>
+            grantSysopGroupToColab(
+              normalizedUsername,
+              bureaucratCookieJar,
+              lease.signal,
+            ),
+          { confirmDbBefore: true, confirmDbAfter: true },
+        );
+
+        if (sysopGrant.ok === false) {
+          return {
+            status: 502,
+            body: {
+              ok: false,
+              code: "SYSOP_GROUP_GRANT_FAILED",
+              error: sysopGrant.error,
+            },
+          };
+        }
+
+        const confirmedGroupsCheck = await runWithLease(
+          lease,
+          () => hasSysopGroupInMediaWiki(normalizedUsername, lease.signal),
+          { confirmDbBefore: true, confirmDbAfter: true },
+        );
+
+        if (
+          confirmedGroupsCheck.ok === false ||
+          !confirmedGroupsCheck.hasSysop
+        ) {
+          return {
+            status: 502,
+            body: {
+              ok: false,
+              code: "SYSOP_GROUP_CONFIRMATION_FAILED",
+              error:
+                confirmedGroupsCheck.ok === false
+                  ? confirmedGroupsCheck.error
+                  : "A permissão sysop não foi confirmada nos grupos da conta após a concessão.",
+            },
+          };
+        }
       }
     }
 
