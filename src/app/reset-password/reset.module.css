@@ -46,21 +46,6 @@
   color: var(--text-primary);
 }
 
-.field_input {
-  width: 100%;
-  padding: 0.55rem 0.75rem;
-  font-size: 0.9375rem;
-  line-height: 1.35;
-  color: var(--text-primary);
-  background-color: var(--background-primary);
-  border: 1px solid var(--border-button);
-  border-radius: 8px;
-  box-sizing: border-box;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
 .field_input:-webkit-autofill,
 .field_input:-webkit-autofill:hover,
 .field_input:-webkit-autofill:focus,
@@ -86,10 +71,6 @@
   display: flex;
   align-items: center;
   width: 100%;
-}
-
-.password_input {
-  padding-right: 2.5rem;
 }
 
 .password_toggle {
@@ -143,29 +124,6 @@
   border: 1px solid color-mix(in srgb, #dc2626 30%, transparent);
 }
 
-.submit_button {
-  margin-top: 0.25rem;
-  width: 100%;
-  padding: 0.7rem 1rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--background-primary);
-  background-color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.submit_button:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.submit_button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 .signup_prompt {
   margin: 1rem 0 0;
   padding-top: 1rem;
@@ -183,11 +141,4 @@
 
 .login_card a:hover {
   opacity: 0.75;
-}
-
-@media (max-width: 480px) {
-  .login_card {
-    padding: 1.5rem 1.25rem;
-    border-radius: 10px;
-  }
 }

@@ -8,7 +8,6 @@ import PrimaryInput from "@/components/tsx/primary/primary-input";
 import PrimaryButton from "@/components/tsx/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/primary/primary-inner-link";
 import ButtonSpinner from "@/components/tsx/buttons/button-spiner";
-import LegalNotice from "@/components/tsx/login/legal-notice";
 
 export default function ForgotPasswordPage() {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -74,7 +73,6 @@ export default function ForgotPasswordPage() {
             <span>{pending ? "Enviando..." : "Enviar link"}</span>
           </PrimaryButton>
         </form>
-        <LegalNotice />
         <p className={styles.signup_prompt}>
           Lembrou a senha?{" "}
           <PrimaryInnerLink href="/login">Voltar para entrar</PrimaryInnerLink>
