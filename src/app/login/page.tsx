@@ -83,7 +83,7 @@ function LoginContent() {
               <p className={styles.field_error}>{state.errors.password[0]}</p>
             )}
             <PrimaryInnerLink
-              href="/forgot-password"
+              href="/login/forgot-password"
               className={styles.forgot_link}
             >
               Esqueceu a senha?
