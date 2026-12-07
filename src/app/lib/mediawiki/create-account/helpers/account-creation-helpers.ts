@@ -409,7 +409,7 @@ export async function ensureReconcileAccount(params: {
     (await fetchMediaWikiUserIdBestEffort(
       username,
       lease,
-      "ensureSysopAndReconcileAccount",
+      "ensureReconcileAccount",
     ));
 
   lease.throwIfLostLocally();
