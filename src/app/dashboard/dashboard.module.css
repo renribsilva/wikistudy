@@ -55,5 +55,6 @@
 }
 
 .dashboard_footer {
+  height: 60px;
   --footer-justify: space-between;
 }
