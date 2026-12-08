@@ -40,12 +40,7 @@ function AppSidebar() {
     .filter(Boolean)
     .join(" ");
 
-  const topperClass = [
-    styles.sidebar_header,
-    isMobileDrawerOpen ? styles.sidebar_header_expanded : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const topperClass = styles.sidebar_header;
 
   const handleLogoClick = () => {
     if (isMobileOpen) {
@@ -82,15 +77,13 @@ function AppSidebar() {
       aria-hidden={isMobile ? !isMobileDrawerOpen : false}
     >
       <div className={topperClass}>
-        <div className={styles.sidebar_brand_wrap}>
-          <Link
-            href="/"
-            className={styles.sidebar_brand_link}
-            onClick={handleLogoClick}
-          >
-            WikiStudy
-          </Link>
-        </div>
+        <Link
+          href="/"
+          className={styles.sidebar_brand_link}
+          onClick={handleLogoClick}
+        >
+          WikiStudy
+        </Link>
         <button
           type="button"
           onClick={handleToggleClick}
@@ -122,9 +115,7 @@ function AppSidebar() {
           />
         ) : (
           <>
-            <div
-              className={`${styles.sidebar_guest_box} ${styles.sidebar_guest_box_expanded}`}
-            >
+            <div className={styles.sidebar_guest_box}>
               <div className={styles.sidebar_guest_actions_row}>
                 <div className={styles.sidebar_guest_actions_slot}>
                   {isThemeMounted && (
@@ -140,7 +131,7 @@ function AppSidebar() {
               </div>
             </div>
 
-            <div className={styles.sidebar_guest_cta_expanded}>
+            <div>
               <PrimaryAuthLink
                 href="/login"
                 className={styles.sidebar_guest_login_btn}
