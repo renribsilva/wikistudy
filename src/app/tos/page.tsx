@@ -22,13 +22,12 @@ export default function TosPage() {
   };
 
   const navItems = buildTosItems(tosProps);
-  const { isMobile, isSemiMobile } = useSidebar();
-  const isFullMobile = Boolean(isMobile || isSemiMobile);
+  const { isMobile } = useSidebar();
 
   return (
     <div className={styles.tos_wrapper}>
       <div className={styles.tos_page}>
-        {!isFullMobile && (
+        {!isMobile && (
           <aside className={styles.tos_page_nav}>
             <LegalNav items={navItems} />
           </aside>
@@ -39,7 +38,7 @@ export default function TosPage() {
           </div>
         </main>
       </div>
-      {isFullMobile && <Footer showHome showTheme />}
+      {isMobile && <Footer showHome showTheme />}
     </div>
   );
 }

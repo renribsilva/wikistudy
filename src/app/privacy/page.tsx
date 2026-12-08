@@ -19,13 +19,12 @@ export default function PrivacyPage() {
   };
 
   const navItems = buildPrivacyItems(privacyProps);
-  const { isMobile, isSemiMobile } = useSidebar();
-  const isFullMobile = Boolean(isMobile || isSemiMobile);
+  const { isMobile } = useSidebar();
 
   return (
     <div className={styles.privacy_wrapper}>
       <div className={styles.privacy_page}>
-        {!isFullMobile && (
+        {!isMobile && (
           <aside className={styles.privacy_page_nav}>
             <LegalNav items={navItems} />
           </aside>
@@ -36,7 +35,7 @@ export default function PrivacyPage() {
           </div>
         </main>
       </div>
-      {isFullMobile && <Footer showHome showTheme />}
+      {isMobile && <Footer showHome showTheme />}
     </div>
   );
 }
