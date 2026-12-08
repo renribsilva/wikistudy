@@ -114,3 +114,54 @@
     min-width: 88px;
   }
 }
+
+/***************************************************/
+/*******************DASH FOOTER*********************/
+/***************************************************/
+
+.dashboard_footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  height: 60px;
+  box-sizing: border-box;
+  background-color: var(--background-secondary);
+  z-index: 20;
+  overflow: hidden;
+  --footer-justify: space-between;
+}
+
+/* Sidebar expandida (270px) em desktop ou semimobile */
+.footer_expanded,
+.footer_desktop_default {
+  left: 270px;
+  width: calc(100% - 270px);
+}
+
+/* Sidebar recolhida / semi (68px) em desktop (> 900px) ou semimobile (720px–900px) */
+.footer_semi {
+  left: 68px;
+  width: calc(100% - 68px);
+}
+
+/* Mobile (< 720px) */
+.footer_mobile {
+  left: 0;
+  width: 100%;
+}
+
+/* Fallback caso isReady ainda seja false no semimobile */
+@media (min-width: 720px) and (max-width: 900px) {
+  .footer_desktop_default {
+    left: 68px;
+    width: calc(100% - 68px);
+  }
+}
+
+/* Fallback caso isReady ainda seja false no mobile */
+@media (max-width: 719px) {
+  .footer_desktop_default {
+    left: 0;
+    width: 100%;
+  }
+}

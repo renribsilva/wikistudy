@@ -49,12 +49,6 @@
 /**************DASH SESSION***************/
 /*****************************************/
 
-.dash_section {
-  padding: 20px;
-  flex: 1 0 auto;
-}
-
-.dashboard_footer {
-  height: 60px;
-  --footer-justify: space-between;
+.main_content {
+  padding-bottom: 60px; /* mesma altura do footer para não cobrir o final do conteúdo */
 }
