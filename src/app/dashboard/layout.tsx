@@ -10,6 +10,7 @@ import AppSidebar from "@/components/tsx/layout/sidebar/sidebar";
 import AppHeader from "@/components/tsx/layout/header/header";
 import { SidebarMain } from "@/components/tsx/layout/sidebar/sidebar-main";
 import { DashboardFooter } from "@/components/tsx/layout/footer/dashboard-footer";
+import { SidebarWrapper } from "@/components/tsx/layout/sidebar/sidebar-wrapper";
 
 export default async function DashboardLayout({
   children,
@@ -24,9 +25,9 @@ export default async function DashboardLayout({
       <PreferencesProvider preferences={preferences}>
         <div className={styles.layout_container}>
           <MobileSidebarBackdrop />
-          <aside className={styles.layout_sidebar}>
+          <SidebarWrapper>
             <AppSidebar />
-          </aside>
+          </SidebarWrapper>
           <header className={styles.layout_header}>
             <AppHeader />
           </header>

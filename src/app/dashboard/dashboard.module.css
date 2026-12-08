@@ -10,32 +10,6 @@
   overflow: hidden;
 }
 
-.layout_sidebar {
-  width: 270px;
-  height: calc(100svh);
-  box-sizing: border-box;
-  position: fixed;
-  z-index: 100;
-}
-
-/* Entre 720px e 900px: aba intermediária visível (68px) */
-@media (min-width: 720px) and (max-width: 900px) {
-  .layout_sidebar {
-    width: 68px;
-    pointer-events: auto;
-    overflow: visible;
-  }
-}
-
-/* Abaixo de 720px: sidebar escondida por padrão */
-@media (max-width: 720px) {
-  .layout_sidebar {
-    width: 0;
-    pointer-events: none;
-    overflow: visible;
-  }
-}
-
 .layout_header {
   background-color: var(--background-secondary);
   width: 100%;

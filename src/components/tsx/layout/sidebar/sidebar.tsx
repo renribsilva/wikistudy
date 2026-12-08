@@ -4,7 +4,6 @@ import { useSyncExternalStore } from "react";
 import styles from "./sidebar.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
 import LeftPanelClose from "@/components/svg/sidebar/leftpanel-close";
-import LeftPanelOpen from "@/components/svg/sidebar/leftpanel-open";
 import Link from "next/link";
 import { useUser } from "@/providers/user-provider";
 import DropdownProfile from "./dropdown-profile";
@@ -16,9 +15,7 @@ import PrimaryAuthLink from "../../buttons/primary/primary-link";
 
 function AppSidebar() {
   const {
-    isReady,
     isMobileOpen,
-    isSemiMobile,
     isMobile,
     isExpanded,
     toggleExpandSidebar,
@@ -32,16 +29,12 @@ function AppSidebar() {
   );
 
   const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);
-  const isSemi = isReady && !isMobile && !isExpanded;
-  const showExpandedUi = isReady && isExpanded;
-  const isOpenOrExpanded = isMobile ? isMobileDrawerOpen : isExpanded;
   const { user } = useUser();
   const isAuthenticated = Boolean(user);
 
   const sidebarClass = [
     styles.sidebar_container,
-    isSemi ? styles.sidebar_semi : "",
-    showExpandedUi ? styles.sidebar_expanded : "",
+    !isMobile && !isExpanded ? styles.sidebar_collapsed : "",
     isMobileDrawerOpen ? styles.sidebar_mobile_open : "",
   ]
     .filter(Boolean)
@@ -49,8 +42,6 @@ function AppSidebar() {
 
   const topperClass = [
     styles.sidebar_header,
-    isSemi ? styles.sidebar_header_semi : "",
-    showExpandedUi ? styles.sidebar_header_expanded : "",
     isMobileDrawerOpen ? styles.sidebar_header_expanded : "",
   ]
     .filter(Boolean)
@@ -80,7 +71,7 @@ function AppSidebar() {
     if (isMobileOpen) {
       toggleHeaderSidebar();
     }
-    if (isExpanded && isSemiMobile) {
+    if (isExpanded) {
       toggleExpandSidebar();
     }
   };
@@ -103,15 +94,13 @@ function AppSidebar() {
         <button
           type="button"
           onClick={handleToggleClick}
-          aria-label={isOpenOrExpanded ? "Fechar sidebar" : "Abrir sidebar"}
-          title={isOpenOrExpanded ? "Fechar sidebar" : "Abrir sidebar"}
           className={styles.sidebar_toggle_btn}
         >
           <span className={styles.sidebar_toggle_icon_default}>
             <DockToRight />
           </span>
           <span className={styles.sidebar_toggle_icon_hover}>
-            {isOpenOrExpanded ? <LeftPanelClose /> : <LeftPanelOpen />}
+            <LeftPanelClose />
           </span>
         </button>
       </div>
@@ -120,9 +109,7 @@ function AppSidebar() {
         className={`${styles.sidebar_footer_section} ${
           isAuthenticated
             ? styles.sidebar_footer_auth
-            : `${styles.sidebar_footer_guest} ${
-                isSemi ? styles.sidebar_footer_guest_semi : ""
-              }`
+            : `${styles.sidebar_footer_guest}`
         }`}
       >
         {isAuthenticated ? (

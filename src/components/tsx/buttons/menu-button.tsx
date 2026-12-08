@@ -6,13 +6,21 @@ import LeftPanelOpen from "@/components/svg/sidebar/leftpanel-open";
 import DockToRight from "@/components/svg/sidebar/dock-to-right";
 
 function MenuButton() {
-  const { toggleHeaderSidebar } = useSidebar();
+  const { isMobile, toggleHeaderSidebar, toggleExpandSidebar } = useSidebar();
+
+  const handleClick = () => {
+    if (isMobile) {
+      toggleHeaderSidebar();
+    } else {
+      toggleExpandSidebar();
+    }
+  };
 
   return (
     <button
       type="button"
       className={styles.menu_button}
-      onClick={toggleHeaderSidebar}
+      onClick={handleClick}
       aria-label="Abrir menu"
     >
       <span className={styles.menu_icon_default}>

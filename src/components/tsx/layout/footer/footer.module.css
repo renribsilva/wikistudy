@@ -26,14 +26,6 @@
   height: 100%;
 }
 
-@media (min-width: 720px) and (max-width: 900px) {
-  .footer_inner {
-    width: 100%;
-    flex-direction: row;
-    --footer-justify: space-between;
-  }
-}
-
 @media (max-width: 720px) {
   .footer_inner {
     width: 100%;
@@ -103,18 +95,6 @@
   }
 }
 
-@media (min-width: 720px) and (max-width: 900px) {
-  .home_theme_row {
-    min-width: 88px;
-  }
-}
-
-@media (min-width: 901px) {
-  .home_theme_row {
-    min-width: 88px;
-  }
-}
-
 /***************************************************/
 /*******************DASH FOOTER*********************/
 /***************************************************/
@@ -148,14 +128,6 @@
 .footer_mobile {
   left: 0;
   width: 100%;
-}
-
-/* Fallback caso isReady ainda seja false no semimobile */
-@media (min-width: 720px) and (max-width: 900px) {
-  .footer_desktop_default {
-    left: 68px;
-    width: calc(100% - 68px);
-  }
 }
 
 /* Fallback caso isReady ainda seja false no mobile */

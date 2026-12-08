@@ -1,6 +1,5 @@
 "use client";
 
-import { SidebarContextType } from "@/types/sidebar-types";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   createContext,
@@ -12,7 +11,6 @@ import {
 } from "react";
 
 const MOBILE_QUERY = "(max-width: 720px)";
-const SEMI_QUERY = "(min-width: 721px) and (max-width: 900px)";
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
@@ -28,49 +26,32 @@ export const useSidebar = () => {
 
 export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  const isSemiMobile = useMediaQuery(SEMI_QUERY);
-  const breakpoint = isMobile ? "mobile" : isSemiMobile ? "semi" : "desktop";
 
-  // false no servidor e na hidratação, true depois
   const isReady = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
 
-  // Só o que o usuário escolheu; null = segue o padrão da faixa
-  const [expandedOverride, setExpandedOverride] = useState<boolean | null>(
-    null,
-  );
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Ao cruzar um breakpoint, descarta a escolha anterior e fecha o drawer
-  const [prevBreakpoint, setPrevBreakpoint] = useState(breakpoint);
-  if (prevBreakpoint !== breakpoint) {
-    setPrevBreakpoint(breakpoint);
-    setExpandedOverride(null);
-    setMobileOpen(false);
-  }
-
-  const isExpanded = isMobile
-    ? false
-    : (expandedOverride ?? breakpoint === "desktop");
-  const isMobileOpen = isMobile && mobileOpen;
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   useEffect(() => {
-    document.body.style.overflow = isMobileOpen ? "hidden" : "unset";
+    document.body.style.overflow = isMobile && isMobileOpen ? "hidden" : "";
+
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
     };
-  }, [isMobileOpen]);
+  }, [isMobile, isMobileOpen]);
 
   const toggleExpandSidebar = (): void => {
     if (isMobile) return;
-    setExpandedOverride(!isExpanded);
+    setIsExpanded((prev) => !prev);
   };
 
   const toggleHeaderSidebar = (): void => {
-    setMobileOpen((prev) => !prev);
+    if (!isMobile) return;
+    setIsMobileOpen((prev) => !prev);
   };
 
   return (
@@ -78,9 +59,8 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
       value={{
         isReady,
         isMobile,
-        isSemiMobile,
-        isExpanded,
-        isMobileOpen,
+        isExpanded: !isMobile && isExpanded,
+        isMobileOpen: isMobile && isMobileOpen,
         toggleExpandSidebar,
         toggleHeaderSidebar,
       }}
@@ -88,4 +68,13 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </SidebarContext>
   );
+};
+
+export type SidebarContextType = {
+  isMobile: boolean;
+  isReady: boolean;
+  isExpanded: boolean;
+  isMobileOpen: boolean;
+  toggleExpandSidebar: () => void;
+  toggleHeaderSidebar: () => void;
 };

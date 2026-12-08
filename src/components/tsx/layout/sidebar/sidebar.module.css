@@ -29,7 +29,6 @@
 /************************************/
 
 .sidebar_container {
-  /* background-color: green !important; */
   position: relative;
   z-index: 1200;
   background-color: var(--background-primary);
@@ -47,27 +46,15 @@
   overflow: visible;
 }
 
-.sidebar_container.sidebar_semi {
-  width: 68px;
+/* Desktop recolhido */
+.sidebar_container.sidebar_collapsed {
+  width: 0;
+  padding-inline: 0;
+  border-right-width: 0;
+  overflow: hidden;
 }
 
-/* Faixa intermediária (720px a 900px) */
-@media (min-width: 721px) and (max-width: 900px) {
-  .sidebar_container {
-    position: fixed;
-    left: 0;
-    width: 68px;
-    height: 100dvh;
-    z-index: 40;
-  }
-
-  .sidebar_container.sidebar_expanded {
-    width: 270px;
-  }
-}
-
-/* Mobile (até 720px): recolhe animando até 0px e abre em 250px */
-
+/* Mobile */
 @media (max-width: 720px) {
   .sidebar_container {
     position: fixed;
@@ -95,38 +82,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between; /* era center */
-}
-
-/* desktop colapsado pelo usuário */
-.sidebar_container.sidebar_semi .sidebar_brand_wrap {
-  display: none;
-}
-
-/* faixa 721–900: compacta por padrão, expande só se o usuário abrir */
-@media (min-width: 721px) and (max-width: 900px) {
-  .sidebar_header {
-    justify-content: center;
-  }
-  .sidebar_brand_wrap {
-    display: none;
-  }
-  .sidebar_container.sidebar_expanded .sidebar_brand_wrap {
-    display: block;
-  }
-}
-
-.sidebar_header.sidebar_header_expanded {
-  justify-content: space-between;
-}
-
-.sidebar_header.sidebar_header_semi {
-  justify-content: center;
-}
-
-@media (min-width: 720px) and (max-width: 900px) {
-  .sidebar_header.sidebar_header_semi {
-    justify-content: center;
-  }
 }
 
 .sidebar_brand_link {
@@ -207,11 +162,6 @@
   height: 170px;
 }
 
-/* Quando não autenticado no modo semi, mantém a mesma altura do autenticado */
-.sidebar_footer_guest.sidebar_footer_guest_semi {
-  height: 60px;
-}
-
 .sidebar_guest_actions_row {
   display: flex;
   flex-direction: row;
@@ -236,40 +186,6 @@
   gap: 10px;
 }
 
-@media (min-width: 721px) and (max-width: 900px) {
-  .sidebar_guest_box_expanded {
-    display: none;
-  }
-
-  .sidebar_container.sidebar_expanded .sidebar_guest_box_expanded {
-    display: flex;
-  }
-}
-
-@media (min-width: 721px) and (max-width: 900px) {
-  .sidebar_guest_cta_expanded {
-    display: none;
-  }
-
-  .sidebar_container.sidebar_expanded .sidebar_guest_cta_expanded {
-    display: flex;
-  }
-
-  /* novo */
-  .sidebar_footer_guest {
-    height: 60px;
-  }
-  .sidebar_guest_cta_compact {
-    display: flex;
-  }
-  .sidebar_container.sidebar_expanded .sidebar_footer_guest {
-    height: 170px;
-  }
-  .sidebar_container.sidebar_expanded .sidebar_guest_cta_compact {
-    display: none;
-  }
-}
-
 .sidebar_guest_copy {
   font-size: 12px;
   text-align: center;
@@ -283,15 +199,6 @@
   justify-content: center;
   width: 100%;
   flex-shrink: 0;
-}
-
-.sidebar_container.sidebar_semi .sidebar_guest_box_expanded,
-.sidebar_container.sidebar_semi .sidebar_guest_cta_expanded {
-  display: none;
-}
-
-.sidebar_container.sidebar_semi .sidebar_guest_cta_compact {
-  display: flex;
 }
 
 .sidebar_guest_cta_compact a {
@@ -342,21 +249,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-}
-
-/* desktop colapsado pelo usuário */
-.sidebar_container.sidebar_semi .dropdown_username {
-  display: none;
-}
-
-/* faixa 721–900: compacta por padrão, mostra só se o usuário expandir */
-@media (min-width: 721px) and (max-width: 900px) {
-  .dropdown_username {
-    display: none;
-  }
-  .sidebar_container.sidebar_expanded .dropdown_username {
-    display: flex;
-  }
 }
 
 .dropdown_list {
@@ -480,29 +372,15 @@
   flex-direction: column;
 }
 
-.layout_main_semi {
-  margin-left: 68px;
-  width: calc(100% - 68px);
-}
-
-@media (min-width: 721px) and (max-width: 900px) {
-  .layout_main,
-  .layout_main.layout_main_semi {
-    margin-left: 68px;
-    width: calc(100% - 68px);
-  }
-
-  .layout_main.layout_main_expanded {
-    margin-left: 270px;
-    width: calc(100% - 270px);
-  }
-}
-
 @media (max-width: 720px) {
-  .layout_main,
-  .layout_main.layout_main_semi {
+  .layout_main {
     margin-left: 0;
     width: 100%;
     min-height: calc(100svh - 60px);
   }
+}
+
+.layout_main_collapsed {
+  margin-left: 0;
+  width: 100%;
 }
