@@ -26,6 +26,7 @@ function DropdownProfile({
   avatarFace,
   userRole,
   userName,
+  userEmail,
 }: DropdownProfileProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -92,6 +93,8 @@ function DropdownProfile({
         <div className={styles.dropdown_list} role="menu">
           {isAuthenticated && (
             <>
+              <div className={styles.dropdown_list_email}>{userEmail}</div>
+              <hr className={styles.dropdown_divider} />
               <div>
                 <Link
                   href="/"
@@ -100,7 +103,7 @@ function DropdownProfile({
                 >
                   <div>Home</div>
                   <div className={styles.dropdown_list_icon}>
-                    <Home width="20px" height="20px" />
+                    <Home width="21px" height="21px" />
                   </div>
                 </Link>
                 <Link

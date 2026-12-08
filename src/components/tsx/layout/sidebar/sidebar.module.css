@@ -362,11 +362,11 @@
 .dropdown_list {
   position: absolute;
   bottom: calc(100% + 15px);
-  left: 5px;
-  width: 280px;
+  left: 0px;
+  width: 250px;
   min-width: 240px;
   max-width: min(340px, calc(100vw - 34px));
-  min-height: calc(100svh - 75px);
+  min-height: fit-content;
   max-height: calc(100dvh - 75px);
   box-sizing: border-box;
   overflow-x: hidden;
@@ -382,12 +382,20 @@
     0 10px 25px -5px rgba(0, 0, 0, 0.15),
     0 4px 10px -6px rgba(0, 0, 0, 0.15);
   z-index: 110;
+  font-weight: 500;
 }
 
 .dropdown_list > * {
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+
+.dropdown_list_email {
+  font-size: 14px;
+  padding: 5px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .dropdown_list_button {
