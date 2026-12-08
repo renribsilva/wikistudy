@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import styles from "./sidebar.module.css";
 import { useSidebar, useSidebarNav } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
@@ -81,13 +81,13 @@ function AppSidebar() {
   };
 
   return (
-    <aside
+    <section
       className={sidebarClass}
-      aria-hidden={isMobile ? !isMobileDrawerOpen : false}
+      inert={isMobile ? !isMobileDrawerOpen : false}
     >
       <div className={topperClass}>
         <Link
-          href="/"
+          href="/dashboard"
           className={styles.sidebar_brand_link}
           onClick={handleLogoClick}
         >
@@ -167,7 +167,7 @@ function AppSidebar() {
           </>
         )}
       </div>
-    </aside>
+    </section>
   );
 }
 

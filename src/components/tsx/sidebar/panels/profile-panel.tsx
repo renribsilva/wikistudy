@@ -27,7 +27,7 @@ export default function ProfilePanel({
     <div className={styles.profile_list}>
       <div>
         <Link
-          href="/"
+          href="/dashboard"
           className={styles.profile_list_button}
           onClick={onNavigate}
         >
