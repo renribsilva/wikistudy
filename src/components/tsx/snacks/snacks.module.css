@@ -66,3 +66,14 @@
     transform: rotate(360deg);
   }
 }
+
+/*******************************************/
+/******************LOADING******************/
+/*******************************************/
+
+.loading_center {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
