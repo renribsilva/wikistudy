@@ -34,7 +34,6 @@
 
   .sidebar_container.sidebar_mobile_open {
     width: 270px;
-    padding-inline: 10px;
     border-right-width: 1px;
     visibility: visible;
     pointer-events: auto;
