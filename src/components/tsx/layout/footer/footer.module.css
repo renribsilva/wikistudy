@@ -6,7 +6,7 @@
   margin-top: auto;
   width: 100%;
   box-sizing: border-box;
-  border-top: 1px solid var(--border-button);
+  /* border-top: 1px solid var(--border-button); */
   background-color: var(--background-primary);
   color: var(--text-secondary);
   padding: 14px 24px;
@@ -26,7 +26,7 @@
   height: 100%;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 840px) {
   .footer_inner {
     width: 100%;
     height: auto;
@@ -111,17 +111,11 @@
   --footer-justify: space-between;
 }
 
-/* Sidebar expandida (270px) em desktop ou semimobile */
+/* Sidebar expandida (270px) em desktop */
 .footer_expanded,
 .footer_desktop_default {
   left: 270px;
   width: calc(100% - 270px);
-}
-
-/* Sidebar recolhida / semi (68px) em desktop (> 900px) ou semimobile (720px–900px) */
-.footer_semi {
-  left: 68px;
-  width: calc(100% - 68px);
 }
 
 /* Mobile (< 720px) */

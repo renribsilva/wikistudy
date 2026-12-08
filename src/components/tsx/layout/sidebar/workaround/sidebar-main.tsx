@@ -1,7 +1,7 @@
 "use client";
 
 import { useSidebar } from "@/providers/sidebar-provider";
-import styles from "./sidebar.module.css";
+import styles from "./workaround.module.css";
 
 export function SidebarMain({ children }: { children: React.ReactNode }) {
   const { isMobile, isExpanded } = useSidebar();

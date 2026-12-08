@@ -1,17 +1,18 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import styles from "./sidebar.module.css";
 import { useSidebar } from "@/providers/sidebar-provider";
+import { useUser } from "@/providers/user-provider";
 import LeftPanelClose from "@/components/svg/sidebar/leftpanel-close";
 import Link from "next/link";
-import { useUser } from "@/providers/user-provider";
-import DropdownProfile from "./dropdown-profile";
 import Login from "@/components/svg/sidebar/login";
 import DockToRight from "@/components/svg/sidebar/dock-to-right";
 import HomeButton from "../../buttons/home-button";
 import Theme from "../../buttons/theme-button";
 import PrimaryAuthLink from "../../buttons/primary/primary-link";
+import ProfileButton from "../../buttons/profile-button";
+import SidebarVectorArea from "../../sidebar/nests/sidebar-vector-nests";
 
 function AppSidebar() {
   const {
@@ -22,15 +23,18 @@ function AppSidebar() {
     toggleHeaderSidebar,
   } = useSidebar();
 
+  const { user } = useUser();
+
   const isThemeMounted = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
 
-  const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);
-  const { user } = useUser();
   const isAuthenticated = Boolean(user);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+
+  const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);
 
   const sidebarClass = [
     styles.sidebar_container,
@@ -66,8 +70,17 @@ function AppSidebar() {
     if (isMobileOpen) {
       toggleHeaderSidebar();
     }
+
     if (isExpanded) {
       toggleExpandSidebar();
+    }
+  };
+
+  const handleProfileNavigation = () => {
+    setIsProfileOpen(false);
+
+    if (isMobileOpen) {
+      toggleHeaderSidebar();
     }
   };
 
@@ -84,6 +97,7 @@ function AppSidebar() {
         >
           WikiStudy
         </Link>
+
         <button
           type="button"
           onClick={handleToggleClick}
@@ -97,22 +111,29 @@ function AppSidebar() {
           </span>
         </button>
       </div>
-      <div></div>
+      <SidebarVectorArea
+        isOpen={isProfileOpen}
+        userEmail={user?.email}
+        userRole={user?.role}
+        onNavigate={handleProfileNavigation}
+      />
       <div
         className={`${styles.sidebar_footer_section} ${
           isAuthenticated
             ? styles.sidebar_footer_auth
-            : `${styles.sidebar_footer_guest}`
+            : styles.sidebar_footer_guest
         }`}
       >
         {isAuthenticated ? (
-          <DropdownProfile
-            isAuthenticated={isAuthenticated}
-            userName={user?.name ?? null}
-            userEmail={user?.email}
-            avatarFace={user?.avatarFace}
-            userRole={user?.role}
-          />
+          <>
+            <ProfileButton
+              isAuthenticated={isAuthenticated}
+              userName={user?.name ?? null}
+              avatarFace={user?.avatarFace}
+              isOpen={isProfileOpen}
+              onClick={() => setIsProfileOpen((prev) => !prev)}
+            />
+          </>
         ) : (
           <>
             <div className={styles.sidebar_guest_box}>
@@ -122,7 +143,7 @@ function AppSidebar() {
                     <HomeButton onNavigate={handleHomeClick} />
                   )}
                   <Theme />
-                </div>{" "}
+                </div>
               </div>
 
               <div className={styles.sidebar_guest_copy}>

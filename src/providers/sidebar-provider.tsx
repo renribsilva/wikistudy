@@ -1,6 +1,7 @@
 "use client";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { SidebarContextType } from "@/types/sidebar-types";
 import {
   createContext,
   use,
@@ -11,6 +12,7 @@ import {
 } from "react";
 
 const MOBILE_QUERY = "(max-width: 720px)";
+const IS900 = "(max-width: 900px)";
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
@@ -26,6 +28,7 @@ export const useSidebar = () => {
 
 export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const isMobile = useMediaQuery(MOBILE_QUERY);
+  const is900 = useMediaQuery(IS900);
 
   const isReady = useSyncExternalStore(
     () => () => {},
@@ -61,6 +64,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
         isMobile,
         isExpanded: !isMobile && isExpanded,
         isMobileOpen: isMobile && isMobileOpen,
+        is900: is900,
         toggleExpandSidebar,
         toggleHeaderSidebar,
       }}
@@ -68,13 +72,4 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </SidebarContext>
   );
-};
-
-export type SidebarContextType = {
-  isMobile: boolean;
-  isReady: boolean;
-  isExpanded: boolean;
-  isMobileOpen: boolean;
-  toggleExpandSidebar: () => void;
-  toggleHeaderSidebar: () => void;
 };

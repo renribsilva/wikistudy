@@ -377,3 +377,31 @@
     width: 100%;
   }
 }
+
+/*******************************************/
+/***************PROFILE BUTTON**************/
+/*******************************************/
+
+.profile_face {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 10px;
+  font-size: 14px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.profile_face:hover {
+  color: var(--text-primary);
+}
+
+.profile_username {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

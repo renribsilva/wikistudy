@@ -7,11 +7,11 @@
   flex-direction: column;
   justify-content: space-between;
   width: 350px;
-  min-width: 350px;
+  min-width: 250px;
   max-width: 350px;
-  flex-shrink: 0;
-  min-height: calc(100dvh);
-  max-height: calc(100dvh);
+  flex-shrink: 1;
+  min-height: 100dvh;
+  max-height: 100dvh;
   overflow-y: auto;
   box-sizing: border-box;
   padding-top: 50px;

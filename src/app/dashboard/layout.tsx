@@ -5,12 +5,12 @@ import {
 } from "@/app/lib/authorization/dal";
 import { UserProvider } from "@/providers/user-provider";
 import { PreferencesProvider } from "@/providers/preferences-provider";
-import { MobileSidebarBackdrop } from "@/components/tsx/layout/sidebar/sidebar-backdrop";
+import { MobileSidebarBackdrop } from "@/components/tsx/layout/sidebar/workaround/sidebar-backdrop";
 import AppSidebar from "@/components/tsx/layout/sidebar/sidebar";
 import AppHeader from "@/components/tsx/layout/header/header";
-import { SidebarMain } from "@/components/tsx/layout/sidebar/sidebar-main";
+import { SidebarMain } from "@/components/tsx/layout/sidebar/workaround/sidebar-main";
 import { DashboardFooter } from "@/components/tsx/layout/footer/dashboard-footer";
-import { SidebarWrapper } from "@/components/tsx/layout/sidebar/sidebar-wrapper";
+import { SidebarWrapper } from "@/components/tsx/layout/sidebar/workaround/sidebar-wrapper";
 
 export default async function DashboardLayout({
   children,
