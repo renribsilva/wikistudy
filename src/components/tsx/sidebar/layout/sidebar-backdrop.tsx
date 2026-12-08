@@ -2,42 +2,63 @@
 
 import { useSidebar } from "@/providers/sidebar-provider";
 import clsx from "clsx";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import styles from "./sidebar-layout.module.css";
 
 export function MobileSidebarBackdrop() {
   const { isMobile, isMobileOpen, toggleHeaderSidebar } = useSidebar();
 
-  const touchStartXRef = useRef<number>(0);
-  const touchEndXRef = useRef<number>(0);
+  const touchStartXRef = useRef<number | null>(null);
+  const touchEndXRef = useRef<number | null>(null);
 
-  if (!isMobile) return null;
+  useEffect(() => {
+    if (!isMobile || !isMobileOpen) return;
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartXRef.current = e.targetTouches[0].clientX;
-    touchEndXRef.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndXRef.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    const swipeDistance = touchStartXRef.current - touchEndXRef.current;
     const minSwipeDistance = 40;
 
-    if (swipeDistance > minSwipeDistance) {
-      toggleHeaderSidebar();
-    }
-  };
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 0) return;
+      touchStartXRef.current = e.touches[0].clientX;
+      touchEndXRef.current = e.touches[0].clientX;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (touchStartXRef.current === null || e.touches.length === 0) return;
+      touchEndXRef.current = e.touches[0].clientX;
+    };
+
+    const handleTouchEnd = () => {
+      if (touchStartXRef.current === null || touchEndXRef.current === null) {
+        return;
+      }
+
+      const swipeDistance = touchStartXRef.current - touchEndXRef.current;
+
+      touchStartXRef.current = null;
+      touchEndXRef.current = null;
+
+      if (swipeDistance > minSwipeDistance) {
+        toggleHeaderSidebar();
+      }
+    };
+
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [isMobile, isMobileOpen, toggleHeaderSidebar]);
+
+  if (!isMobile) return null;
 
   return (
     <div
       className={clsx(styles.backdrop, isMobileOpen && styles.backdrop_active)}
       onClick={toggleHeaderSidebar}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
     />
   );
 }
