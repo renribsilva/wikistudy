@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import styles from "./sidebar.module.css";
 import { useSidebar, useSidebarNav } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
@@ -23,7 +23,12 @@ function AppSidebar() {
     toggleHeaderSidebar,
   } = useSidebar();
 
+  const { currentView, push, reset } = useSidebarNav();
   const { user } = useUser();
+
+  useEffect(() => {
+    if (!user) reset();
+  }, [user, reset]);
 
   const isThemeMounted = useSyncExternalStore(
     () => () => {},
@@ -32,7 +37,6 @@ function AppSidebar() {
   );
 
   const isAuthenticated = Boolean(user);
-  const { currentView, push, reset } = useSidebarNav();
   const isProfileOpen = currentView.name === "profile";
 
   const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);

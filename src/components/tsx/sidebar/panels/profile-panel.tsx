@@ -9,6 +9,7 @@ import Palette from "@/components/svg/sidebar/palette";
 import Code from "@/components/svg/sidebar/code";
 import Settings from "@/components/svg/sidebar/settings";
 import Theme from "../../buttons/theme-button";
+import { useSidebarNav } from "@/providers/sidebar-provider";
 
 interface ProfilePanelProps {
   userEmail?: string | null;
@@ -22,6 +23,7 @@ export default function ProfilePanel({
 }: ProfilePanelProps) {
   const canBecomeCollaborator =
     userRole != null && userRole !== "colab" && userRole !== "admin";
+  const { reset } = useSidebarNav();
 
   return (
     <div className={styles.profile_list}>
@@ -81,7 +83,11 @@ export default function ProfilePanel({
           <div>Tema</div>
           <Theme compact />
         </div>
-        <form action={logout} className={styles.profile_logout_form}>
+        <form
+          action={logout}
+          onSubmit={() => reset()}
+          className={styles.profile_logout_form}
+        >
           <button type="submit" className={styles.profile_list_button}>
             <div>Sair</div>
             <div className={styles.profile_list_icon}>
