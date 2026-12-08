@@ -3,7 +3,7 @@
 import { useSidebar } from "@/providers/sidebar-provider";
 import clsx from "clsx";
 import { useRef } from "react";
-import styles from "./workaround.module.css";
+import styles from "./sidebar-layout.module.css";
 
 export function MobileSidebarBackdrop() {
   const { isMobile, isMobileOpen, toggleHeaderSidebar } = useSidebar();

@@ -2,17 +2,17 @@
 
 import { useState, useSyncExternalStore } from "react";
 import styles from "./sidebar.module.css";
-import { useSidebar } from "@/providers/sidebar-provider";
+import { useSidebar, useSidebarNav } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
 import LeftPanelClose from "@/components/svg/sidebar/leftpanel-close";
 import Link from "next/link";
 import Login from "@/components/svg/sidebar/login";
 import DockToRight from "@/components/svg/sidebar/dock-to-right";
-import HomeButton from "../../buttons/home-button";
-import Theme from "../../buttons/theme-button";
-import PrimaryAuthLink from "../../buttons/primary/primary-link";
-import ProfileButton from "../../buttons/profile-button";
-import SidebarVectorArea from "../../sidebar/nests/sidebar-vector-nests";
+import HomeButton from "../buttons/home-button";
+import Theme from "../buttons/theme-button";
+import PrimaryAuthLink from "../buttons/primary/primary-link";
+import ProfileButton from "../buttons/profile-button";
+import SidebarPanelOutlet from "./panels/panel-outlet";
 
 function AppSidebar() {
   const {
@@ -32,7 +32,8 @@ function AppSidebar() {
   );
 
   const isAuthenticated = Boolean(user);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const { currentView, push, reset } = useSidebarNav();
+  const isProfileOpen = currentView.name === "profile";
 
   const isMobileDrawerOpen = Boolean(isMobile && isMobileOpen);
 
@@ -66,19 +67,14 @@ function AppSidebar() {
     }
   };
 
+  // Navegar não muda o estado do sidebar: só fecha a gaveta no mobile.
   const handleHomeClick = () => {
     if (isMobileOpen) {
       toggleHeaderSidebar();
     }
-
-    if (isExpanded) {
-      toggleExpandSidebar();
-    }
   };
 
   const handleProfileNavigation = () => {
-    setIsProfileOpen(false);
-
     if (isMobileOpen) {
       toggleHeaderSidebar();
     }
@@ -111,8 +107,7 @@ function AppSidebar() {
           </span>
         </button>
       </div>
-      <SidebarVectorArea
-        isOpen={isProfileOpen}
+      <SidebarPanelOutlet
         userEmail={user?.email}
         userRole={user?.role}
         onNavigate={handleProfileNavigation}
@@ -131,7 +126,9 @@ function AppSidebar() {
               userName={user?.name ?? null}
               avatarFace={user?.avatarFace}
               isOpen={isProfileOpen}
-              onClick={() => setIsProfileOpen((prev) => !prev)}
+              onClick={() =>
+                isProfileOpen ? reset() : push({ name: "profile" })
+              }
             />
           </>
         ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import styles from "./sidebar-nests.module.css";
+import styles from "./panels.module.css";
 import { logout } from "@/app/lib/session/actions";
 import Logout from "@/components/svg/sidebar/logout";
 import Home from "@/components/svg/home";
@@ -10,16 +10,16 @@ import Code from "@/components/svg/sidebar/code";
 import Settings from "@/components/svg/sidebar/settings";
 import Theme from "../../buttons/theme-button";
 
-interface SidebarProfileProps {
+interface ProfilePanelProps {
   userEmail?: string | null;
   userRole?: string | null;
   onNavigate: () => void;
 }
 
-export default function SidebarProfile({
+export default function ProfilePanel({
   userRole,
   onNavigate,
-}: SidebarProfileProps) {
+}: ProfilePanelProps) {
   const canBecomeCollaborator =
     userRole != null && userRole !== "colab" && userRole !== "admin";
 
