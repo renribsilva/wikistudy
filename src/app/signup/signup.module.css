@@ -10,13 +10,9 @@
 }
 
 .signup_card {
+  padding: 1.75rem;
   width: 100%;
   max-width: 420px;
-  padding: 1.75rem;
-  border-radius: 14px;
-  background-color: var(--background-secondary);
-  border: 1px solid var(--border-button);
-  box-sizing: border-box;
 }
 
 .signup_title {

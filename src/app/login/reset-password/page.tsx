@@ -8,6 +8,7 @@ import { PasswordInput } from "@/components/tsx/routes/login-signup/password-inp
 import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
+import { Card } from "@/components/tsx/snacks/card";
 
 type ResetPasswordPageProps = {
   searchParams: Promise<{ token?: string }>;
@@ -24,7 +25,7 @@ export default function ResetPasswordPage({
 
   return (
     <div className={styles.login_wrapper}>
-      <div className={styles.login_card}>
+      <Card className={styles.login_card}>
         <h1 className={styles.login_title}>Redefinir senha</h1>
         <p className={styles.field_label}>Digite a sua nova senha.</p>
 
@@ -93,7 +94,7 @@ export default function ResetPasswordPage({
         <p className={styles.signup_prompt}>
           Voltar para <PrimaryInnerLink href="/login">Entrar</PrimaryInnerLink>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

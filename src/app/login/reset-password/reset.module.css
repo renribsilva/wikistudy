@@ -10,13 +10,9 @@
 }
 
 .login_card {
+  padding: 1.75rem;
   width: 100%;
-  max-width: 400px;
-  padding: 2rem;
-  border-radius: 12px;
-  background-color: var(--background-secondary);
-  border: 1px solid var(--border-button);
-  box-sizing: border-box;
+  max-width: 420px;
 }
 
 .login_title {

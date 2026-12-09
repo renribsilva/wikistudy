@@ -8,6 +8,7 @@ import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
+import { Card } from "@/components/tsx/snacks/card";
 
 export default function ForgotPasswordPage() {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -22,7 +23,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className={styles.login_wrapper}>
-      <div className={styles.login_card}>
+      <Card className={styles.login_card}>
         <h1 className={styles.login_title}>Esqueceu a senha?</h1>
         <p className={styles.login_subtitle}>
           Digite seu e-mail para receber o link de redefinição.
@@ -76,7 +77,7 @@ export default function ForgotPasswordPage() {
           Lembrou a senha?{" "}
           <PrimaryInnerLink href="/login">Voltar para entrar</PrimaryInnerLink>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

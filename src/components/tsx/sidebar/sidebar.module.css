@@ -86,6 +86,10 @@
   cursor: pointer;
 }
 
+.sidebar_toggle_btn:hover {
+  color: var(--text-primary);
+}
+
 .sidebar_toggle_icon_default,
 .sidebar_toggle_icon_hover {
   position: absolute;

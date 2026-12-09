@@ -85,7 +85,7 @@ export default function SidebarPanelOutlet({
             <span className={styles.panel_title}>{VIEW_TITLES[view.name]}</span>
             <span aria-hidden="true" />
           </div>
-        ))}{" "}
+        ))}
       {panel}
     </div>
   );

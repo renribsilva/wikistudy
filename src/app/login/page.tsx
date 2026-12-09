@@ -11,6 +11,7 @@ import LegalNotice from "@/components/tsx/routes/login-signup/legal-notice";
 import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
+import { Card } from "@/components/tsx/snacks/card";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_denied: "O login com Google foi cancelado.",
@@ -32,7 +33,7 @@ function LoginContent() {
 
   return (
     <div className={styles.login_wrapper}>
-      <div className={styles.login_card}>
+      <Card className={styles.login_card}>
         <h1 className={styles.login_title}>Entrar</h1>
 
         {oauthErrorMessage && (
@@ -103,7 +104,7 @@ function LoginContent() {
           Ainda não tem conta?{" "}
           <PrimaryInnerLink href="/signup">Criar conta</PrimaryInnerLink>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

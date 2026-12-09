@@ -30,7 +30,7 @@
   --color-bg-secondary-cafeteria: #e8dccb;
   --color-txt-primary-cafeteria: #3e3028;
   --color-txt-secondary-cafeteria: #806b5b;
-  --color-border-button-cafeteria: #b28a65;
+  --color-border-button-cafeteria: rgba(178, 138, 101, 0.35);
   --color-accent-cafeteria: #596333;
 
   /* --- TEMA SAVANA --- */
@@ -46,7 +46,7 @@
   --color-bg-secondary-terracota: #ede0d1;
   --color-txt-primary-terracota: #231914;
   --color-txt-secondary-terracota: #6e5649;
-  --color-border-button-terracota: #d6c3b0;
+  --color-border-button-terracota: #dfd0c0;
   --color-accent-terracota: #c84b31;
 
   /* --- PADRÃO INICIAL (fallback) --- */
