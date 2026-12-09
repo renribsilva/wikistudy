@@ -32,10 +32,6 @@ export default async function AccountAppearancePage() {
         <div className={styles.appearance_ascoisas}>
           <span className={styles.appearance_kicker}>PERSONALIZAÇÃO</span>
 
-          <h1 id="account-appearance-title" className={styles.appearance_title}>
-            Aparência
-          </h1>
-
           <p className={styles.appearance_subtitle}>
             Personalize a identidade visual do WikiStudy com temas e combinações
             de cores.

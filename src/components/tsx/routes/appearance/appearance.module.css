@@ -7,7 +7,6 @@
   max-width: 800px;
   margin: 0 auto;
   padding: 2.75rem 1.5rem;
-
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
@@ -70,14 +69,9 @@
   border-bottom: 1px solid var(--border-button);
 }
 
-.theme_selector_item:first-child {
-  padding-top: 0;
-}
-
 .theme_selector_content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
-  align-items: center;
   gap: 2rem;
 }
 
@@ -374,16 +368,15 @@
 
 .theme_preview {
   width: 100%;
-  width: 200px;
+  width: 240px;
   justify-self: end;
   min-width: 0;
 }
 
 .theme_preview_surface {
   position: relative;
-  width: 100%;
   height: 140px;
-  padding: 18px;
+  padding: 15px;
   overflow: hidden;
   border: 1px solid var(--border-button);
   border-radius: 6px;
