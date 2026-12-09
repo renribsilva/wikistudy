@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import styles from "./panels.module.css";
 import { logout } from "@/app/lib/session/actions";
 import Logout from "@/components/svg/sidebar/logout";
@@ -21,15 +22,20 @@ export default function ProfilePanel({
   userRole,
   onNavigate,
 }: ProfilePanelProps) {
+  const pathname = usePathname();
   const canBecomeCollaborator =
     userRole != null && userRole !== "colab" && userRole !== "admin";
   const { reset } = useSidebarNav();
 
+  const isActive = (href: string) => pathname === href;
+
   return (
     <div className={styles.profile_list}>
-      <div>
+      <nav aria-label="Menu do perfil" className={styles.profile_list_items}>
         <Link
           href="/dashboard"
+          data-active={isActive("/dashboard") ? "true" : undefined}
+          aria-current={isActive("/dashboard") ? "page" : undefined}
           className={styles.profile_list_button}
           onClick={onNavigate}
         >
@@ -41,6 +47,12 @@ export default function ProfilePanel({
 
         <Link
           href="/dashboard/account/settings"
+          data-active={
+            isActive("/dashboard/account/settings") ? "true" : undefined
+          }
+          aria-current={
+            isActive("/dashboard/account/settings") ? "page" : undefined
+          }
           className={styles.profile_list_button}
           onClick={onNavigate}
         >
@@ -52,6 +64,12 @@ export default function ProfilePanel({
 
         <Link
           href="/dashboard/account/appearance"
+          data-active={
+            isActive("/dashboard/account/appearance") ? "true" : undefined
+          }
+          aria-current={
+            isActive("/dashboard/account/appearance") ? "page" : undefined
+          }
           className={styles.profile_list_button}
           onClick={onNavigate}
         >
@@ -64,6 +82,12 @@ export default function ProfilePanel({
         {canBecomeCollaborator && (
           <Link
             href="/dashboard/account/colab"
+            data-active={
+              isActive("/dashboard/account/colab") ? "true" : undefined
+            }
+            aria-current={
+              isActive("/dashboard/account/colab") ? "page" : undefined
+            }
             className={styles.profile_list_button}
             onClick={onNavigate}
           >
@@ -73,7 +97,7 @@ export default function ProfilePanel({
             <div>Seja um colaborador</div>
           </Link>
         )}
-      </div>
+      </nav>
 
       <div className={styles.profile_footer_group}>
         <hr className={styles.profile_divider} />

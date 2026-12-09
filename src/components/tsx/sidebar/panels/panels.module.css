@@ -3,7 +3,6 @@
 /*******************************************/
 
 .sidebar_vector_area {
-  /* background-color: green; */
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -31,16 +30,93 @@
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
+  gap: 10px;
   border: 0;
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
   z-index: auto;
   padding-block: 5px;
-  gap: 5px;
+}
+
+.profile_list_items {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  --indicator-y: 0px;
+  --indicator-opacity: 0;
+}
+
+/* Barrinha vertical deslizante à esquerda do botão */
+.profile_list_items::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8.5px; /* centraliza uma barra de 18px dentro de um item de 35px */
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--text-primary);
+  opacity: var(--indicator-opacity);
+  transform: translateY(var(--indicator-y));
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+  pointer-events: none;
+}
+
+/* Estado ativo padrão (quando nenhum item está em hover) */
+.profile_list_items:has(> .profile_list_button[data-active="true"]) {
+  --indicator-opacity: 1;
+}
+
+.profile_list_items:has(
+  > .profile_list_button:nth-child(1)[data-active="true"]
+) {
+  --indicator-y: 0px;
+}
+
+.profile_list_items:has(
+  > .profile_list_button:nth-child(2)[data-active="true"]
+) {
+  --indicator-y: 35px;
+}
+
+.profile_list_items:has(
+  > .profile_list_button:nth-child(3)[data-active="true"]
+) {
+  --indicator-y: 70px;
+}
+
+.profile_list_items:has(
+  > .profile_list_button:nth-child(4)[data-active="true"]
+) {
+  --indicator-y: 105px;
+}
+
+/* Ao passar o mouse sobre qualquer item, a barrinha desliza até ele */
+.profile_list_items:has(> .profile_list_button:nth-child(1):hover) {
+  --indicator-y: 0px;
+  --indicator-opacity: 1;
+}
+
+.profile_list_items:has(> .profile_list_button:nth-child(2):hover) {
+  --indicator-y: 35px;
+  --indicator-opacity: 1;
+}
+
+.profile_list_items:has(> .profile_list_button:nth-child(3):hover) {
+  --indicator-y: 70px;
+  --indicator-opacity: 1;
+}
+
+.profile_list_items:has(> .profile_list_button:nth-child(4):hover) {
+  --indicator-y: 105px;
+  --indicator-opacity: 1;
 }
 
 .profile_list_button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -56,13 +132,20 @@
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
-  padding-inline: 5px;
+  padding-inline: 8px; /* leve respiro para não encostar na barrinha */
   font: inherit;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.profile_list_button:hover,
+.profile_list_button[data-active="true"] {
+  color: var(--text-primary);
 }
 
 .profile_list_button:hover {
   background-color: var(--border-button);
-  color: var(--text-primary);
 }
 
 .profile_theme_row,
@@ -70,7 +153,7 @@
   background-color: transparent;
   cursor: default;
   color: var(--text-secondary);
-  padding-left: 5px;
+  padding-left: 8px;
 }
 
 .profile_list_icon {
@@ -78,11 +161,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.profile_list_icon:hover {
-  background-color: var(--border-button) !important;
-  color: var(--text-primary);
 }
 
 .profile_divider {

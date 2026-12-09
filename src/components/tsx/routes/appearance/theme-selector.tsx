@@ -10,6 +10,7 @@ import {
 } from "@/app/lib/themes/themes-config";
 import PrimaryButton from "../../buttons/primary/primary-button";
 import ButtonSpinner from "../../snacks/button-spiner";
+import { StatusBadge } from "../../snacks/status-badge";
 
 interface SaveThemeResult {
   ok: boolean;
@@ -137,10 +138,19 @@ export function ThemeSelectorCard({
           <div key={item} className={styles.theme_selector_card}>
             <div className={styles.theme_selector_top}>
               <div className={styles.theme_selector_info}>
-                <h2 className={styles.theme_selector_title}>
-                  {config.label}
-                  {isActive ? " (ativo)" : ""}
-                </h2>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <h2 className={styles.theme_selector_title}>
+                    {config.label}
+                  </h2>
+                  {isActive && <StatusBadge text="Ativo" color="green" />}
+                </div>
                 <p className={styles.theme_selector_subtitle}>
                   {config.description}
                 </p>
