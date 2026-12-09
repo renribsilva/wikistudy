@@ -10,7 +10,8 @@ export interface ThemeConfig {
 export const THEME_CONFIG = {
   tokyonight: {
     label: "Tokyo Night",
-    description: "Uma interface escura com tons azulados.",
+    description:
+      "Uma identidade noturna inspirada em Tóquio, com azuis, violetas, cianos e acentos vibrantes.",
     colors: [
       { name: "Background", variable: "--color-bg-primary-tokyonight" },
       {
@@ -24,8 +25,13 @@ export const THEME_CONFIG = {
       },
       { name: "Borda", variable: "--color-border-button-tokyonight" },
       { name: "Accent", variable: "--color-accent-tokyonight" },
+      { name: "Link", variable: "--color-link-tokyonight" },
+      { name: "Sucesso", variable: "--color-success-tokyonight" },
+      { name: "Aviso", variable: "--color-warning-tokyonight" },
+      { name: "Erro", variable: "--color-error-tokyonight" },
     ],
   },
+
   cafeteria: {
     label: "Cafeteria",
     description:
@@ -43,12 +49,17 @@ export const THEME_CONFIG = {
       },
       { name: "Borda", variable: "--color-border-button-cafeteria" },
       { name: "Accent", variable: "--color-accent-cafeteria" },
+      { name: "Link", variable: "--color-link-cafeteria" },
+      { name: "Sucesso", variable: "--color-success-cafeteria" },
+      { name: "Aviso", variable: "--color-warning-cafeteria" },
+      { name: "Erro", variable: "--color-error-cafeteria" },
     ],
   },
+
   savana: {
     label: "Savana",
     description:
-      "Tons quentes de terra, marfim e ouro solar inspirados nas paisagens e tecidos africanos.",
+      "Tons profundos de terra, marfim e ouro solar, inspirados nas paisagens e tecidos africanos.",
     colors: [
       { name: "Background", variable: "--color-bg-primary-savana" },
       {
@@ -62,6 +73,10 @@ export const THEME_CONFIG = {
       },
       { name: "Borda", variable: "--color-border-button-savana" },
       { name: "Accent", variable: "--color-accent-savana" },
+      { name: "Link", variable: "--color-link-savana" },
+      { name: "Sucesso", variable: "--color-success-savana" },
+      { name: "Aviso", variable: "--color-warning-savana" },
+      { name: "Erro", variable: "--color-error-savana" },
     ],
   },
 
@@ -82,6 +97,10 @@ export const THEME_CONFIG = {
       },
       { name: "Borda", variable: "--color-border-button-terracota" },
       { name: "Accent", variable: "--color-accent-terracota" },
+      { name: "Link", variable: "--color-link-terracota" },
+      { name: "Sucesso", variable: "--color-success-terracota" },
+      { name: "Aviso", variable: "--color-warning-terracota" },
+      { name: "Erro", variable: "--color-error-terracota" },
     ],
   },
 } as const satisfies Record<string, ThemeConfig>;

@@ -6,6 +6,10 @@
   --color-txt-secondary-light: hsl(240, 3%, 42%);
   --color-border-button-light: #e1e1e1ab;
   --color-accent-light: #3284eb;
+  --color-link-light: #2563a6;
+  --color-success-light: #36734a;
+  --color-warning-light: #9a5b16;
+  --color-error-light: #b93838;
   --backdrop-color-light: rgba(255, 255, 255, 0.55);
 
   /* --- TEMA DARK --- */
@@ -15,6 +19,10 @@
   --color-txt-secondary-dark: hsl(240, 4%, 65%);
   --color-border-button-dark: #30302f;
   --color-accent-dark: #f97316;
+  --color-link-dark: #7db8f0;
+  --color-success-dark: #78c99a;
+  --color-warning-dark: #f0b66b;
+  --color-error-dark: #f28b82;
   --backdrop-color-dark: rgba(0, 0, 0, 0.45);
 
   /* --- TEMA TOKYONIGHT --- */
@@ -24,6 +32,10 @@
   --color-txt-secondary-tokyonight: #7982a9;
   --color-border-button-tokyonight: #292e42;
   --color-accent-tokyonight: #7aa2f7;
+  --color-link-tokyonight: #7dcfff;
+  --color-success-tokyonight: #9ece6a;
+  --color-warning-tokyonight: #e0af68;
+  --color-error-tokyonight: #f7768e;
 
   /* --- TEMA CAFETERIA --- */
   --color-bg-primary-cafeteria: #f7f3eb;
@@ -32,6 +44,10 @@
   --color-txt-secondary-cafeteria: #806b5b;
   --color-border-button-cafeteria: rgba(178, 138, 101, 0.35);
   --color-accent-cafeteria: #596333;
+  --color-link-cafeteria: #496b70;
+  --color-success-cafeteria: #657044;
+  --color-warning-cafeteria: #a66b32;
+  --color-error-cafeteria: #ad5145;
 
   /* --- TEMA SAVANA --- */
   --color-bg-primary-savana: #16120e;
@@ -40,6 +56,10 @@
   --color-txt-secondary-savana: #b89f7d;
   --color-border-button-savana: #3b2d21;
   --color-accent-savana: #e09f3e;
+  --color-link-savana: #8bbcaf;
+  --color-success-savana: #9eaa68;
+  --color-warning-savana: #e09f3e;
+  --color-error-savana: #d8785f;
 
   /* --- TEMA TERRACOTA --- */
   --color-bg-primary-terracota: #f7efe6;
@@ -48,17 +68,26 @@
   --color-txt-secondary-terracota: #6e5649;
   --color-border-button-terracota: #dfd0c0;
   --color-accent-terracota: #c84b31;
+  --color-link-terracota: #527b80;
+  --color-success-terracota: #617a4b;
+  --color-warning-terracota: #b47a35;
+  --color-error-terracota: #bd5140;
 
-  /* --- PADRÃO INICIAL (fallback) --- */
+  /* --- PADRÃO INICIAL (FALLBACK) --- */
   --background-primary: var(--color-bg-primary-light);
   --background-secondary: var(--color-bg-secondary-light);
   --text-primary: var(--color-txt-primary-light);
   --text-secondary: var(--color-txt-secondary-light);
   --border-button: var(--color-border-button-light);
-  --accent: #3284eb;
-  --backdrop-color: rgba(255, 255, 255, 0.55);
+  --accent: var(--color-accent-light);
+  --link: var(--color-link-light);
+  --success: var(--color-success-light);
+  --warning: var(--color-warning-light);
+  --error: var(--color-error-light);
+  --backdrop-color: var(--backdrop-color-light);
 }
 
+/* --- TEMA DARK --- */
 .dark {
   --background-primary: var(--color-bg-primary-dark);
   --background-secondary: var(--color-bg-secondary-dark);
@@ -66,6 +95,10 @@
   --text-secondary: var(--color-txt-secondary-dark);
   --border-button: var(--color-border-button-dark);
   --accent: var(--color-accent-dark);
+  --link: var(--color-link-dark);
+  --success: var(--color-success-dark);
+  --warning: var(--color-warning-dark);
+  --error: var(--color-error-dark);
   --backdrop-color: var(--backdrop-color-dark);
 
   --google-bg: #131314;
@@ -76,6 +109,7 @@
   --google-active-opacity: 12%;
 }
 
+/* --- TEMA LIGHT --- */
 .light {
   --background-primary: var(--color-bg-primary-light);
   --background-secondary: var(--color-bg-secondary-light);
@@ -83,6 +117,10 @@
   --text-secondary: var(--color-txt-secondary-light);
   --border-button: var(--color-border-button-light);
   --accent: var(--color-accent-light);
+  --link: var(--color-link-light);
+  --success: var(--color-success-light);
+  --warning: var(--color-warning-light);
+  --error: var(--color-error-light);
   --backdrop-color: var(--backdrop-color-light);
 
   --google-bg: #ffffff;
@@ -93,6 +131,7 @@
   --google-active-opacity: 12%;
 }
 
+/* --- TEMA TOKYONIGHT --- */
 .tokyonight {
   --background-primary: var(--color-bg-primary-tokyonight);
   --background-secondary: var(--color-bg-secondary-tokyonight);
@@ -100,6 +139,10 @@
   --text-secondary: var(--color-txt-secondary-tokyonight);
   --border-button: var(--color-border-button-tokyonight);
   --accent: var(--color-accent-tokyonight);
+  --link: var(--color-link-tokyonight);
+  --success: var(--color-success-tokyonight);
+  --warning: var(--color-warning-tokyonight);
+  --error: var(--color-error-tokyonight);
   --backdrop-color: var(--backdrop-color-dark);
 
   --google-bg: #16161e;
@@ -110,6 +153,7 @@
   --google-active-opacity: 16%;
 }
 
+/* --- TEMA CAFETERIA --- */
 .cafeteria {
   --background-primary: var(--color-bg-primary-cafeteria);
   --background-secondary: var(--color-bg-secondary-cafeteria);
@@ -117,6 +161,10 @@
   --text-secondary: var(--color-txt-secondary-cafeteria);
   --border-button: var(--color-border-button-cafeteria);
   --accent: var(--color-accent-cafeteria);
+  --link: var(--color-link-cafeteria);
+  --success: var(--color-success-cafeteria);
+  --warning: var(--color-warning-cafeteria);
+  --error: var(--color-error-cafeteria);
   --backdrop-color: var(--backdrop-color-light);
 
   --google-bg: #f2e6d8;
@@ -127,6 +175,7 @@
   --google-active-opacity: 16%;
 }
 
+/* --- TEMA SAVANA --- */
 .savana {
   --background-primary: var(--color-bg-primary-savana);
   --background-secondary: var(--color-bg-secondary-savana);
@@ -134,6 +183,10 @@
   --text-secondary: var(--color-txt-secondary-savana);
   --border-button: var(--color-border-button-savana);
   --accent: var(--color-accent-savana);
+  --link: var(--color-link-savana);
+  --success: var(--color-success-savana);
+  --warning: var(--color-warning-savana);
+  --error: var(--color-error-savana);
   --backdrop-color: var(--backdrop-color-dark);
 
   --google-bg: #16120e;
@@ -144,6 +197,7 @@
   --google-active-opacity: 16%;
 }
 
+/* --- TEMA TERRACOTA --- */
 .terracota {
   --background-primary: var(--color-bg-primary-terracota);
   --background-secondary: var(--color-bg-secondary-terracota);
@@ -151,6 +205,10 @@
   --text-secondary: var(--color-txt-secondary-terracota);
   --border-button: var(--color-border-button-terracota);
   --accent: var(--color-accent-terracota);
+  --link: var(--color-link-terracota);
+  --success: var(--color-success-terracota);
+  --warning: var(--color-warning-terracota);
+  --error: var(--color-error-terracota);
   --backdrop-color: var(--backdrop-color-light);
 
   --google-bg: #f7efe6;
@@ -161,6 +219,7 @@
   --google-active-opacity: 14%;
 }
 
+/* --- ESTRUTURA GLOBAL --- */
 html,
 body {
   background-color: var(--background-primary);

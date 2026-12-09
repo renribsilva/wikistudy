@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+
 import { updateUserTheme } from "@/app/lib/settings/update-theme";
-import styles from "./appearance.module.css";
 import { getUser, getUserPreferences } from "@/app/lib/authorization/dal";
+
 import { ThemeSelectorCard } from "@/components/tsx/routes/appearance/theme-selector";
+
+import styles from "./appearance.module.css";
 
 export const metadata: Metadata = {
   title: "Aparência | WikiStudy",
@@ -27,21 +30,20 @@ export default async function AccountAppearancePage() {
     >
       <header className={styles.appearance_header}>
         <div className={styles.appearance_ascoisas}>
+          <span className={styles.appearance_kicker}>PERSONALIZAÇÃO</span>
+
           <h1 id="account-appearance-title" className={styles.appearance_title}>
             Aparência
           </h1>
+
           <p className={styles.appearance_subtitle}>
-            Gerencie o tema opcional da sua conta. Os modos padrão (sistema,
-            claro e escuro) continuam no seletor global.
+            Personalize a identidade visual do WikiStudy com temas e combinações
+            de cores.
           </p>
         </div>
       </header>
-      <div className={styles.appearance_ascoisas}>
-        <ThemeSelectorCard
-          initialTheme={initialTheme}
-          onSave={updateUserTheme}
-        />
-      </div>
+
+      <ThemeSelectorCard initialTheme={initialTheme} onSave={updateUserTheme} />
     </main>
   );
 }
