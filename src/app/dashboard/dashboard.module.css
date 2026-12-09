@@ -6,7 +6,7 @@
   background-color: var(--background-primary);
   display: flex;
   height: 100svh;
-  width: 100svw;
+  width: 100%;
   overflow: hidden;
 }
 

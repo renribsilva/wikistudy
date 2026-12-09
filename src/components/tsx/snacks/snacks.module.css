@@ -106,6 +106,6 @@
   line-height: 1.2;
   user-select: none;
   background-color: color-mix(in srgb, var(--badge-color) 14%, transparent);
-  color: color-mix(in srgb, var(--badge-color) 75%, var(--text-muted));
+  color: color-mix(in srgb, var(--badge-color) 75%, var(--text-secondary));
   border: 1px solid color-mix(in srgb, var(--badge-color) 30%, transparent);
 }

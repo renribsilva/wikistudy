@@ -102,23 +102,23 @@
 
 /* Ativa: verde suave */
 .colab_status_active {
-  background-color: color-mix(in srgb, #22c55e 14%, transparent);
-  color: color-mix(in srgb, #16a34a 75%, var(--text-secondary));
-  border: 1px solid color-mix(in srgb, #22c55e 30%, transparent);
+  background-color: color-mix(in srgb, var(--success) 14%, transparent);
+  color: color-mix(in srgb, var(--success) 75%, var(--text-secondary));
+  border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
 }
 
-/* Vinculada: azul suave */
+/* Vinculada: destaque suave */
 .colab_status_linked {
-  background-color: color-mix(in srgb, #3b82f6 14%, transparent);
-  color: color-mix(in srgb, #2563eb 75%, var(--text-secondary));
-  border: 1px solid color-mix(in srgb, #3b82f6 30%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: color-mix(in srgb, var(--accent) 75%, var(--text-secondary));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 /* Inativa: cinza suave */
 .colab_status_inactive {
-  background-color: color-mix(in srgb, #9ca3af 16%, transparent);
+  background-color: color-mix(in srgb, var(--text-secondary) 16%, transparent);
   color: var(--text-secondary);
-  border: 1px solid color-mix(in srgb, #9ca3af 32%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 32%, transparent);
 }
 
 /* Desvinculada: neutro discreto */

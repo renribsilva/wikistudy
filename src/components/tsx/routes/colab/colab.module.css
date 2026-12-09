@@ -41,9 +41,8 @@
   overflow-wrap: anywhere;
 }
 
-/* Autenticado: tom suave distinto de Ativa (verde) e Vinculada (azul) */
 .colab_status_authenticated {
-  background-color: color-mix(in srgb, #a855f7 14%, transparent);
-  color: color-mix(in srgb, #9333ea 75%, var(--text-muted));
-  border: 1px solid color-mix(in srgb, #a855f7 30%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: color-mix(in srgb, var(--accent) 75%, var(--text-secondary));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }

@@ -68,8 +68,8 @@
   margin: 0;
   padding: 0.65rem 0.85rem;
   border-radius: 8px;
-  border: 1px solid #dc2626;
-  color: #dc2626;
+  border: 1px solid var(--error);
+  color: var(--error);
   font-size: 0.875rem;
 }
 
@@ -122,8 +122,8 @@
   margin: 0;
   padding: 0.65rem 0.85rem;
   border-radius: 8px;
-  border: 1px solid #dc2626;
-  color: #dc2626;
+  border: 1px solid var(--error);
+  color: var(--error);
   font-size: 0.875rem;
 }
 
@@ -145,7 +145,7 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #dc2626;
+  color: var(--error);
 }
 
 .delete_description {
@@ -163,8 +163,8 @@
 .delete_danger_button {
   padding: 0.6rem 1rem;
   border-radius: 8px;
-  border: 1px solid #dc2626;
-  background-color: #dc2626;
+  border: 1px solid var(--error);
+  background-color: var(--error);
   color: #ffffff;
   font-size: 0.9rem;
   font-weight: 600;
@@ -191,8 +191,8 @@
   margin: 0;
   padding: 0.65rem 0.85rem;
   border-radius: 8px;
-  border: 1px solid #dc2626;
-  color: #dc2626;
+  border: 1px solid var(--error);
+  color: var(--error);
   font-size: 0.875rem;
 }
 
