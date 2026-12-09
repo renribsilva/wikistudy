@@ -1,0 +1,149 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d891047d-1a8f-431c-a918-e57b79ac8e3a",
+  "prevIds": [
+    "6576c4d7-eb60-41d2-91f0-49eeca91881c"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_preferences",
+        "custom_theme_name"
+      ],
+      "writes": [
+        "s|col|public.user_preferences.custom_theme_name",
+        "n|col|public.user_preferences.custom_theme_name",
+        "e|col|public.user_preferences.custom_theme_name"
+      ],
+      "reads": [
+        "n|tbl|public.user_preferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_preferences",
+        "custom_theme_description"
+      ],
+      "writes": [
+        "s|col|public.user_preferences.custom_theme_description",
+        "n|col|public.user_preferences.custom_theme_description",
+        "e|col|public.user_preferences.custom_theme_description"
+      ],
+      "reads": [
+        "n|tbl|public.user_preferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_preferences",
+        "custom_theme_colors"
+      ],
+      "writes": [
+        "s|col|public.user_preferences.custom_theme_colors",
+        "n|col|public.user_preferences.custom_theme_colors",
+        "e|col|public.user_preferences.custom_theme_colors"
+      ],
+      "reads": [
+        "n|tbl|public.user_preferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_preferences",
+        "is_custom_theme_active"
+      ],
+      "writes": [
+        "s|col|public.user_preferences.is_custom_theme_active",
+        "n|col|public.user_preferences.is_custom_theme_active",
+        "e|col|public.user_preferences.is_custom_theme_active"
+      ],
+      "reads": [
+        "n|tbl|public.user_preferences",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_preferences",
+        "name": "custom_theme_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_preferences",
+        "name": "custom_theme_description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_preferences",
+        "name": "custom_theme_colors",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_preferences",
+        "name": "is_custom_theme_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

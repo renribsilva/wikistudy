@@ -9,13 +9,13 @@ interface PrimaryButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export default function PrimaryButton({
   children,
-  className,
+  className = "",
   ...props
 }: PrimaryButtonProps) {
   return (
     <button
       {...props}
-      className={`${styles.primary_button} ${className ?? ""}`}
+      className={`${styles.primary_button} ${className}`.trim()}
     >
       {children}
     </button>

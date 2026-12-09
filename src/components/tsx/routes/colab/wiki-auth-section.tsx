@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CreateWikiAccountButton } from "@/components/tsx/buttons/colab-button";
 import styles from "./colab.module.css";
+import { StatusBadge } from "../../snacks/status-badge";
 
 interface WikiAuthCardSectionProps {
   hasAccount: boolean;
@@ -25,13 +26,7 @@ export function WikiAuthCardSection({
           Acesso e autenticação
         </span>
 
-        {isAuthenticated && (
-          <span
-            className={`${styles.colab_status_badge} ${styles.colab_status_authenticated}`}
-          >
-            Autenticado
-          </span>
-        )}
+        {isAuthenticated && <StatusBadge text="Autenticado" color="purple" />}
       </div>
 
       <p className={styles.colab_card_text}>
