@@ -1,7 +1,7 @@
 :root {
   /* --- TEMA LIGHT --- */
-  --color-bg-primary-light: #f7f7f7;
-  --color-bg-secondary-light: #ffffff;
+  --color-bg-primary-light: #fbfbfb;
+  --color-bg-secondary-light: hsl(0, 0%, 100%);
   --color-txt-primary-light: hsl(240, 2%, 10%);
   --color-txt-secondary-light: hsl(240, 3%, 42%);
   --color-border-button-light: #e1e1e1ab;
@@ -19,10 +19,10 @@
 
   /* --- TEMA TOKYONIGHT --- */
   --color-bg-primary-tokyonight: #16161e;
-  --color-bg-secondary-tokyonight: #1e1f2a;
-  --color-txt-primary-tokyonight: #c2ccf7;
-  --color-txt-secondary-tokyonight: #8393b4;
-  --color-border-button-tokyonight: #262c3d;
+  --color-bg-secondary-tokyonight: #1a1b26;
+  --color-txt-primary-tokyonight: #c0caf5;
+  --color-txt-secondary-tokyonight: #7982a9;
+  --color-border-button-tokyonight: #292e42;
   --color-accent-tokyonight: #7aa2f7;
 
   /* --- TEMA CAFETERIA --- */
@@ -159,47 +159,6 @@
   --google-state-bg: #c84b31;
   --google-hover-opacity: 8%;
   --google-active-opacity: 14%;
-}
-
-.meutema {
-  --background-primary: var(
-    --color-bg-primary-meutema,
-    var(--color-bg-primary-light)
-  );
-  --background-secondary: var(
-    --color-bg-secondary-meutema,
-    var(--color-bg-secondary-light)
-  );
-  --text-primary: var(
-    --color-txt-primary-meutema,
-    var(--color-txt-primary-light)
-  );
-  --text-secondary: var(
-    --color-txt-secondary-meutema,
-    var(--color-txt-secondary-light)
-  );
-  --border-button: var(
-    --color-border-button-meutema,
-    var(--color-border-button-light)
-  );
-  --accent: var(--color-accent-meutema, var(--color-accent-light));
-  --backdrop-color: var(--backdrop-color-meutema, var(--backdrop-color-light));
-
-  --google-bg: var(
-    --color-bg-secondary-meutema,
-    var(--color-bg-secondary-light)
-  );
-  --google-text: var(
-    --color-txt-primary-meutema,
-    var(--color-txt-primary-light)
-  );
-  --google-border: var(
-    --color-border-button-meutema,
-    var(--color-border-button-light)
-  );
-  --google-state-bg: var(--color-accent-meutema, var(--color-accent-light));
-  --google-hover-opacity: 8%;
-  --google-active-opacity: 12%;
 }
 
 html,

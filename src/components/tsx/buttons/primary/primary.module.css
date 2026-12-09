@@ -9,7 +9,7 @@
   border-radius: 8px;
   border: 1px solid var(--border-button);
   background-color: var(--background-primary);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-size: 0.95rem;
   line-height: 1.35;
   box-sizing: border-box;
@@ -42,7 +42,7 @@
   border-radius: 8px;
   border: 1px solid transparent;
   background-color: var(--text-primary);
-  color: var(--background-secondary) !important;
+  color: var(--background-primary);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
@@ -76,7 +76,7 @@
   border-radius: 8px;
   border: 1px solid transparent;
   background-color: var(--text-primary);
-  color: var(--background-secondary) !important;
+  color: var(--background-primary);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;

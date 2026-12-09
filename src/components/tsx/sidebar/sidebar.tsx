@@ -7,12 +7,12 @@ import { useUser } from "@/providers/user-provider";
 import LeftPanelClose from "@/components/svg/sidebar/leftpanel-close";
 import Link from "next/link";
 import Login from "@/components/svg/sidebar/login";
+import DockToRight from "@/components/svg/sidebar/dock-to-right";
 import HomeButton from "../buttons/home-button";
 import Theme from "../buttons/theme-button";
 import PrimaryAuthLink from "../buttons/primary/primary-link";
 import ProfileButton from "../buttons/profile-button";
 import SidebarPanelOutlet from "./panels/panel-outlet";
-import DockToRight from "@/components/svg/sidebar/dock-to-right";
 
 function AppSidebar() {
   const {

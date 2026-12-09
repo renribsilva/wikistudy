@@ -1,9 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
-  boolean,
   integer,
-  jsonb,
   pgTable,
   smallint,
   text,
@@ -157,13 +155,12 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
 /**
  * Tabela `user_preferences` no PostgreSQL (via Drizzle ORM).
  *
- * Armazena preferências visuais de cada usuário, incluindo o tema opcional
- * pré-definido (`theme`) e os dados/cores do tema personalizado (`Meu tema`).
+ * Armazena preferências de interface e experiência de cada usuário,
+ * isoladas da tabela principal `users`.
  *
  * @remarks
  * - Relação 1:1 com `users` via `userId` (`unique()` + `onDelete: "cascade"`).
- * - `customThemeColors` armazena o mapa de variáveis `--color-*-meutema` para
- *   valores hexadecimais (`#rrggbb`).
+ * - A coluna `theme` define o tema visual escolhido pelo usuário.
  */
 export const userPreferences = pgTable("user_preferences", {
   /** Identificador único do registro de preferência (`UUID PRIMARY KEY`,
@@ -179,27 +176,8 @@ export const userPreferences = pgTable("user_preferences", {
     .unique()
     .references(() => users.id, { onDelete: "cascade" }),
 
-  /** Tema opcional pré-definido escolhido pelo usuário (`null` quando inativo
-   * ou usando o tema personalizado). */
+  /** Tema de interface escolhido pelo usuário; padrão `'tokyonight'`. */
   theme: text("theme").$type<OptionalTheme | null>(),
-
-  /** Nome definido pelo usuário para o tema personalizado ("Meu tema"). */
-  customThemeName: text("custom_theme_name"),
-
-  /** Descrição breve definida pelo usuário para o tema personalizado. */
-  customThemeDescription: text("custom_theme_description"),
-
-  /** Mapa de cores (`--color-bg-primary-meutema`, `--color-accent-meutema`,
-   * etc.) em formato JSONB. */
-  customThemeColors: jsonb("custom_theme_colors").$type<Record<
-    string,
-    string
-  > | null>(),
-
-  /** Indica se o tema personalizado ("Meu tema") está ativo no momento. */
-  isCustomThemeActive: boolean("is_custom_theme_active")
-    .default(false)
-    .notNull(),
 
   /** Data e hora da última atualização da preferência. */
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

@@ -4,9 +4,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
-import { users, userPreferences } from "@/app/lib/database/schema";
+import { users } from "@/app/lib/database/schema";
 import { decrypt, SESSION_COOKIE_NAME } from "@/app/lib/session/session-cryto";
 import { decryptEmail } from "@/app/lib/auth/email-crypto";
+import { userPreferences } from "@/app/lib/database/schema";
 import { OPTIONAL_THEMES, OptionalTheme } from "../themes/themes-config";
 
 /**
@@ -36,36 +37,6 @@ type SessionState =
         "id" | "name" | "emailEncrypted" | "avatarFace" | "role"
       >;
     };
-
-const ALLOWED_MEUTEMA_VARS = new Set([
-  "--color-bg-primary-meutema",
-  "--color-bg-secondary-meutema",
-  "--color-txt-primary-meutema",
-  "--color-txt-secondary-meutema",
-  "--color-border-button-meutema",
-  "--color-accent-meutema",
-]);
-
-function normalizeCustomThemeColors(
-  raw: Record<string, string> | null | undefined,
-): Record<string, string> | null {
-  if (!raw || typeof raw !== "object") {
-    return null;
-  }
-
-  const clean: Record<string, string> = {};
-  for (const [key, value] of Object.entries(raw)) {
-    if (
-      ALLOWED_MEUTEMA_VARS.has(key) &&
-      typeof value === "string" &&
-      /^#[0-9a-fA-F]{6}$/.test(value.trim())
-    ) {
-      clean[key] = value.trim().toLowerCase();
-    }
-  }
-
-  return Object.keys(clean).length > 0 ? clean : null;
-}
 
 /**
  * Valida o JWT do cookie e confere, no banco, se o usuário ainda existe e
@@ -212,8 +183,14 @@ function normalizeOptionalTheme(
 }
 
 /**
- * Busca as preferências visuais do usuário autenticado sem redirecionar
- * quando anônimo.
+ * Busca o tema opcional do usuário autenticado sem redirecionar quando anônimo.
+ *
+ * Ideal para rotas híbridas (como `/dashboard`):
+ * - Sem sessão: retorna `null`.
+ * - Com sessão e sem tema opcional salvo (`theme` nulo ou sem linha): retorna
+ *   `{ theme: null, updatedAt: null }`.
+ * - Com sessão e tema opcional salvo (ex.: `"tokyonight"`): retorna
+ *   `{ theme: "tokyonight", updatedAt }`.
  */
 export const getOptionalUserPreferences = cache(async () => {
   const user = await getOptionalUser();
@@ -225,10 +202,6 @@ export const getOptionalUserPreferences = cache(async () => {
     const [pref] = await db
       .select({
         theme: userPreferences.theme,
-        customThemeName: userPreferences.customThemeName,
-        customThemeDescription: userPreferences.customThemeDescription,
-        customThemeColors: userPreferences.customThemeColors,
-        isCustomThemeActive: userPreferences.isCustomThemeActive,
         updatedAt: userPreferences.updatedAt,
       })
       .from(userPreferences)
@@ -237,27 +210,23 @@ export const getOptionalUserPreferences = cache(async () => {
 
     return {
       theme: normalizeOptionalTheme(pref?.theme),
-      customThemeName: pref?.customThemeName ?? null,
-      customThemeDescription: pref?.customThemeDescription ?? null,
-      customThemeColors: normalizeCustomThemeColors(pref?.customThemeColors),
-      isCustomThemeActive: Boolean(pref?.isCustomThemeActive),
       updatedAt: pref?.updatedAt ?? null,
     };
   } catch (error) {
     console.error("Failed to fetch optional user preferences", error);
     return {
       theme: null,
-      customThemeName: null,
-      customThemeDescription: null,
-      customThemeColors: null,
-      isCustomThemeActive: false,
       updatedAt: null,
     };
   }
 });
 
 /**
- * Busca as preferências visuais do usuário autenticado exigindo sessão válida.
+ * Busca o tema opcional do usuário autenticado exigindo sessão válida.
+ *
+ * Chama `verifySession()` (redireciona se a sessão for ausente ou
+ * inválida) e retorna o tema opcional (`"tokyonight"` ou `null`)
+ * para o usuário logado.
  */
 export const getUserPreferences = cache(async () => {
   const session = await verifySession();
@@ -266,10 +235,6 @@ export const getUserPreferences = cache(async () => {
     const [pref] = await db
       .select({
         theme: userPreferences.theme,
-        customThemeName: userPreferences.customThemeName,
-        customThemeDescription: userPreferences.customThemeDescription,
-        customThemeColors: userPreferences.customThemeColors,
-        isCustomThemeActive: userPreferences.isCustomThemeActive,
         updatedAt: userPreferences.updatedAt,
       })
       .from(userPreferences)
@@ -278,10 +243,6 @@ export const getUserPreferences = cache(async () => {
 
     return {
       theme: normalizeOptionalTheme(pref?.theme),
-      customThemeName: pref?.customThemeName ?? null,
-      customThemeDescription: pref?.customThemeDescription ?? null,
-      customThemeColors: normalizeCustomThemeColors(pref?.customThemeColors),
-      isCustomThemeActive: Boolean(pref?.isCustomThemeActive),
       updatedAt: pref?.updatedAt ?? null,
     };
   } catch (error) {

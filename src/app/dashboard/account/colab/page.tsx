@@ -9,7 +9,6 @@ import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wik
 import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
 import styles from "./colab.module.css";
 import { WikiAuthCardSection } from "@/components/tsx/routes/colab/wiki-auth-section";
-import { StatusBadge } from "@/components/tsx/snacks/status-badge";
 
 function getWikiAccountStatusDescription(params: {
   hasAccount: boolean;
@@ -86,10 +85,15 @@ export default async function ColabPage() {
           <div className={styles.colab_info_item}>
             <div className={styles.colab_status_row}>
               <span className={styles.colab_info_label}>status da conta</span>
-              <StatusBadge
-                text={hasAccount ? "Ativa" : "Inativa"}
-                color={hasAccount ? "green" : "gray"}
-              />
+              <span
+                className={`${styles.colab_status_badge} ${
+                  hasAccount
+                    ? styles.colab_status_active
+                    : styles.colab_status_inactive
+                }`}
+              >
+                {hasAccount ? "Ativa" : "Inativa"}
+              </span>
             </div>
           </div>
 
@@ -120,10 +124,15 @@ export default async function ColabPage() {
                   Gerenciar vínculo
                 </span>
 
-                <StatusBadge
-                  text={isLinked ? "Vinculada" : "Desvinculada"}
-                  color={isLinked ? "blue" : "neutral"}
-                />
+                <span
+                  className={`${styles.colab_status_badge} ${
+                    isLinked
+                      ? styles.colab_status_linked
+                      : styles.colab_status_unlinked
+                  }`}
+                >
+                  {isLinked ? "Vinculada" : "Desvinculada"}
+                </span>
               </div>
             </div>
 
