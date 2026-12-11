@@ -1,0 +1,115 @@
+import "server-only";
+import crypto from "node:crypto";
+import { lt, sql } from "drizzle-orm";
+import { db } from "@/app/lib/database/db";
+import { rateLimits } from "@/app/lib/database/schema";
+
+/** Linhas sem atividade há mais que isto são apagadas (maior janela < 24h). */
+const STALE_AFTER_HOURS = 24;
+
+/** Chance de limpar linhas antigas a cada chamada. */
+const CLEANUP_PROBABILITY = 0.02;
+
+export type RateLimitScope = "ip" | "email" | "user";
+
+export type RateLimitResult = {
+  /** `false` quando a tentativa passou do máximo da janela. */
+  allowed: boolean;
+  /** Tentativas contadas na janela, incluindo esta. */
+  count: number;
+  /** Segundos até a janela reiniciar (para a mensagem ao usuário). */
+  retryAfterSeconds: number;
+};
+
+function getSecret(): Buffer {
+  const secret = process.env.EMAIL_LOOKUP_SECRET?.trim();
+  if (!secret) {
+    throw new Error("EMAIL_LOOKUP_SECRET não configurada.");
+  }
+  return Buffer.from(secret, "utf8");
+}
+
+/**
+ * Monta a chave de um contador: `action:scope:hmac(identifier)`.
+ *
+ * O identificador (IP, e-mail normalizado ou id) passa por HMAC com um
+ * prefixo próprio, então o banco não guarda dado pessoal e os valores não
+ * se confundem com o blind index de e-mail.
+ */
+export function rateLimitKey(
+  action: string,
+  scope: RateLimitScope,
+  identifier: string,
+): string {
+  const digest = crypto
+    .createHmac("sha256", getSecret())
+    .update(`rate-limit:${scope}:${identifier}`)
+    .digest("hex");
+  return `${action}:${scope}:${digest}`;
+}
+
+/**
+ * Conta uma tentativa na chave e diz se ela ainda cabe no limite.
+ *
+ * Janela fixa: a primeira tentativa abre a janela; passado
+ * `windowSeconds`, o contador recomeça em 1. A contagem é um único
+ * `INSERT ... ON CONFLICT DO UPDATE`, atômico mesmo com requisições em
+ * paralelo, e usa o relógio do banco.
+ *
+ * Toda chamada consome uma tentativa, inclusive as acima do limite.
+ *
+ * @remarks
+ * Se o banco falhar, a tentativa é liberada (`allowed: true`) e o erro vai
+ * para o log: uma falha do limitador não deve tirar o login do ar.
+ */
+export async function checkRateLimit(params: {
+  action: string;
+  scope: RateLimitScope;
+  identifier: string;
+  max: number;
+  windowSeconds: number;
+}): Promise<RateLimitResult> {
+  const { action, scope, identifier, max, windowSeconds } = params;
+
+  try {
+    const key = rateLimitKey(action, scope, identifier);
+    const windowInterval = sql`(${windowSeconds}::int * interval '1 second')`;
+    const expired = sql`${rateLimits.windowStart} < now() - ${windowInterval}`;
+
+    const [row] = await db
+      .insert(rateLimits)
+      .values({ key, count: 1 })
+      .onConflictDoUpdate({
+        target: rateLimits.key,
+        set: {
+          count: sql`CASE WHEN ${expired} THEN 1 ELSE ${rateLimits.count} + 1 END`,
+          windowStart: sql`CASE WHEN ${expired} THEN now() ELSE ${rateLimits.windowStart} END`,
+        },
+      })
+      .returning({
+        count: rateLimits.count,
+        retryAfter: sql<number>`greatest(0, ceil(extract(epoch from (${rateLimits.windowStart} + ${windowInterval} - now()))))::int`,
+      });
+
+    if (Math.random() < CLEANUP_PROBABILITY) {
+      void db
+        .delete(rateLimits)
+        .where(
+          lt(
+            rateLimits.windowStart,
+            sql`now() - (${STALE_AFTER_HOURS}::int * interval '1 hour')`,
+          ),
+        )
+        .catch((err) => console.error("[rate-limit] limpeza falhou:", err));
+    }
+
+    return {
+      allowed: row.count <= max,
+      count: row.count,
+      retryAfterSeconds: row.retryAfter,
+    };
+  } catch (err) {
+    console.error("[rate-limit] falha ao contar tentativa:", err);
+    return { allowed: true, count: 0, retryAfterSeconds: 0 };
+  }
+}

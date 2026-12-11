@@ -34,3 +34,29 @@ export async function sendPasswordResetEmail({
     throw new Error(`Falha ao enviar e-mail via Resend: ${error.message}`);
   }
 }
+
+export async function sendEmailVerificationEmail({
+  to,
+  verifyUrl,
+}: {
+  to: string;
+  verifyUrl: string;
+}): Promise<void> {
+  const resend = getResendClient();
+  const from = process.env.RESEND_FROM?.trim() || "onboarding@resend.dev";
+
+  const { error } = await resend.emails.send({
+    from,
+    to: [to],
+    subject: "Confirme seu e-mail no WikiStudy",
+    html: `
+      <p>Confirme que este e-mail é seu para concluir o cadastro no WikiStudy.</p>
+      <p><a href="${verifyUrl}">Clique aqui para confirmar seu e-mail</a> (válido por 24 horas).</p>
+      <p>Se você não criou uma conta no WikiStudy, ignore este e-mail.</p>
+    `,
+  });
+
+  if (error) {
+    throw new Error(`Falha ao enviar e-mail via Resend: ${error.message}`);
+  }
+}

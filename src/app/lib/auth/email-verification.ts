@@ -1,0 +1,85 @@
+import "server-only";
+import crypto from "node:crypto";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/lib/database/db";
+import { emailVerificationTokens, users } from "@/app/lib/database/schema";
+import { decryptEmail } from "./email-crypto";
+import { sendEmailVerificationEmail } from "../resend/send-password-to-email";
+
+/** Validade do link de confirmação (24 horas). */
+const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** Intervalo mínimo entre dois envios para o mesmo usuário (60 segundos). */
+const RESEND_COOLDOWN_MS = 60 * 1000;
+
+export function hashVerificationToken(rawToken: string): string {
+  return crypto.createHash("sha256").update(rawToken).digest("hex");
+}
+
+export type IssueVerificationResult =
+  | { ok: true }
+  | { ok: false; reason: "already_verified" | "cooldown" | "not_found" };
+
+/**
+ * Gera um novo token de confirmação para o usuário (substituindo o
+ * anterior, se houver) e envia o link para o e-mail cadastrado.
+ *
+ * @remarks
+ * Só o hash do token é gravado. Respeita um intervalo mínimo entre envios
+ * para evitar disparos em massa pelo botão de reenvio.
+ */
+export async function issueEmailVerification(
+  userId: string,
+): Promise<IssueVerificationResult> {
+  const [user] = await db
+    .select({
+      emailEncrypted: users.emailEncrypted,
+      emailVerifiedAt: users.emailVerifiedAt,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  if (!user) return { ok: false, reason: "not_found" };
+  if (user.emailVerifiedAt) return { ok: false, reason: "already_verified" };
+
+  const [existing] = await db
+    .select({ createdAt: emailVerificationTokens.createdAt })
+    .from(emailVerificationTokens)
+    .where(eq(emailVerificationTokens.userId, userId))
+    .limit(1);
+
+  if (
+    existing &&
+    Date.now() - existing.createdAt.getTime() < RESEND_COOLDOWN_MS
+  ) {
+    return { ok: false, reason: "cooldown" };
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = hashVerificationToken(rawToken);
+  const expiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+
+  await db
+    .insert(emailVerificationTokens)
+    .values({ userId, tokenHash, expiresAt, createdAt: new Date() })
+    .onConflictDoUpdate({
+      target: emailVerificationTokens.userId,
+      set: {
+        tokenHash,
+        expiresAt,
+        usedAt: null,
+        createdAt: new Date(),
+      },
+    });
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const verifyUrl = `${appUrl}/api/auth/verify-email?token=${rawToken}`;
+
+  await sendEmailVerificationEmail({
+    to: decryptEmail(user.emailEncrypted),
+    verifyUrl,
+  });
+
+  return { ok: true };
+}

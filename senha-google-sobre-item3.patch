@@ -1,0 +1,405 @@
+diff --git a/src/app/dashboard/account/settings/page.tsx b/src/app/dashboard/account/settings/page.tsx
+index b38f9b2..441c8f8 100644
+--- a/src/app/dashboard/account/settings/page.tsx
++++ b/src/app/dashboard/account/settings/page.tsx
+@@ -4,8 +4,10 @@ import { getUser } from "@/app/lib/authorization/dal";
+ import { deleteAccount } from "@/app/lib/settings/delete-account";
+ import { updateAvatarFace } from "@/app/lib/settings/update-avatar";
+ import { updateUserName } from "@/app/lib/settings/update-name";
++import { updatePassword } from "@/app/lib/settings/update-password";
+ import styles from "./settings.module.css";
+ import { NameFormCard } from "@/components/tsx/routes/settings/name-form";
++import { PasswordFormCard } from "@/components/tsx/routes/settings/password-form";
+ import { AccessLevelCard } from "@/components/tsx/routes/settings/acess-level";
+ import { FaceSelectorCard } from "@/components/tsx/routes/settings/face-selector";
+ import { DeleteAccountCard } from "@/components/tsx/routes/settings/delete-account";
+@@ -47,6 +49,11 @@ export default async function AccountSettingsPage() {
+         aria-label="Personalização do perfil"
+       >
+         <NameFormCard initialName={user.name} onSave={updateUserName} />
++        <PasswordFormCard
++          hasPassword={user.hasPassword}
++          emailVerified={user.emailVerified}
++          onSave={updatePassword}
++        />
+         <AccessLevelCard role={user.role} />
+         <FaceSelectorCard
+           initialFace={initialFace}
+diff --git a/src/app/lib/auth/actions.ts b/src/app/lib/auth/actions.ts
+index d4dea56..0a03474 100644
+--- a/src/app/lib/auth/actions.ts
++++ b/src/app/lib/auth/actions.ts
+@@ -35,9 +35,8 @@ const ResetPasswordSchema = z
+       .regex(/[0-9]/, { error: "Deve conter pelo menos um número." })
+       .regex(/[^a-zA-Z0-9]/, {
+         error: "Deve conter pelo menos um caractere especial.",
+-      })
+-      .trim(),
+-    confirmPassword: z.string().trim(),
++      }),
++    confirmPassword: z.string(),
+   })
+   .refine((data) => data.password === data.confirmPassword, {
+     message: "As senhas não coincidem.",
+@@ -198,7 +197,8 @@ export async function login(
+ 
+     if (!user.password) {
+       return {
+-        message: "E-mail ou senha inválidos. Tente continuar com o Google.",
++        message:
++          "E-mail ou senha inválidos. Se você criou a conta com o Google, entre com o Google ou use \"Esqueci a senha\" para definir uma senha.",
+       };
+     }
+ 
+diff --git a/src/app/lib/auth/definitions.ts b/src/app/lib/auth/definitions.ts
+index 90dc99f..1f37838 100644
+--- a/src/app/lib/auth/definitions.ts
++++ b/src/app/lib/auth/definitions.ts
+@@ -32,8 +32,7 @@ export const SignupFormSchema = z.object({
+     .regex(/[0-9]/, { error: "Deve conter pelo menos um número." })
+     .regex(/[^a-zA-Z0-9]/, {
+       error: "Deve conter pelo menos um caractere especial.",
+-    })
+-    .trim(),
++    }),
+ });
+ 
+ /**
+diff --git a/src/app/lib/authorization/dal.ts b/src/app/lib/authorization/dal.ts
+index f61dae0..8f7ec71 100644
+--- a/src/app/lib/authorization/dal.ts
++++ b/src/app/lib/authorization/dal.ts
+@@ -40,7 +40,7 @@ type SessionState =
+         | "emailVerifiedAt"
+         | "avatarFace"
+         | "role"
+-      >;
++      > & { hasPassword: boolean };
+     };
+ 
+ /**
+@@ -71,6 +71,7 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
+       avatarFace: users.avatarFace,
+       role: users.role,
+       sessionVersion: users.sessionVersion,
++      password: users.password,
+     })
+     .from(users)
+     .where(eq(users.id, session.userId))
+@@ -89,6 +90,7 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
+       emailVerifiedAt: row.emailVerifiedAt,
+       avatarFace: row.avatarFace,
+       role: row.role,
++      hasPassword: row.password !== null,
+     },
+   };
+ });
+@@ -102,6 +104,7 @@ function toUserView(user: Extract<SessionState, { status: "valid" }>["user"]) {
+     name: user.name,
+     email: decryptEmail(user.emailEncrypted),
+     emailVerified: user.emailVerifiedAt !== null,
++    hasPassword: user.hasPassword,
+     avatarFace: user.avatarFace,
+     role: user.role,
+   };
+diff --git a/src/app/lib/database/schema.ts b/src/app/lib/database/schema.ts
+index c693bbc..1ef613d 100644
+--- a/src/app/lib/database/schema.ts
++++ b/src/app/lib/database/schema.ts
+@@ -108,6 +108,13 @@ export const users = pgTable("users", {
+   createdAt: timestamp("created_at").defaultNow().notNull(),
+   sessionVersion: integer("session_version").default(0).notNull(),
+ 
++  /** Tentativas erradas da senha atual na troca de senha, dentro da janela
++   * que começou em `passwordAttemptsWindowStart`. */
++  passwordAttempts: integer("password_attempts").default(0).notNull(),
++
++  /** Início da janela de contagem de `passwordAttempts`; `null` sem tentativas. */
++  passwordAttemptsWindowStart: timestamp("password_attempts_window_start"),
++
+   /** Data e hora em que o e-mail foi confirmado (link de verificação,
+    * redefinição de senha ou login com Google); `null` enquanto não
+    * confirmado. */
+diff --git a/src/app/lib/settings/update-password.ts b/src/app/lib/settings/update-password.ts
+new file mode 100644
+index 0000000..00c45a3
+--- /dev/null
++++ b/src/app/lib/settings/update-password.ts
+@@ -0,0 +1,141 @@
++"use server";
++
++import bcrypt from "bcryptjs";
++import { eq, sql } from "drizzle-orm";
++import { revalidatePath } from "next/cache";
++import { db } from "@/app/lib/database/db";
++import { users } from "@/app/lib/database/schema";
++import { SignupFormSchema } from "@/app/lib/auth/definitions";
++import { createSession } from "@/app/lib/session/session-cryto";
++import { getUser } from "../authorization/dal";
++
++/** Erros seguidos da senha atual que bloqueiam novas tentativas. */
++const MAX_FAILED_ATTEMPTS = 5;
++
++/** Janela de contagem e de bloqueio (15 minutos). */
++const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
++
++type Result = { ok: true } | { ok: false; error: string };
++
++/**
++ * Define (conta sem senha, como as criadas pelo Google) ou altera
++ * (conta com senha) a senha do usuário autenticado.
++ *
++ * - Exige e-mail confirmado.
++ * - Em conta com senha, exige a senha atual, com limite de
++ *   `MAX_FAILED_ATTEMPTS` erros por janela de 15 minutos.
++ * - Incrementa `session_version` (derruba as outras sessões) e emite uma
++ *   sessão nova para quem fez a troca, para ele não ser deslogado.
++ */
++export async function updatePassword(input: {
++  currentPassword: string;
++  newPassword: string;
++  confirmPassword: string;
++}): Promise<Result> {
++  const currentUser = await getUser();
++
++  if (!currentUser.emailVerified) {
++    return {
++      ok: false,
++      error: "Confirme seu e-mail antes de definir uma senha.",
++    };
++  }
++
++  const { currentPassword, newPassword, confirmPassword } = input;
++
++  if (
++    typeof currentPassword !== "string" ||
++    typeof newPassword !== "string" ||
++    typeof confirmPassword !== "string"
++  ) {
++    return { ok: false, error: "Dados inválidos." };
++  }
++
++  const parsed = SignupFormSchema.shape.password.safeParse(newPassword);
++  if (!parsed.success) {
++    return {
++      ok: false,
++      error: `Nova senha inválida. ${parsed.error.issues[0]?.message ?? ""}`.trim(),
++    };
++  }
++
++  if (newPassword !== confirmPassword) {
++    return { ok: false, error: "As senhas não coincidem." };
++  }
++
++  try {
++    const [row] = await db
++      .select({
++        password: users.password,
++        attempts: users.passwordAttempts,
++        windowStart: users.passwordAttemptsWindowStart,
++      })
++      .from(users)
++      .where(eq(users.id, currentUser.id))
++      .limit(1);
++
++    if (!row) return { ok: false, error: "Usuário não encontrado." };
++
++    if (row.password) {
++      const now = Date.now();
++      const windowActive =
++        row.windowStart !== null &&
++        now - row.windowStart.getTime() < ATTEMPT_WINDOW_MS;
++
++      if (windowActive && row.attempts >= MAX_FAILED_ATTEMPTS) {
++        return {
++          ok: false,
++          error: "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
++        };
++      }
++
++      const matches = await bcrypt.compare(currentPassword, row.password);
++
++      if (!matches) {
++        const nowIso = new Date(now).toISOString();
++        const cutoffIso = new Date(now - ATTEMPT_WINDOW_MS).toISOString();
++        const expired = sql`(${users.passwordAttemptsWindowStart} IS NULL OR ${users.passwordAttemptsWindowStart} < ${cutoffIso}::timestamp)`;
++
++        // Contagem atômica: reinicia a janela se ela já expirou.
++        await db
++          .update(users)
++          .set({
++            passwordAttempts: sql`CASE WHEN ${expired} THEN 1 ELSE ${users.passwordAttempts} + 1 END`,
++            passwordAttemptsWindowStart: sql`CASE WHEN ${expired} THEN ${nowIso}::timestamp ELSE ${users.passwordAttemptsWindowStart} END`,
++          })
++          .where(eq(users.id, currentUser.id));
++
++        return { ok: false, error: "Senha atual incorreta." };
++      }
++
++      if (newPassword === currentPassword) {
++        return {
++          ok: false,
++          error: "A nova senha deve ser diferente da atual.",
++        };
++      }
++    }
++
++    const hashed = await bcrypt.hash(newPassword, 10);
++
++    const [updated] = await db
++      .update(users)
++      .set({
++        password: hashed,
++        sessionVersion: sql`${users.sessionVersion} + 1`,
++        passwordAttempts: 0,
++        passwordAttemptsWindowStart: null,
++      })
++      .where(eq(users.id, currentUser.id))
++      .returning({ sessionVersion: users.sessionVersion });
++
++    // Sem isto, o incremento derrubaria também a sessão de quem trocou.
++    await createSession(currentUser.id, updated.sessionVersion);
++
++    revalidatePath("/dashboard/account/settings");
++    return { ok: true };
++  } catch (err) {
++    console.error("[updatePassword]", err);
++    return { ok: false, error: "Não foi possível salvar a senha." };
++  }
++}
+diff --git a/src/components/tsx/routes/settings/password-form.tsx b/src/components/tsx/routes/settings/password-form.tsx
+new file mode 100644
+index 0000000..01f0115
+--- /dev/null
++++ b/src/components/tsx/routes/settings/password-form.tsx
+@@ -0,0 +1,130 @@
++"use client";
++
++import { useState, type SyntheticEvent } from "react";
++import { useRouter } from "next/navigation";
++import styles from "./settings.module.css";
++import PrimaryInput from "../../buttons/primary/primary-input";
++import PrimaryButton from "../../buttons/primary/primary-button";
++import ButtonSpinner from "../../snacks/button-spiner";
++
++interface PasswordFormCardProps {
++  hasPassword: boolean;
++  emailVerified: boolean;
++  onSave: (input: {
++    currentPassword: string;
++    newPassword: string;
++    confirmPassword: string;
++  }) => Promise<{ ok: true } | { ok: false; error: string }>;
++}
++
++export function PasswordFormCard({
++  hasPassword,
++  emailVerified,
++  onSave,
++}: PasswordFormCardProps) {
++  const router = useRouter();
++  const [currentPassword, setCurrentPassword] = useState("");
++  const [newPassword, setNewPassword] = useState("");
++  const [confirmPassword, setConfirmPassword] = useState("");
++  const [saving, setSaving] = useState(false);
++  const [errorMessage, setErrorMessage] = useState<string | null>(null);
++  const [savedMessage, setSavedMessage] = useState<string | null>(null);
++
++  const title = hasPassword ? "Alterar senha" : "Definir senha";
++
++  async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
++    event.preventDefault();
++    setErrorMessage(null);
++    setSavedMessage(null);
++    setSaving(true);
++
++    try {
++      const result = await onSave({
++        currentPassword,
++        newPassword,
++        confirmPassword,
++      });
++
++      if (!result.ok) {
++        setErrorMessage(result.error);
++        return;
++      }
++
++      setCurrentPassword("");
++      setNewPassword("");
++      setConfirmPassword("");
++      setSavedMessage(
++        hasPassword
++          ? "Senha alterada. Os outros dispositivos foram desconectados."
++          : "Senha definida. Agora você também pode entrar com e-mail e senha.",
++      );
++      router.refresh();
++    } catch {
++      setErrorMessage("Erro ao salvar a senha. Tente novamente.");
++    } finally {
++      setSaving(false);
++    }
++  }
++
++  return (
++    <section aria-label={title} className={styles.name_card}>
++      <h2 className={styles.name_heading}>{title}</h2>
++      <p className={styles.name_description}>
++        {hasPassword
++          ? "Informe a senha atual e escolha uma nova."
++          : "Sua conta entra pelo Google. Defina uma senha para também entrar com e-mail e senha."}
++      </p>
++
++      {!emailVerified ? (
++        <p className={styles.name_status}>
++          Confirme seu e-mail para {hasPassword ? "alterar" : "definir"} a
++          senha.
++        </p>
++      ) : (
++        <form onSubmit={handleSubmit} className={styles.name_form}>
++          {hasPassword && (
++            <PrimaryInput
++              type="password"
++              autoComplete="current-password"
++              placeholder="Senha atual"
++              aria-label="Senha atual"
++              value={currentPassword}
++              disabled={saving}
++              onChange={(e) => setCurrentPassword(e.target.value)}
++            />
++          )}
++          <PrimaryInput
++            type="password"
++            autoComplete="new-password"
++            placeholder="Nova senha"
++            aria-label="Nova senha"
++            value={newPassword}
++            disabled={saving}
++            onChange={(e) => setNewPassword(e.target.value)}
++          />
++          <PrimaryInput
++            type="password"
++            autoComplete="new-password"
++            placeholder="Repita a nova senha"
++            aria-label="Repita a nova senha"
++            value={confirmPassword}
++            disabled={saving}
++            onChange={(e) => setConfirmPassword(e.target.value)}
++          />
++          <PrimaryButton type="submit" disabled={saving}>
++            {saving ? <ButtonSpinner /> : ""}
++            {saving ? "Salvando..." : title}
++          </PrimaryButton>
++        </form>
++      )}
++
++      {savedMessage && <p className={styles.name_status}>{savedMessage}</p>}
++
++      {errorMessage && (
++        <p role="alert" className={styles.name_error}>
++          {errorMessage}
++        </p>
++      )}
++    </section>
++  );
++}

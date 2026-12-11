@@ -34,8 +34,13 @@ type SessionState =
       status: "valid";
       user: Pick<
         typeof users.$inferSelect,
-        "id" | "name" | "emailEncrypted" | "avatarFace" | "role"
-      >;
+        | "id"
+        | "name"
+        | "emailEncrypted"
+        | "emailVerifiedAt"
+        | "avatarFace"
+        | "role"
+      > & { hasPassword: boolean };
     };
 
 /**
@@ -62,9 +67,11 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
       id: users.id,
       name: users.name,
       emailEncrypted: users.emailEncrypted,
+      emailVerifiedAt: users.emailVerifiedAt,
       avatarFace: users.avatarFace,
       role: users.role,
       sessionVersion: users.sessionVersion,
+      password: users.password,
     })
     .from(users)
     .where(eq(users.id, session.userId))
@@ -80,8 +87,10 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
       id: row.id,
       name: row.name,
       emailEncrypted: row.emailEncrypted,
+      emailVerifiedAt: row.emailVerifiedAt,
       avatarFace: row.avatarFace,
       role: row.role,
+      hasPassword: row.password !== null,
     },
   };
 });
@@ -94,6 +103,8 @@ function toUserView(user: Extract<SessionState, { status: "valid" }>["user"]) {
     id: user.id,
     name: user.name,
     email: decryptEmail(user.emailEncrypted),
+    emailVerified: user.emailVerifiedAt !== null,
+    hasPassword: user.hasPassword,
     avatarFace: user.avatarFace,
     role: user.role,
   };

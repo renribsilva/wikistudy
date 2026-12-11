@@ -64,6 +64,9 @@ function resolveFriendlyError(
     case "ORIGIN_NOT_ALLOWED":
       return "A origem da solicitação não foi autorizada. Atualize a página e tente novamente.";
 
+    case "EMAIL_NOT_VERIFIED":
+      return "Confirme seu e-mail antes de se tornar colaborador.";
+
     case "UNAUTHENTICATED":
       return "Sua sessão expirou. Entre novamente.";
 

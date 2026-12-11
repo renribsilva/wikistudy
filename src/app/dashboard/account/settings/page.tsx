@@ -4,8 +4,10 @@ import { getUser } from "@/app/lib/authorization/dal";
 import { deleteAccount } from "@/app/lib/settings/delete-account";
 import { updateAvatarFace } from "@/app/lib/settings/update-avatar";
 import { updateUserName } from "@/app/lib/settings/update-name";
+import { updatePassword } from "@/app/lib/settings/update-password";
 import styles from "./settings.module.css";
 import { NameFormCard } from "@/components/tsx/routes/settings/name-form";
+import { PasswordFormCard } from "@/components/tsx/routes/settings/password-form";
 import { AccessLevelCard } from "@/components/tsx/routes/settings/acess-level";
 import { FaceSelectorCard } from "@/components/tsx/routes/settings/face-selector";
 import { DeleteAccountCard } from "@/components/tsx/routes/settings/delete-account";
@@ -47,6 +49,11 @@ export default async function AccountSettingsPage() {
         aria-label="Personalização do perfil"
       >
         <NameFormCard initialName={user.name} onSave={updateUserName} />
+        <PasswordFormCard
+          hasPassword={user.hasPassword}
+          emailVerified={user.emailVerified}
+          onSave={updatePassword}
+        />
         <AccessLevelCard role={user.role} />
         <FaceSelectorCard
           initialFace={initialFace}

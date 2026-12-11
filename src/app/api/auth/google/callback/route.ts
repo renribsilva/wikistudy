@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import {
   createEmailBlindIndex,
@@ -100,7 +100,7 @@ export async function GET(req: NextRequest) {
     const profile = (await userInfoRes.json()) as GoogleUserInfo;
     const normalizedEmail = profile.email?.trim().toLowerCase();
 
-    if (!normalizedEmail || profile.email_verified === false) {
+    if (!normalizedEmail || profile.email_verified !== true) {
       return redirectToLogin(origin, "unverified_email");
     }
 
@@ -116,7 +116,29 @@ export async function GET(req: NextRequest) {
 
     let sessionUser = existing[0];
 
-    if (!sessionUser) {
+    if (sessionUser) {
+      // Conta já existente com e-mail ainda não confirmado: quem acabou de
+      // entrar pelo Google provou ser dono do e-mail. Apaga a senha
+      // definida por quem criou a conta (que pode ter usado um e-mail
+      // alheio), marca o e-mail como confirmado e derruba todas as sessões
+      // abertas incrementando `session_version`.
+      const [claimed] = await db
+        .update(users)
+        .set({
+          password: null,
+          emailVerifiedAt: new Date(),
+          sessionVersion: sql`${users.sessionVersion} + 1`,
+        })
+        .where(and(eq(users.id, sessionUser.id), isNull(users.emailVerifiedAt)))
+        .returning({ id: users.id, sessionVersion: users.sessionVersion });
+
+      if (claimed) {
+        console.info("[google-oauth-callback] Conta não verificada assumida pelo dono do e-mail:", {
+          userId: claimed.id,
+        });
+        sessionUser = claimed;
+      }
+    } else {
       const inserted = await db
         .insert(users)
         .values({
@@ -124,6 +146,7 @@ export async function GET(req: NextRequest) {
           emailBlindIndex,
           emailEncrypted,
           password: null,
+          emailVerifiedAt: new Date(),
         })
         .returning({ id: users.id, sessionVersion: users.sessionVersion });
 

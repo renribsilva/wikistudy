@@ -107,6 +107,18 @@ export const users = pgTable("users", {
    * pelo banco). */
   createdAt: timestamp("created_at").defaultNow().notNull(),
   sessionVersion: integer("session_version").default(0).notNull(),
+
+  /** Tentativas erradas da senha atual na troca de senha, dentro da janela
+   * que começou em `passwordAttemptsWindowStart`. */
+  passwordAttempts: integer("password_attempts").default(0).notNull(),
+
+  /** Início da janela de contagem de `passwordAttempts`; `null` sem tentativas. */
+  passwordAttemptsWindowStart: timestamp("password_attempts_window_start"),
+
+  /** Data e hora em que o e-mail foi confirmado (link de verificação,
+   * redefinição de senha ou login com Google); `null` enquanto não
+   * confirmado. */
+  emailVerifiedAt: timestamp("email_verified_at"),
 });
 
 /**
@@ -149,6 +161,29 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
 
   /** Data e hora de criação do registro (preenchida automaticamente
    * pelo banco). */
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * Tokens de confirmação de e-mail (um por usuário).
+ *
+ * Guarda apenas o hash SHA-256 do token enviado por e-mail; remove em
+ * cascata ao excluir o usuário.
+ */
+export const emailVerificationTokens = pgTable("email_verification_tokens", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  userId: uuid("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+
+  tokenHash: text("token_hash").notNull().unique(),
+
+  expiresAt: timestamp("expires_at").notNull(),
+
+  usedAt: timestamp("used_at"),
+
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -333,6 +368,25 @@ export const mediawikiAccountAttempts = pgTable("mediawiki_account_attempts", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   attempts: integer("attempts").notNull().default(1),
+  windowStart: timestamp("window_start", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * Tabela `rate_limits`: contadores de tentativas por chave e janela fixa.
+ *
+ * A chave (`action:scope:hmac`) identifica a ação e quem a pratica (IP ou
+ * e-mail); só o HMAC do identificador é guardado, nunca o IP ou o e-mail.
+ * Veja `checkRateLimit` em `lib/rate-limit/rate-limit.ts`.
+ */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+
+  /** Tentativas contadas desde `windowStart`. */
+  count: integer("count").notNull().default(0),
+
+  /** Início da janela atual (relógio do banco). */
   windowStart: timestamp("window_start", { withTimezone: true })
     .notNull()
     .defaultNow(),

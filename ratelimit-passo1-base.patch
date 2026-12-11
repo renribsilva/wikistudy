@@ -1,0 +1,228 @@
+diff --git a/src/app/lib/database/schema.ts b/src/app/lib/database/schema.ts
+index 526b6ef..1bfbb14 100644
+--- a/src/app/lib/database/schema.ts
++++ b/src/app/lib/database/schema.ts
+@@ -337,3 +337,22 @@ export const mediawikiAccountAttempts = pgTable("mediawiki_account_attempts", {
+     .notNull()
+     .defaultNow(),
+ });
++
++/**
++ * Tabela `rate_limits`: contadores de tentativas por chave e janela fixa.
++ *
++ * A chave (`action:scope:hmac`) identifica a ação e quem a pratica (IP ou
++ * e-mail); só o HMAC do identificador é guardado, nunca o IP ou o e-mail.
++ * Veja `checkRateLimit` em `lib/rate-limit/rate-limit.ts`.
++ */
++export const rateLimits = pgTable("rate_limits", {
++  key: text("key").primaryKey(),
++
++  /** Tentativas contadas desde `windowStart`. */
++  count: integer("count").notNull().default(0),
++
++  /** Início da janela atual (relógio do banco). */
++  windowStart: timestamp("window_start", { withTimezone: true })
++    .notNull()
++    .defaultNow(),
++});
+diff --git a/src/app/lib/rate-limit/client-ip.ts b/src/app/lib/rate-limit/client-ip.ts
+new file mode 100644
+index 0000000..16e98a8
+--- /dev/null
++++ b/src/app/lib/rate-limit/client-ip.ts
+@@ -0,0 +1,22 @@
++import "server-only";
++import { headers } from "next/headers";
++import { normalizeIp } from "./ip-utils";
++
++/**
++ * IP do cliente da requisição atual, normalizado.
++ *
++ * @remarks
++ * Na Vercel, `x-real-ip` e `x-forwarded-for` são definidos pela própria
++ * plataforma com o IP de quem fez a requisição (valores enviados pelo
++ * cliente são sobrescritos), então é seguro confiar neles. Fora da Vercel
++ * esses cabeçalhos podem ser forjados; não use este valor para segurança
++ * sem um proxy confiável na frente.
++ *
++ * Em desenvolvimento local não há proxy e o resultado é `"unknown"`: todos
++ * compartilham o mesmo contador.
++ */
++export async function getClientIp(): Promise<string> {
++  const h = await headers();
++  const forwarded = h.get("x-forwarded-for")?.split(",")[0];
++  return normalizeIp(h.get("x-real-ip") ?? forwarded);
++}
+diff --git a/src/app/lib/rate-limit/ip-utils.ts b/src/app/lib/rate-limit/ip-utils.ts
+new file mode 100644
+index 0000000..b62a950
+--- /dev/null
++++ b/src/app/lib/rate-limit/ip-utils.ts
+@@ -0,0 +1,46 @@
++/**
++ * Normaliza um endereço IP para ser usado como identificador de limite.
++ *
++ * - IPv4 e IPv4 mapeado em IPv6 (`::ffff:1.2.3.4`): usa o IPv4.
++ * - IPv6: usa só o prefixo /64, porque um único cliente costuma controlar
++ *   o bloco inteiro e trocar de endereço dentro dele é trivial.
++ * - Qualquer outra coisa: `"unknown"`.
++ */
++export function normalizeIp(raw: string | null | undefined): string {
++  if (!raw) return "unknown";
++
++  let ip = raw.trim().split("%")[0];
++  if (!ip) return "unknown";
++
++  if (ip.includes(".")) {
++    const v4 = ip.slice(ip.lastIndexOf(":") + 1);
++    return /^\d{1,3}(\.\d{1,3}){3}$/.test(v4) ? v4 : "unknown";
++  }
++
++  if (!ip.includes(":")) return "unknown";
++
++  ip = ip.toLowerCase();
++  const [head, tail, extra] = ip.split("::");
++  if (extra !== undefined) return "unknown";
++
++  const h = head ? head.split(":") : [];
++  const t = tail === undefined ? null : tail ? tail.split(":") : [];
++
++  let groups: string[];
++  if (t === null) {
++    groups = h;
++  } else {
++    const missing = 8 - h.length - t.length;
++    if (missing < 0) return "unknown";
++    groups = [...h, ...Array<string>(missing).fill("0"), ...t];
++  }
++
++  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) {
++    return "unknown";
++  }
++
++  return groups
++    .slice(0, 4)
++    .map((g) => g.replace(/^0+(?=.)/, ""))
++    .join(":");
++}
+diff --git a/src/app/lib/rate-limit/rate-limit.ts b/src/app/lib/rate-limit/rate-limit.ts
+new file mode 100644
+index 0000000..2046df2
+--- /dev/null
++++ b/src/app/lib/rate-limit/rate-limit.ts
+@@ -0,0 +1,115 @@
++import "server-only";
++import crypto from "node:crypto";
++import { lt, sql } from "drizzle-orm";
++import { db } from "@/app/lib/database/db";
++import { rateLimits } from "@/app/lib/database/schema";
++
++/** Linhas sem atividade há mais que isto são apagadas (maior janela < 24h). */
++const STALE_AFTER_HOURS = 24;
++
++/** Chance de limpar linhas antigas a cada chamada. */
++const CLEANUP_PROBABILITY = 0.02;
++
++export type RateLimitScope = "ip" | "email" | "user";
++
++export type RateLimitResult = {
++  /** `false` quando a tentativa passou do máximo da janela. */
++  allowed: boolean;
++  /** Tentativas contadas na janela, incluindo esta. */
++  count: number;
++  /** Segundos até a janela reiniciar (para a mensagem ao usuário). */
++  retryAfterSeconds: number;
++};
++
++function getSecret(): Buffer {
++  const secret = process.env.EMAIL_LOOKUP_SECRET?.trim();
++  if (!secret) {
++    throw new Error("EMAIL_LOOKUP_SECRET não configurada.");
++  }
++  return Buffer.from(secret, "utf8");
++}
++
++/**
++ * Monta a chave de um contador: `action:scope:hmac(identifier)`.
++ *
++ * O identificador (IP, e-mail normalizado ou id) passa por HMAC com um
++ * prefixo próprio, então o banco não guarda dado pessoal e os valores não
++ * se confundem com o blind index de e-mail.
++ */
++export function rateLimitKey(
++  action: string,
++  scope: RateLimitScope,
++  identifier: string,
++): string {
++  const digest = crypto
++    .createHmac("sha256", getSecret())
++    .update(`rate-limit:${scope}:${identifier}`)
++    .digest("hex");
++  return `${action}:${scope}:${digest}`;
++}
++
++/**
++ * Conta uma tentativa na chave e diz se ela ainda cabe no limite.
++ *
++ * Janela fixa: a primeira tentativa abre a janela; passado
++ * `windowSeconds`, o contador recomeça em 1. A contagem é um único
++ * `INSERT ... ON CONFLICT DO UPDATE`, atômico mesmo com requisições em
++ * paralelo, e usa o relógio do banco.
++ *
++ * Toda chamada consome uma tentativa, inclusive as acima do limite.
++ *
++ * @remarks
++ * Se o banco falhar, a tentativa é liberada (`allowed: true`) e o erro vai
++ * para o log: uma falha do limitador não deve tirar o login do ar.
++ */
++export async function checkRateLimit(params: {
++  action: string;
++  scope: RateLimitScope;
++  identifier: string;
++  max: number;
++  windowSeconds: number;
++}): Promise<RateLimitResult> {
++  const { action, scope, identifier, max, windowSeconds } = params;
++
++  try {
++    const key = rateLimitKey(action, scope, identifier);
++    const windowInterval = sql`(${windowSeconds}::int * interval '1 second')`;
++    const expired = sql`${rateLimits.windowStart} < now() - ${windowInterval}`;
++
++    const [row] = await db
++      .insert(rateLimits)
++      .values({ key, count: 1 })
++      .onConflictDoUpdate({
++        target: rateLimits.key,
++        set: {
++          count: sql`CASE WHEN ${expired} THEN 1 ELSE ${rateLimits.count} + 1 END`,
++          windowStart: sql`CASE WHEN ${expired} THEN now() ELSE ${rateLimits.windowStart} END`,
++        },
++      })
++      .returning({
++        count: rateLimits.count,
++        retryAfter: sql<number>`greatest(0, ceil(extract(epoch from (${rateLimits.windowStart} + ${windowInterval} - now()))))::int`,
++      });
++
++    if (Math.random() < CLEANUP_PROBABILITY) {
++      void db
++        .delete(rateLimits)
++        .where(
++          lt(
++            rateLimits.windowStart,
++            sql`now() - (${STALE_AFTER_HOURS}::int * interval '1 hour')`,
++          ),
++        )
++        .catch((err) => console.error("[rate-limit] limpeza falhou:", err));
++    }
++
++    return {
++      allowed: row.count <= max,
++      count: row.count,
++      retryAfterSeconds: row.retryAfter,
++    };
++  } catch (err) {
++    console.error("[rate-limit] falha ao contar tentativa:", err);
++    return { allowed: true, count: 0, retryAfterSeconds: 0 };
++  }
++}

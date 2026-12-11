@@ -15,6 +15,7 @@ import {
 } from "./email-crypto";
 import { FormState, LoginFormSchema, SignupFormSchema } from "./definitions";
 import { sendPasswordResetEmail } from "../resend/send-password-to-email";
+import { issueEmailVerification } from "./email-verification";
 
 const ForgotPasswordSchema = z.object({
   email: z
@@ -34,9 +35,8 @@ const ResetPasswordSchema = z
       .regex(/[0-9]/, { error: "Deve conter pelo menos um número." })
       .regex(/[^a-zA-Z0-9]/, {
         error: "Deve conter pelo menos um caractere especial.",
-      })
-      .trim(),
-    confirmPassword: z.string().trim(),
+      }),
+    confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem.",
@@ -127,10 +127,18 @@ export async function signup(
     };
   }
 
-  // 4. Cria a sessão do usuário recém-cadastrado (ID UUIDv7)
+  // 4. Envia o e-mail de confirmação. Uma falha aqui não impede o
+  // cadastro: o usuário pode pedir um novo link na página de colaborador.
+  try {
+    await issueEmailVerification(user.id);
+  } catch (err) {
+    console.error("[signup] Falha ao enviar e-mail de confirmação:", err);
+  }
+
+  // 5. Cria a sessão do usuário recém-cadastrado (ID UUIDv7)
   await createSession(user.id, user.sessionVersion);
 
-  // 5. Redireciona para a área autenticada (chamado fora do
+  // 6. Redireciona para a área autenticada (chamado fora do
   // try/catch pois lança erro interno do Next.js)
   redirect("/dashboard");
 }
@@ -189,7 +197,8 @@ export async function login(
 
     if (!user.password) {
       return {
-        message: "E-mail ou senha inválidos. Tente continuar com o Google.",
+        message:
+          "E-mail ou senha inválidos. Se você criou a conta com o Google, entre com o Google ou use \"Esqueci a senha\" para definir uma senha.",
       };
     }
 
@@ -369,6 +378,9 @@ export async function resetPassword(
         // Invalida todas as sessões abertas: quem redefine a senha pode
         // estar justamente recuperando uma conta comprometida.
         sessionVersion: sql`${users.sessionVersion} + 1`,
+        // O link chegou pelo e-mail cadastrado: isso também confirma o
+        // e-mail (mantém a data original se já estava confirmado).
+        emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`,
       })
       .where(eq(users.id, resetToken.userId));
 

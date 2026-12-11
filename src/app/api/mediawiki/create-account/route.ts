@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifySession } from "@/app/lib/authorization/dal";
+import { getUser, verifySession } from "@/app/lib/authorization/dal";
 import { createMediaWikiAccountForUser } from "@/app/lib/mediawiki/create-account/account-flow";
 import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
 import { postgresClock } from "@/app/lib/mediawiki/create-account/account-fetch";
@@ -17,6 +17,20 @@ export async function POST(req: NextRequest) {
     // Se não houver sessão válida, verifySession()
     // já redireciona para /login ou / conforme sua DAL
     const { userId } = await verifySession();
+
+    // Exige e-mail confirmado antes de liberar a edição na wiki.
+    const currentUser = await getUser();
+    if (!currentUser.emailVerified) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "EMAIL_NOT_VERIFIED",
+          error:
+            "Confirme seu e-mail antes de se tornar colaborador. Use o link que enviamos ou peça um novo nesta página.",
+        },
+        { status: 403 },
+      );
+    }
 
     if (!(await consumeAttempt(userId))) {
       return NextResponse.json(

@@ -9,6 +9,7 @@ import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wik
 import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
 import styles from "./colab.module.css";
 import { WikiAuthCardSection } from "@/components/tsx/routes/colab/wiki-auth-section";
+import { VerifyEmailNotice } from "@/components/tsx/routes/colab/verify-email-notice";
 
 function getWikiAccountStatusDescription(params: {
   hasAccount: boolean;
@@ -32,8 +33,20 @@ function getWikiAccountStatusDescription(params: {
   return "Nenhuma conta MediaWiki vinculada ao seu perfil. Crie sua conta abaixo para editar artigos.";
 }
 
-export default async function ColabPage() {
+export default async function ColabPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string }>;
+}) {
   const user = await getUser();
+  const { email: emailParam } = await searchParams;
+
+  const emailFeedback =
+    emailParam === "ok"
+      ? "E-mail confirmado. Agora você pode se tornar colaborador."
+      : emailParam === "invalido"
+        ? "Link de confirmação inválido ou expirado. Peça um novo abaixo."
+        : null;
 
   const [existingAccount, pendingAccount] = await Promise.all([
     db
@@ -107,10 +120,19 @@ export default async function ColabPage() {
 
         <div className={styles.colab_info_group}>
           <div className={styles.colab_info_item}>
-            <WikiAuthCardSection
-              hasAccount={hasAccount}
-              mwUsername={hasAccount ? mwUsername : null}
-            />
+            {emailFeedback && (
+              <p role="status" className={styles.colab_card_text}>
+                {emailFeedback}
+              </p>
+            )}
+            {user.emailVerified ? (
+              <WikiAuthCardSection
+                hasAccount={hasAccount}
+                mwUsername={hasAccount ? mwUsername : null}
+              />
+            ) : (
+              <VerifyEmailNotice />
+            )}
           </div>
         </div>
 

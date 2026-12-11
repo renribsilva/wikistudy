@@ -32,8 +32,7 @@ export const SignupFormSchema = z.object({
     .regex(/[0-9]/, { error: "Deve conter pelo menos um número." })
     .regex(/[^a-zA-Z0-9]/, {
       error: "Deve conter pelo menos um caractere especial.",
-    })
-    .trim(),
+    }),
 });
 
 /**
