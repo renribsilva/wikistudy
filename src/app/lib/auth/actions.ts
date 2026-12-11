@@ -16,6 +16,17 @@ import {
 import { FormState, LoginFormSchema, SignupFormSchema } from "./definitions";
 import { sendPasswordResetEmail } from "../resend/send-password-to-email";
 import { issueEmailVerification } from "./email-verification";
+import {
+  checkRateLimit,
+  formatRetryAfter,
+  resetRateLimit,
+} from "../rate-limit/rate-limit";
+import { getClientIp } from "../rate-limit/client-ip";
+
+/** Limites do login por janela de 15 minutos. */
+const LOGIN_WINDOW_SECONDS = 15 * 60;
+const LOGIN_MAX_PER_IP = 20;
+const LOGIN_MAX_PER_EMAIL = 5;
 
 const ForgotPasswordSchema = z.object({
   email: z
@@ -177,6 +188,37 @@ export async function login(
   const emailBlindIndex = createEmailBlindIndex(email);
   const password = validatedFields.data.password;
 
+  // 1.1 Limite de tentativas, antes de consultar o banco ou rodar o bcrypt.
+  // Vale para qualquer e-mail digitado, exista ele ou não, para a resposta
+  // não revelar quais e-mails têm conta. As duas contagens sempre rodam.
+  const ip = await getClientIp();
+  const [ipLimit, emailLimit] = await Promise.all([
+    checkRateLimit({
+      action: "login",
+      scope: "ip",
+      identifier: ip,
+      max: LOGIN_MAX_PER_IP,
+      windowSeconds: LOGIN_WINDOW_SECONDS,
+    }),
+    checkRateLimit({
+      action: "login",
+      scope: "email",
+      identifier: email,
+      max: LOGIN_MAX_PER_EMAIL,
+      windowSeconds: LOGIN_WINDOW_SECONDS,
+    }),
+  ]);
+
+  if (!ipLimit.allowed || !emailLimit.allowed) {
+    const wait = Math.max(
+      ipLimit.allowed ? 0 : ipLimit.retryAfterSeconds,
+      emailLimit.allowed ? 0 : emailLimit.retryAfterSeconds,
+    );
+    return {
+      message: `Muitas tentativas de entrada. Tente novamente em ${formatRetryAfter(wait)}.`,
+    };
+  }
+
   try {
     // 2. Busca o usuário pelo blind index do e-mail normalizado
     const data = await db
@@ -209,6 +251,14 @@ export async function login(
         message: "E-mail ou senha inválidos.",
       };
     }
+
+    // 3.1 Login correto: zera o contador deste e-mail (o do IP continua),
+    // para quem entra em vários dispositivos não se bloquear sozinho.
+    await resetRateLimit({
+      action: "login",
+      scope: "email",
+      identifier: email,
+    });
 
     // 4. Cria a sessão do usuário autenticado (ID UUIDv7)
     await createSession(user.id, user.sessionVersion);

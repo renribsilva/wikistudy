@@ -16,9 +16,12 @@ export function hashVerificationToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
 }
 
-export type IssueVerificationResult =
-  | { ok: true }
-  | { ok: false; reason: "already_verified" | "cooldown" | "not_found" };
+// Tipo "plano" (e não uma união discriminada por `ok`): o projeto usa
+// `strict: false`, e nesse modo o TypeScript não estreita uniões por boolean.
+export type IssueVerificationResult = {
+  ok: boolean;
+  reason?: "already_verified" | "cooldown" | "not_found";
+};
 
 /**
  * Gera um novo token de confirmação para o usuário (substituindo o

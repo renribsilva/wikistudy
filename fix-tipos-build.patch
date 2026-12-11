@@ -1,0 +1,56 @@
+diff --git a/src/app/lib/auth/email-verification.ts b/src/app/lib/auth/email-verification.ts
+index efb29e0..75d2b94 100644
+--- a/src/app/lib/auth/email-verification.ts
++++ b/src/app/lib/auth/email-verification.ts
+@@ -16,9 +16,12 @@ export function hashVerificationToken(rawToken: string): string {
+   return crypto.createHash("sha256").update(rawToken).digest("hex");
+ }
+ 
+-export type IssueVerificationResult =
+-  | { ok: true }
+-  | { ok: false; reason: "already_verified" | "cooldown" | "not_found" };
++// Tipo "plano" (e não uma união discriminada por `ok`): o projeto usa
++// `strict: false`, e nesse modo o TypeScript não estreita uniões por boolean.
++export type IssueVerificationResult = {
++  ok: boolean;
++  reason?: "already_verified" | "cooldown" | "not_found";
++};
+ 
+ /**
+  * Gera um novo token de confirmação para o usuário (substituindo o
+diff --git a/src/app/lib/settings/update-password.ts b/src/app/lib/settings/update-password.ts
+index 00c45a3..d003265 100644
+--- a/src/app/lib/settings/update-password.ts
++++ b/src/app/lib/settings/update-password.ts
+@@ -15,7 +15,9 @@ const MAX_FAILED_ATTEMPTS = 5;
+ /** Janela de contagem e de bloqueio (15 minutos). */
+ const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+ 
+-type Result = { ok: true } | { ok: false; error: string };
++// Tipo "plano": com `strict: false` o TypeScript não estreita uniões por
++// boolean, e o formulário precisa ler `error` sem erro de compilação.
++type Result = { ok: boolean; error?: string };
+ 
+ /**
+  * Define (conta sem senha, como as criadas pelo Google) ou altera
+diff --git a/src/components/tsx/routes/settings/password-form.tsx b/src/components/tsx/routes/settings/password-form.tsx
+index 01f0115..d6bc319 100644
+--- a/src/components/tsx/routes/settings/password-form.tsx
++++ b/src/components/tsx/routes/settings/password-form.tsx
+@@ -14,7 +14,7 @@ interface PasswordFormCardProps {
+     currentPassword: string;
+     newPassword: string;
+     confirmPassword: string;
+-  }) => Promise<{ ok: true } | { ok: false; error: string }>;
++  }) => Promise<{ ok: boolean; error?: string }>;
+ }
+ 
+ export function PasswordFormCard({
+@@ -46,7 +46,7 @@ export function PasswordFormCard({
+       });
+ 
+       if (!result.ok) {
+-        setErrorMessage(result.error);
++        setErrorMessage(result.error ?? "Não foi possível salvar a senha.");
+         return;
+       }

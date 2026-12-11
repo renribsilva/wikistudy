@@ -15,7 +15,9 @@ const MAX_FAILED_ATTEMPTS = 5;
 /** Janela de contagem e de bloqueio (15 minutos). */
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
-type Result = { ok: true } | { ok: false; error: string };
+// Tipo "plano": com `strict: false` o TypeScript não estreita uniões por
+// boolean, e o formulário precisa ler `error` sem erro de compilação.
+type Result = { ok: boolean; error?: string };
 
 /**
  * Define (conta sem senha, como as criadas pelo Google) ou altera

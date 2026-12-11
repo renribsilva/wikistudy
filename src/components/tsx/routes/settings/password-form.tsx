@@ -14,7 +14,7 @@ interface PasswordFormCardProps {
     currentPassword: string;
     newPassword: string;
     confirmPassword: string;
-  }) => Promise<{ ok: true } | { ok: false; error: string }>;
+  }) => Promise<{ ok: boolean; error?: string }>;
 }
 
 export function PasswordFormCard({
@@ -46,7 +46,7 @@ export function PasswordFormCard({
       });
 
       if (!result.ok) {
-        setErrorMessage(result.error);
+        setErrorMessage(result.error ?? "Não foi possível salvar a senha.");
         return;
       }
 

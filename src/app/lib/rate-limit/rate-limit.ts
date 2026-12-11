@@ -1,6 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
-import { lt, sql } from "drizzle-orm";
+import { eq, lt, sql } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { rateLimits } from "@/app/lib/database/schema";
 
@@ -46,6 +46,31 @@ export function rateLimitKey(
     .update(`rate-limit:${scope}:${identifier}`)
     .digest("hex");
   return `${action}:${scope}:${digest}`;
+}
+
+/**
+ * Texto curto para "tente novamente em ...", arredondando para cima.
+ */
+export function formatRetryAfter(seconds: number): string {
+  if (seconds <= 60) return "1 minuto";
+  return `${Math.ceil(seconds / 60)} minutos`;
+}
+
+/**
+ * Zera o contador de uma chave (por exemplo, depois de um login correto).
+ * Falhas são só registradas: o contador expira sozinho de qualquer forma.
+ */
+export async function resetRateLimit(params: {
+  action: string;
+  scope: RateLimitScope;
+  identifier: string;
+}): Promise<void> {
+  try {
+    const key = rateLimitKey(params.action, params.scope, params.identifier);
+    await db.delete(rateLimits).where(eq(rateLimits.key, key));
+  } catch (err) {
+    console.error("[rate-limit] falha ao zerar contador:", err);
+  }
 }
 
 /**
