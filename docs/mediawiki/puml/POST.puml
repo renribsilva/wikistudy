@@ -156,7 +156,7 @@ else (Não)
                 note right
                   code: INTERNAL_SERVER_ERROR
                   error: "Erro interno ao processar
-                  a conta na wiki."
+                  a conta na MediaWiki."
 
                   Os detalhes técnicos ficam
                   registrados no servidor e não

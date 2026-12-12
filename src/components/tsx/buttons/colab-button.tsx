@@ -138,7 +138,7 @@ function getButtonLabel(params: {
   const { loading, mwUsername, phase } = params;
 
   if (loading) {
-    if (phase === "connecting") return "Conectando à wiki...";
+    if (phase === "connecting") return "Conectando à MediaWiki...";
     if (phase === "processing_account") return "Autenticando conta...";
     return "Sincronizando...";
   }

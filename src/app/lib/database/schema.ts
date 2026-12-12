@@ -32,7 +32,7 @@ export type UserRole = (typeof USER_ROLES)[number];
  * - `"CREATING"`: requisição de criação em andamento com lease ativo.
  * - `"UNKNOWN"`: resultado ambíguo (timeout, falha de rede ou perda de lock
  *   após envio); exige reconciliação.
- * - `"CREATED"`: conta criada ou autenticada com sucesso na wiki.
+ * - `"CREATED"`: conta criada ou autenticada com sucesso na MediaWiki.
  * - `"FAILED"`: falha definitiva e não ambígua na criação ou reconciliação.
  */
 export const MEDIAWIKI_CREATION_STATUSES = [
@@ -112,7 +112,8 @@ export const users = pgTable("users", {
    * que começou em `passwordAttemptsWindowStart`. */
   passwordAttempts: integer("password_attempts").default(0).notNull(),
 
-  /** Início da janela de contagem de `passwordAttempts`; `null` sem tentativas. */
+  /** Início da janela de contagem de `passwordAttempts`; `null` sem
+   * tentativas. */
   passwordAttemptsWindowStart: timestamp("password_attempts_window_start"),
 
   /** Data e hora em que o e-mail foi confirmado (link de verificação,
@@ -222,8 +223,8 @@ export const mediawikiAccounts = pgTable("mediawiki_accounts", {
   /** Identificador único do vínculo da conta MediaWiki (`UUID PRIMARY KEY`). */
   id: uuid("id").defaultRandom().primaryKey(),
 
-  /** Referência única ao usuário (`users.id`) dono da conta na wiki; remove
-   * em cascata ao excluir o usuário. */
+  /** Referência única ao usuário (`users.id`) dono da conta na
+   * MediaWiki; remove em cascata ao excluir o usuário. */
   userId: uuid("user_id")
     .notNull()
     .unique()
@@ -254,9 +255,9 @@ export const mediawikiAccounts = pgTable("mediawiki_accounts", {
  * Armazena temporariamente as credenciais geradas e cifradas da conta MediaWiki
  * antes da chamada `action=createaccount` e da gravação definitiva em
  * `mediawiki_accounts`, permitindo recuperar a senha cifrada caso ocorra falha
- * após a criação na wiki ou durante a vinculação, além de registrar o estado
- * persistido da criação (`PREPARED`, `CREATING`, `UNKNOWN`, `CREATED`,
- * `FAILED`).
+ * após a criação na MediaWiki ou durante a vinculação, além de
+ * registrar o estado persistido da criação (`PREPARED`, `CREATING`,
+ * `UNKNOWN`, `CREATED`, `FAILED`).
  *
  * @remarks
  * - Relação 1:1 com `users` via `userId` (`unique()` + `onDelete: "cascade"`).

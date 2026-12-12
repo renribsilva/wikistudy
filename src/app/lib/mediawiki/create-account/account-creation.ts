@@ -632,7 +632,7 @@ export async function executeMediaWikiAccountCreation(
   try {
     parsedCreate = await parseMediaWikiJsonResponse(
       createRes,
-      "criar conta na wiki",
+      "criar conta na MediaWiki",
     );
   } catch (err) {
     await recordPendingStatusBestEffort(

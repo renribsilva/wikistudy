@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     // já redireciona para /login ou / conforme sua DAL
     const { userId } = await verifySession();
 
-    // Exige e-mail confirmado antes de liberar a edição na wiki.
+    // Exige e-mail confirmado antes de liberar a edição
     const currentUser = await getUser();
     if (!currentUser.emailVerified) {
       return NextResponse.json(
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
       {
         ok: false,
         code: "INTERNAL_SERVER_ERROR",
-        error: "Erro interno ao processar a conta na wiki.",
+        error: "Erro interno ao processar a conta na MediaWiki.",
       },
       { status: 500 },
     );
