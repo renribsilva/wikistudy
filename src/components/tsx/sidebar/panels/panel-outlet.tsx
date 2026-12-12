@@ -5,6 +5,7 @@ import ProfilePanel from "./profile-panel";
 import { useSidebarNav } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
 import type { SidebarView } from "@/types/sidebar-types";
+import MainPanel from "./main-panel";
 
 // Painéis que só fazem sentido para quem está logado.
 const PRIVATE_VIEWS: ReadonlySet<SidebarView["name"]> = new Set(["profile"]);
@@ -39,7 +40,7 @@ export default function SidebarPanelOutlet({
 
   switch (view.name) {
     case "main":
-      panel = null;
+      panel = <MainPanel onNavigate={onNavigate} />;
       break;
     case "profile":
       panel = (

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import styles from "./panels.module.css";
 import { logout } from "@/app/lib/session/actions";
 import Logout from "@/components/svg/sidebar/logout";
-import Home from "@/components/svg/home";
 import Palette from "@/components/svg/sidebar/palette";
 import Code from "@/components/svg/sidebar/code";
 import Settings from "@/components/svg/sidebar/settings";
@@ -32,19 +31,6 @@ export default function ProfilePanel({
   return (
     <div className={styles.profile_list}>
       <nav aria-label="Menu do perfil" className={styles.profile_list_items}>
-        <Link
-          href="/dashboard"
-          data-active={isActive("/dashboard") ? "true" : undefined}
-          aria-current={isActive("/dashboard") ? "page" : undefined}
-          className={styles.profile_list_button}
-          onClick={onNavigate}
-        >
-          <div className={styles.profile_list_icon}>
-            <Home width="21px" height="21px" />
-          </div>
-          <div>Home</div>
-        </Link>
-
         <Link
           href="/dashboard/account/settings"
           data-active={

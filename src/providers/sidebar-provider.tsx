@@ -68,6 +68,7 @@ export const useSidebarNav = () => {
 
   return context;
 };
+
 export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const is900 = useMediaQuery(IS900);
