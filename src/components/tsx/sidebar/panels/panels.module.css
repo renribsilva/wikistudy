@@ -3,23 +3,39 @@
 /*******************************************/
 
 .sidebar_vector_area {
+  position: relative;
   flex: 1;
   min-height: 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   padding: 10px;
   font-size: 14px;
   font-weight: 500;
 }
 
+/*******************************************/
+/****************MAIN PANEL*****************/
+/*******************************************/
+
+.main_panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: visible;
+  gap: 10px;
+}
+
 /***********************************************/
 /*******************PROFILE*********************/
 /***********************************************/
-
 .profile_list {
-  position: static;
+  position: relative;
+  z-index: 1;
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -52,7 +68,7 @@
   content: "";
   position: absolute;
   left: 0;
-  top: 8.5px; /* centraliza uma barra de 18px dentro de um item de 35px */
+  top: 8.5px;
   width: 3px;
   height: 18px;
   border-radius: 999px;
@@ -132,7 +148,7 @@
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
-  padding-inline: 8px; /* leve respiro para não encostar na barrinha */
+  padding-inline: 8px;
   font: inherit;
   transition:
     background-color 150ms ease,

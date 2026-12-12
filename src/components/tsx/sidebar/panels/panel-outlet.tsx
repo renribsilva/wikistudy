@@ -6,11 +6,10 @@ import { useSidebarNav } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
 import type { SidebarView } from "@/types/sidebar-types";
 import MainPanel from "./main-panel";
+import ChevronLeft from "@/components/svg/sidebar/chevron-left";
 
-// Painéis que só fazem sentido para quem está logado.
 const PRIVATE_VIEWS: ReadonlySet<SidebarView["name"]> = new Set(["profile"]);
-//
-// Título exibido no cabeçalho de cada painel.
+
 const VIEW_TITLES: Record<SidebarView["name"], string> = {
   main: "Início",
   profile: "Perfil",
@@ -40,8 +39,9 @@ export default function SidebarPanelOutlet({
 
   switch (view.name) {
     case "main":
-      panel = <MainPanel onNavigate={onNavigate} />;
+      panel = <MainPanel onNavigate={onNavigate} userRole={userRole} />;
       break;
+
     case "profile":
       panel = (
         <ProfilePanel
@@ -63,20 +63,7 @@ export default function SidebarPanelOutlet({
             className={styles.panel_header}
             aria-label={`${VIEW_TITLES[view.name]}: voltar ao painel anterior`}
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className={styles.panel_back_icon}
-            >
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
+            <ChevronLeft />
             <span className={styles.panel_title}>{VIEW_TITLES[view.name]}</span>
             <span aria-hidden="true" />
           </button>
