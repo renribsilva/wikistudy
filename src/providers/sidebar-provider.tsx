@@ -13,12 +13,12 @@ import {
   useState,
   useSyncExternalStore,
   ReactNode,
-  useReducer,
   useMemo,
 } from "react";
 
 const MOBILE_QUERY = "(max-width: 720px)";
 const IS900 = "(max-width: 900px)";
+const NAV_STORAGE_KEY = "sidebar-navigation";
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
@@ -31,6 +31,7 @@ export const useSidebar = () => {
 
   return context;
 };
+
 type NavState = { stack: SidebarView[] };
 
 type NavAction =
@@ -42,17 +43,91 @@ function navReducer(state: NavState, action: NavAction): NavState {
   switch (action.type) {
     case "push": {
       const top = state.stack[state.stack.length - 1];
-      // Evita empilhar o mesmo painel duas vezes seguidas.
+
       if (JSON.stringify(top) === JSON.stringify(action.view)) return state;
+
       return { stack: [...state.stack, action.view] };
     }
+
     case "back":
       return state.stack.length > 1
         ? { stack: state.stack.slice(0, -1) }
         : state;
+
     case "reset":
       return INITIAL_NAV;
   }
+}
+
+let navigationSnapshot: NavState | null = null;
+let navigationInitialized = false;
+
+const navigationListeners = new Set<() => void>();
+
+function emitNavigationChange() {
+  navigationListeners.forEach((listener) => listener());
+}
+
+function subscribeNavigation(callback: () => void) {
+  navigationListeners.add(callback);
+
+  if (!navigationInitialized) {
+    try {
+      const savedNav = localStorage.getItem(NAV_STORAGE_KEY);
+
+      if (savedNav) {
+        const parsedNav = JSON.parse(savedNav) as NavState;
+
+        if (
+          Array.isArray(parsedNav.stack) &&
+          parsedNav.stack.length > 0 &&
+          parsedNav.stack[0]?.name === "main"
+        ) {
+          navigationSnapshot = parsedNav;
+        } else {
+          navigationSnapshot = INITIAL_NAV;
+        }
+      } else {
+        navigationSnapshot = INITIAL_NAV;
+      }
+    } catch {
+      localStorage.removeItem(NAV_STORAGE_KEY);
+      navigationSnapshot = INITIAL_NAV;
+    }
+
+    navigationInitialized = true;
+    callback();
+  }
+
+  return () => {
+    navigationListeners.delete(callback);
+  };
+}
+
+function getNavigationSnapshot() {
+  return navigationSnapshot;
+}
+
+function getNavigationServerSnapshot() {
+  return null;
+}
+
+function dispatchNavigation(action: NavAction) {
+  if (!navigationSnapshot) return;
+
+  const nextState = navReducer(navigationSnapshot, action);
+
+  if (nextState === navigationSnapshot) return;
+
+  navigationSnapshot = nextState;
+
+  try {
+    localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify(nextState));
+  } catch {
+    // A navegação continua funcionando mesmo se o armazenamento falhar.
+  }
+
+  emitNavigationChange();
 }
 
 const SidebarNavContext = createContext<SidebarNavContextType | undefined>(
@@ -79,20 +154,26 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
     () => false,
   );
 
+  const nav = useSyncExternalStore(
+    subscribeNavigation,
+    getNavigationSnapshot,
+    getNavigationServerSnapshot,
+  );
+
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [nav, dispatch] = useReducer(navReducer, INITIAL_NAV);
 
   const navValue = useMemo<SidebarNavContextType>(
     () => ({
-      currentView: nav.stack[nav.stack.length - 1],
-      canGoBack: nav.stack.length > 1,
-      push: (view) => dispatch({ type: "push", view }),
-      back: () => dispatch({ type: "back" }),
-      reset: () => dispatch({ type: "reset" }),
+      currentView: nav?.stack[nav.stack.length - 1] ?? INITIAL_NAV.stack[0],
+      canGoBack: (nav?.stack.length ?? 0) > 1,
+      push: (view) => dispatchNavigation({ type: "push", view }),
+      back: () => dispatchNavigation({ type: "back" }),
+      reset: () => dispatchNavigation({ type: "reset" }),
     }),
     [nav],
   );
+
   useEffect(() => {
     document.body.style.overflow = isMobile && isMobileOpen ? "hidden" : "";
 
@@ -111,6 +192,8 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
     setIsMobileOpen((prev) => !prev);
   };
 
+  if (!nav) return null;
+
   return (
     <SidebarContext
       value={{
@@ -118,7 +201,7 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
         isMobile,
         isExpanded: !isMobile && isExpanded,
         isMobileOpen: isMobile && isMobileOpen,
-        is900: is900,
+        is900,
         toggleExpandSidebar,
         toggleHeaderSidebar,
       }}

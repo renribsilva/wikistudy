@@ -7,12 +7,13 @@ import { useUser } from "@/providers/user-provider";
 import type { SidebarView } from "@/types/sidebar-types";
 import MainPanel from "./main-panel";
 import ChevronLeft from "@/components/svg/sidebar/chevron-left";
+import SidebarSearch from "../search/sidebar-search";
 
 const PRIVATE_VIEWS: ReadonlySet<SidebarView["name"]> = new Set(["profile"]);
 
 const VIEW_TITLES: Record<SidebarView["name"], string> = {
   main: "Início",
-  profile: "Perfil",
+  profile: "Conta",
 };
 
 interface SidebarPanelOutletProps {
@@ -39,7 +40,7 @@ export default function SidebarPanelOutlet({
 
   switch (view.name) {
     case "main":
-      panel = <MainPanel onNavigate={onNavigate} userRole={userRole} />;
+      panel = <MainPanel onNavigate={onNavigate} />;
       break;
 
     case "profile":
@@ -55,18 +56,23 @@ export default function SidebarPanelOutlet({
 
   return (
     <div className={styles.sidebar_vector_area}>
+      <SidebarSearch onNavigate={onNavigate} userRole={userRole} />
       {view.name !== "main" &&
         (canGoBack ? (
-          <button
-            type="button"
-            onClick={back}
-            className={styles.panel_header}
-            aria-label={`${VIEW_TITLES[view.name]}: voltar ao painel anterior`}
-          >
-            <ChevronLeft />
-            <span className={styles.panel_title}>{VIEW_TITLES[view.name]}</span>
-            <span aria-hidden="true" />
-          </button>
+          <div className={styles.panel_back_button}>
+            <button
+              type="button"
+              onClick={back}
+              className={styles.panel_header}
+              aria-label={`${VIEW_TITLES[view.name]}: voltar ao painel anterior`}
+            >
+              <ChevronLeft />
+              <span className={styles.panel_title}>
+                {VIEW_TITLES[view.name]}
+              </span>
+              <span aria-hidden="true" />
+            </button>
+          </div>
         ) : (
           <div className={styles.panel_header}>
             <span aria-hidden="true" />

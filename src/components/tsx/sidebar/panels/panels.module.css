@@ -3,6 +3,7 @@
 /*******************************************/
 
 .sidebar_vector_area {
+  background-color: green;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -27,15 +28,15 @@
   min-height: 0;
   min-width: 0;
   overflow: visible;
-  gap: 10px;
 }
 
 /***********************************************/
 /*******************PROFILE*********************/
 /***********************************************/
+
 .profile_list {
   position: relative;
-  z-index: 1;
+  z-index: 0;
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -51,7 +52,6 @@
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
-  z-index: auto;
   padding-block: 5px;
 }
 
@@ -238,6 +238,10 @@ button.panel_header:hover {
 
 .panel_back_icon {
   justify-self: center;
+}
+
+.panel_back_button {
+  margin-top: 5px;
 }
 
 .panel_title {

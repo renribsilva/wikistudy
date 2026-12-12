@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import styles from "./search.module.css";
 import Search from "@/components/svg/sidebar/search";
 import ChevronRight from "@/components/svg/sidebar/chevron-right";
+import PrimaryInput from "../../inputs/primary/primary-input";
+import { useSidebarNav } from "@/providers/sidebar-provider";
 
 interface SidebarSearchProps {
   onNavigate: () => void;
@@ -54,7 +56,7 @@ export default function SidebarSearch({
   userRole,
 }: SidebarSearchProps) {
   const [query, setQuery] = useState("");
-
+  const { currentView, push, reset } = useSidebarNav();
   const filteredPages = useMemo(() => {
     const normalizedQuery = normalizeText(query);
 
@@ -79,8 +81,7 @@ export default function SidebarSearch({
     <div className={styles.search_container}>
       <div className={styles.search_input_wrapper}>
         <Search width="17px" height="17px" />
-
-        <input
+        <PrimaryInput
           id="sidebar-search"
           type="search"
           className={styles.search_input}
@@ -93,7 +94,6 @@ export default function SidebarSearch({
           aria-controls="sidebar-search-results"
         />
       </div>
-
       {showDropdown && (
         <div id="sidebar-search-results" className={styles.search_dropdown}>
           {filteredPages.length > 0 ? (
@@ -103,15 +103,22 @@ export default function SidebarSearch({
                 href={page.href}
                 onClick={() => {
                   setQuery("");
+                  if (page.href === "/dashboard") {
+                    reset();
+                  } else if (currentView.name !== "profile") {
+                    push({ name: "profile" });
+                  }
                   onNavigate();
                 }}
                 className={styles.search_result}
               >
-                <span className={styles.search_result_name}>{page.name}</span>
+                <div className={styles.search_result_info}>
+                  <span className={styles.search_result_name}>{page.name}</span>
 
-                <span className={styles.search_result_path}>
-                  {getPagePath(page.href)}
-                </span>
+                  <span className={styles.search_result_path}>
+                    {getPagePath(page.href)}
+                  </span>
+                </div>
 
                 {page.hasChildren && (
                   <ChevronRight width="16px" height="16px" />
