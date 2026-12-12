@@ -5,10 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { login } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
-import { PasswordInput } from "@/components/tsx/routes/login-signup/password-input";
+import { PasswordInput } from "@/components/tsx/inputs/password-input";
 import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import LegalNotice from "@/components/tsx/routes/login-signup/legal-notice";
-import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
+import PrimaryInput from "@/components/tsx/inputs/primary/primary-input";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import { Card } from "@/components/tsx/snacks/card";
@@ -60,7 +60,6 @@ function LoginContent() {
               autoComplete="username"
               required
               disabled={pending}
-              className={styles.field_input}
             />
             {state?.errors?.email && (
               <p className={styles.field_error}>{state.errors.email[0]}</p>
@@ -76,9 +75,6 @@ function LoginContent() {
               name="password"
               autoComplete="current-password"
               disabled={pending}
-              wrapperClassName={styles.password_wrapper}
-              inputClassName={styles.field_input}
-              toggleClassName={styles.password_toggle}
             />
             {state?.errors?.password && (
               <p className={styles.field_error}>{state.errors.password[0]}</p>

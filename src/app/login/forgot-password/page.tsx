@@ -5,7 +5,7 @@ import { requestPasswordReset } from "@/app/lib/auth/actions";
 import type { FormState } from "@/app/lib/auth/definitions";
 import styles from "./forgot.module.css";
 import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
-import PrimaryInput from "@/components/tsx/buttons/primary/primary-input";
+import PrimaryInput from "@/components/tsx/inputs/primary/primary-input";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
 import { Card } from "@/components/tsx/snacks/card";
@@ -48,7 +48,6 @@ export default function ForgotPasswordPage() {
                 setEmail(event.target.value);
                 if (state?.message) setDismissedNotice(true);
               }}
-              className={styles.field_input}
             />
             {emailError && (
               <p id="email-error" role="alert" className={styles.field_error}>

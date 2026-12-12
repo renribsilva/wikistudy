@@ -8,9 +8,9 @@ import LeftPanelClose from "@/components/svg/sidebar/leftpanel-close";
 import Link from "next/link";
 import Login from "@/components/svg/sidebar/login";
 import DockToRight from "@/components/svg/sidebar/dock-to-right";
-import HomeButton from "../buttons/home-button";
+import HomeButton from "../links/home-button";
 import Theme from "../buttons/theme-button";
-import PrimaryAuthLink from "../buttons/primary/primary-link";
+import PrimaryAuthLink from "../links/primary/primary-link";
 import ProfileButton from "../buttons/profile-button";
 import SidebarPanelOutlet from "./panels/panel-outlet";
 

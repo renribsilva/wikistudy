@@ -1,0 +1,42 @@
+/*****************************************************/
+/*******************PRIMARY INPUT*********************/
+/*****************************************************/
+
+.primary_input {
+  width: 100%;
+  height: 38px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-button);
+  background-color: var(--background-primary);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.primary_input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.primary_input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.primary_input:-webkit-autofill,
+.primary_input:-webkit-autofill:hover,
+.primary_input:-webkit-autofill:focus,
+.primary_input:-webkit-autofill:active,
+.primary_input:autofill {
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--background-primary) inset;
+  box-shadow: 0 0 0 1000px var(--background-primary) inset;
+  transition: background-color 50000s ease-in-out 0s;
+}

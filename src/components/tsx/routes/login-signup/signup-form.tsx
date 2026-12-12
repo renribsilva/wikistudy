@@ -5,9 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { signup } from "@/app/lib/auth/actions";
 import styles from "./login.module.css";
 import GoogleSignInButton from "@/components/tsx/buttons/google-button";
-import { PasswordInput } from "./password-input";
+import { PasswordInput } from "../../inputs/password-input";
 import ButtonSpinner from "../../snacks/button-spiner";
-import PrimaryInput from "../../buttons/primary/primary-input";
+import PrimaryInput from "../../inputs/primary/primary-input";
 import PrimaryButton from "../../buttons/primary/primary-button";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -54,7 +54,6 @@ export default function SignupForm() {
             autoComplete="name"
             placeholder="Seu nome"
             disabled={pending}
-            className={styles.field_input}
           />
           {state?.errors?.name && (
             <p className={styles.field_error}>{state.errors.name[0]}</p>
@@ -72,7 +71,6 @@ export default function SignupForm() {
             autoComplete="email"
             placeholder="seu@email.com"
             disabled={pending}
-            className={styles.field_input}
           />
           {state?.errors?.email && (
             <p className={styles.field_error}>{state.errors.email[0]}</p>
@@ -88,9 +86,6 @@ export default function SignupForm() {
             name="password"
             autoComplete="new-password"
             disabled={pending}
-            wrapperClassName={styles.password_wrapper}
-            inputClassName={styles.field_input}
-            toggleClassName={styles.password_toggle}
           />
           {state?.errors?.password && (
             <div className={styles.password_errors}>

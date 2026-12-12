@@ -3,7 +3,7 @@
 import Link from "next/link";
 import styles from "./footer.module.css";
 import { useState } from "react";
-import HomeButton from "../../buttons/home-button";
+import HomeButton from "../../links/home-button";
 import Theme from "../../buttons/theme-button";
 import { useSidebar } from "@/providers/sidebar-provider";
 

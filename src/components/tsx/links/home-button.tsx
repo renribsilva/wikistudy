@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import styles from "./buttons.module.css";
+import styles from "./links.module.css";
 import Home from "@/components/svg/home";
 
 interface HomeButtonProps {

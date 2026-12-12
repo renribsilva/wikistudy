@@ -3,7 +3,8 @@
 import Visibility from "@/components/svg/inputs/visibility";
 import VisibilityOff from "@/components/svg/inputs/visibility-off";
 import { useState } from "react";
-import PrimaryInput from "../../buttons/primary/primary-input";
+import PrimaryInput from "./primary/primary-input";
+import styles from "./inputs.module.css";
 
 type PasswordInputProps = {
   id: string;
@@ -24,14 +25,16 @@ export function PasswordInput({
   required,
   disabled,
   placeholder,
-  inputClassName,
-  wrapperClassName,
-  toggleClassName,
+  inputClassName = "",
+  wrapperClassName = "",
+  toggleClassName = "",
 }: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className={wrapperClassName}>
+    <div
+      className={`${styles.inputs_password_wrapper} ${wrapperClassName}`.trim()}
+    >
       <PrimaryInput
         id={id}
         name={name}
@@ -40,7 +43,7 @@ export function PasswordInput({
         required={required}
         disabled={disabled}
         placeholder={placeholder}
-        className={inputClassName}
+        className={`${styles.inputs_password_input} ${inputClassName}`.trim()}
       />
       <button
         type="button"
@@ -48,7 +51,7 @@ export function PasswordInput({
         onClick={() => setShowPassword((prev) => !prev)}
         aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
         aria-pressed={showPassword}
-        className={toggleClassName}
+        className={`${styles.inputs_password_toggle} ${toggleClassName}`.trim()}
       >
         {showPassword ? (
           <Visibility width="20px" height="20px" />

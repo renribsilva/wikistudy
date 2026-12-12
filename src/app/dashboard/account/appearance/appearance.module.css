@@ -19,14 +19,6 @@
   gap: 0.5rem;
 }
 
-.appearance_title {
-  margin: 0;
-  font-size: 1.65rem;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--text-primary);
-}
-
 .appearance_subtitle {
   margin: 0;
   font-size: 0.95rem;

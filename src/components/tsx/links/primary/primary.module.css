@@ -1,0 +1,33 @@
+/******************************************/
+/***************PRIMARY LINK **************/
+/******************************************/
+
+.primary_link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-color: var(--text-primary);
+  color: var(--background-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.primary_link:hover {
+  background-color: color-mix(in srgb, var(--text-primary) 85%, transparent);
+}
+
+.primary_link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}

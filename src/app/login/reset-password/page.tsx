@@ -4,7 +4,7 @@ import { use, useActionState } from "react";
 import { resetPassword } from "@/app/lib/auth/actions";
 import type { FormState } from "@/app/lib/auth/definitions";
 import styles from "./reset.module.css";
-import { PasswordInput } from "@/components/tsx/routes/login-signup/password-input";
+import { PasswordInput } from "@/components/tsx/inputs/password-input";
 import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
@@ -41,9 +41,6 @@ export default function ResetPasswordPage({
               name="password"
               autoComplete="new-password"
               disabled={pending}
-              wrapperClassName={styles.password_wrapper}
-              inputClassName={styles.field_input}
-              toggleClassName={styles.password_toggle}
             />
             {state?.errors?.password && (
               <div className={styles.field_error}>
@@ -66,9 +63,6 @@ export default function ResetPasswordPage({
               name="confirmPassword"
               autoComplete="new-password"
               disabled={pending}
-              wrapperClassName={styles.password_wrapper}
-              inputClassName={styles.field_input}
-              toggleClassName={styles.password_toggle}
             />
             {state?.errors?.confirmPassword && (
               <p className={styles.field_error}>

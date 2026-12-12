@@ -3,9 +3,9 @@
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./settings.module.css";
-import PrimaryInput from "../../buttons/primary/primary-input";
 import PrimaryButton from "../../buttons/primary/primary-button";
 import ButtonSpinner from "../../snacks/button-spiner";
+import { PasswordInput } from "../../inputs/password-input";
 
 interface PasswordFormCardProps {
   hasPassword: boolean;
@@ -21,9 +21,7 @@ export function PasswordFormCard({
   onSave,
 }: PasswordFormCardProps) {
   const router = useRouter();
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [formKey, setFormKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
@@ -34,6 +32,17 @@ export function PasswordFormCard({
     event.preventDefault();
     setErrorMessage(null);
     setSavedMessage(null);
+
+    const formData = new FormData(event.currentTarget);
+    const currentPassword = String(formData.get("currentPassword") ?? "");
+    const newPassword = String(formData.get("newPassword") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+    if (newPassword !== confirmPassword) {
+      setErrorMessage("As senhas não coincidem.");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -48,9 +57,7 @@ export function PasswordFormCard({
         return;
       }
 
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+      setFormKey((prev) => prev + 1);
       setSavedMessage(
         hasPassword
           ? "Senha alterada. Os outros dispositivos foram desconectados."
@@ -65,54 +72,54 @@ export function PasswordFormCard({
   }
 
   return (
-    <section aria-label={title} className={styles.name_card}>
-      <h2 className={styles.name_heading}>{title}</h2>
-      <p className={styles.name_description}>
+    <section aria-label={title} className={styles.password_card}>
+      <h2 className={styles.password_heading}>{title}</h2>
+      <p className={styles.password_description}>
         {hasPassword
           ? "Informe a senha atual e escolha uma nova."
           : "Sua conta entra pelo Google. Defina uma senha para também entrar com e-mail e senha."}
       </p>
 
-      <form onSubmit={handleSubmit} className={styles.name_form}>
+      <form
+        key={formKey}
+        onSubmit={handleSubmit}
+        className={styles.password_form}
+      >
         {hasPassword && (
-          <PrimaryInput
-            type="password"
+          <PasswordInput
+            id="current-password"
+            name="currentPassword"
             autoComplete="current-password"
             placeholder="Senha atual"
-            aria-label="Senha atual"
-            value={currentPassword}
             disabled={saving}
-            onChange={(e) => setCurrentPassword(e.target.value)}
           />
         )}
-        <PrimaryInput
-          type="password"
+        <PasswordInput
+          id="new-password"
+          name="newPassword"
           autoComplete="new-password"
           placeholder="Nova senha"
-          aria-label="Nova senha"
-          value={newPassword}
           disabled={saving}
-          onChange={(e) => setNewPassword(e.target.value)}
         />
-        <PrimaryInput
-          type="password"
+        <PasswordInput
+          id="confirm-password"
+          name="confirmPassword"
           autoComplete="new-password"
           placeholder="Repita a nova senha"
-          aria-label="Repita a nova senha"
-          value={confirmPassword}
           disabled={saving}
-          onChange={(e) => setConfirmPassword(e.target.value)}
         />
-        <PrimaryButton type="submit" disabled={saving}>
-          {saving ? <ButtonSpinner /> : ""}
-          {saving ? "Salvando..." : title}
-        </PrimaryButton>
+        <div>
+          <PrimaryButton type="submit" disabled={saving}>
+            {saving ? <ButtonSpinner /> : ""}
+            {saving ? "Salvando..." : title}
+          </PrimaryButton>
+        </div>
       </form>
 
-      {savedMessage && <p className={styles.name_status}>{savedMessage}</p>}
+      {savedMessage && <p className={styles.password_status}>{savedMessage}</p>}
 
       {errorMessage && (
-        <p role="alert" className={styles.name_error}>
+        <p role="alert" className={styles.password_error}>
           {errorMessage}
         </p>
       )}

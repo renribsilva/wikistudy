@@ -16,7 +16,7 @@ export function DashboardFooter() {
       ? styles.footer_mobile
       : isExpanded
         ? styles.footer_expanded
-        : styles.footer_semi;
+        : "";
 
   return (
     <Footer className={`${styles.dashboard_footer} ${footerStateClass}`} />

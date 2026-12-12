@@ -3,7 +3,7 @@
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./settings.module.css";
-import PrimaryInput from "../../buttons/primary/primary-input";
+import PrimaryInput from "../../inputs/primary/primary-input";
 import PrimaryButton from "../../buttons/primary/primary-button";
 import ButtonSpinner from "../../snacks/button-spiner";
 
