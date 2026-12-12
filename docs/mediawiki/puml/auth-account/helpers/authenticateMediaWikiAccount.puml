@@ -5,7 +5,7 @@ start
 
 :Recebe params:
 - username;
-- password;
+- password; 
 - cookieJar;
 - externalSignal;
 - timeoutMs (padrão MW_REQUEST_TIMEOUT_MS);
