@@ -4,11 +4,18 @@ import { useState } from "react";
 import styles from "./settings.module.css";
 
 interface DeleteAccountCardProps {
-  onDelete?: () => Promise<{ ok: boolean; error?: string } | void> | void;
+  hasPassword: boolean;
+  onDelete?: (input: {
+    confirmation: string;
+  }) => Promise<{ ok: boolean; error?: string } | void> | void;
 }
 
-export function DeleteAccountCard({ onDelete }: DeleteAccountCardProps) {
+export function DeleteAccountCard({
+  hasPassword,
+  onDelete,
+}: DeleteAccountCardProps) {
   const [confirming, setConfirming] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -18,7 +25,7 @@ export function DeleteAccountCard({ onDelete }: DeleteAccountCardProps) {
 
     setDeleting(true);
     try {
-      const result = await onDelete();
+      const result = await onDelete({ confirmation });
       if (result && "ok" in result && !result.ok) {
         setErrorMessage(result.error ?? "Não foi possível excluir a conta.");
         setDeleting(false);
@@ -52,9 +59,22 @@ export function DeleteAccountCard({ onDelete }: DeleteAccountCardProps) {
         </div>
       ) : (
         <div className={styles.delete_actions}>
+          <label htmlFor="delete-confirmation">
+            {hasPassword
+              ? "Digite sua senha para confirmar"
+              : 'Digite "excluir" para confirmar'}
+          </label>
+          <input
+            id="delete-confirmation"
+            type={hasPassword ? "password" : "text"}
+            autoComplete={hasPassword ? "current-password" : "off"}
+            value={confirmation}
+            onChange={(e) => setConfirmation(e.target.value)}
+            disabled={deleting}
+          />
           <button
             type="button"
-            disabled={deleting}
+            disabled={deleting || confirmation.length === 0}
             onClick={handleConfirmDelete}
             className={styles.delete_danger_button}
           >
@@ -63,7 +83,11 @@ export function DeleteAccountCard({ onDelete }: DeleteAccountCardProps) {
           <button
             type="button"
             disabled={deleting}
-            onClick={() => setConfirming(false)}
+            onClick={() => {
+              setConfirming(false);
+              setConfirmation("");
+              setErrorMessage(null);
+            }}
             className={styles.delete_secondary_button}
           >
             Cancelar

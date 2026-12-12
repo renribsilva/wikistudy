@@ -1,0 +1,1 @@
+DROP TABLE "mediawiki_account_attempts";

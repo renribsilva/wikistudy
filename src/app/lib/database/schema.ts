@@ -363,16 +363,6 @@ export const mediawikiAccountFencingCounters = pgTable(
   },
 );
 
-export const mediawikiAccountAttempts = pgTable("mediawiki_account_attempts", {
-  userId: uuid("user_id")
-    .primaryKey()
-    .references(() => users.id, { onDelete: "cascade" }),
-  attempts: integer("attempts").notNull().default(1),
-  windowStart: timestamp("window_start", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
-
 /**
  * Tabela `rate_limits`: contadores de tentativas por chave e janela fixa.
  *

@@ -68,7 +68,7 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
           id="display-name-input"
           type="text"
           value={name}
-          maxLength={60}
+          maxLength={100}
           disabled={saving}
           onChange={(e) => {
             setName(e.target.value);

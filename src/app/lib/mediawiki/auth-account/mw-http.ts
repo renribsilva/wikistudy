@@ -1,5 +1,12 @@
-const MEDIAWIKI_URL = process.env.MEDIAWIKI_URL!;
-export const MW_API_URL = `${MEDIAWIKI_URL.replace(/\/$/, "")}/api.php`;
+/**
+ * URL base do MediaWiki, sem barra final. Vazia se MEDIAWIKI_URL não estiver
+ * configurada; quem usa deve checar (não lançamos erro aqui para não quebrar
+ * o `next build` quando a variável só existe em runtime).
+ */
+export const MEDIAWIKI_BASE_URL = (process.env.MEDIAWIKI_URL ?? "")
+  .trim()
+  .replace(/\/$/, "");
+export const MW_API_URL = `${MEDIAWIKI_BASE_URL}/api.php`;
 export const USER_AGENT = "WikiStudyNextJS/1.0";
 
 export type ParsedJsonResult =

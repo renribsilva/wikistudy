@@ -60,7 +60,10 @@ export default async function AccountSettingsPage() {
           defaultFace={DEFAULT_AVATAR_FACE}
           onSave={updateAvatarFace}
         />
-        <DeleteAccountCard onDelete={deleteAccount} />
+        <DeleteAccountCard
+          hasPassword={user.hasPassword}
+          onDelete={deleteAccount}
+        />
       </section>
     </main>
   );

@@ -12,7 +12,7 @@ export async function updateUserName(name: string) {
   if (trimmedName.length < 2 || trimmedName.length > 100) {
     return {
       ok: false as const,
-      error: "O nome deve ter entre 2 e 60 caracteres.",
+      error: "O nome deve ter entre 2 e 100 caracteres.",
     };
   }
 

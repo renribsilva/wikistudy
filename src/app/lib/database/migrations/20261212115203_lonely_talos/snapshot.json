@@ -1,0 +1,55 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "af0241f4-d529-4197-bf93-9f477acd451b",
+  "prevIds": [
+    "4d69f78d-7376-4fe3-8824-ab25195b8ca8"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mediawiki_account_attempts"
+      ],
+      "writes": [
+        "s|tbl|public.mediawiki_account_attempts",
+        "n|tbl|public.mediawiki_account_attempts",
+        "e|tbl|public.mediawiki_account_attempts",
+        "n|rel|public.mediawiki_account_attempts",
+        "n|type|public.mediawiki_account_attempts"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"mediawiki_account_attempts\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mediawiki_account_attempts\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mediawiki_account_attempts\",\"attempts\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mediawiki_account_attempts\",\"window_start\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"mediawiki_account_attempts\",\"mediawiki_account_attempts_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"mediawiki_account_attempts\",\"mediawiki_account_attempts_pkey\"]"
+    }
+  ]
+}

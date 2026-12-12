@@ -5,7 +5,10 @@ import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-typ
 import { postgresClock } from "@/app/lib/mediawiki/create-account/account-fetch";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
-import { consumeAttempt } from "@/app/lib/mediawiki/auth-account/helpers/mw-auth-helpers";
+import {
+  checkRateLimit,
+  formatRetryAfter,
+} from "@/app/lib/rate-limit/rate-limit";
 import { validateRequestOrigin } from "./helpers";
 
 export async function POST(req: NextRequest) {
@@ -32,12 +35,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!(await consumeAttempt(userId))) {
+    const limit = await checkRateLimit({
+      action: "wiki-create",
+      scope: "user",
+      identifier: userId,
+      max: 10,
+      windowSeconds: 60 * 60,
+    });
+
+    if (!limit.allowed) {
       return NextResponse.json(
         {
           ok: false,
           code: "TOO_MANY_ATTEMPTS",
-          error: "Limite de tentativas atingido. Tente novamente mais tarde.",
+          error: `Limite de tentativas atingido. Tente novamente em ${formatRetryAfter(limit.retryAfterSeconds)}.`,
         },
         { status: 429 },
       );

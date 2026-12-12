@@ -3,6 +3,7 @@ import "server-only";
 import {
   buildCookieHeader,
   extractCookieHeader,
+  MEDIAWIKI_BASE_URL,
   MW_API_URL,
   parseMediaWikiJsonResponse,
   USER_AGENT,
@@ -504,8 +505,10 @@ export async function executeMediaWikiAccountCreation(
   await lease.assertActiveInDb();
   await persistPendingStatusOrThrow(userId, "CREATING", lease);
 
-  const createReturnUrl =
-    process.env.MEDIAWIKI_URL?.trim() || "https://servidor.tailf574d3.ts.net";
+  if (!MEDIAWIKI_BASE_URL) {
+    throw new Error("MEDIAWIKI_URL não está configurada.");
+  }
+  const createReturnUrl = MEDIAWIKI_BASE_URL;
 
   const formBody = new URLSearchParams({
     action: "createaccount",

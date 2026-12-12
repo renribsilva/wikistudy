@@ -9,9 +9,6 @@ import {
   USER_AGENT,
 } from "../mw-http";
 import { isTimeoutOrAbortError } from "./mw-http-helpers";
-import { sql } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
-import { mediawikiAccountAttempts as t } from "@/app/lib/database/schema";
 import {
   AuthenticateMediaWikiAccountParams,
   MediaWikiAuthenticationResult,
@@ -355,24 +352,4 @@ export async function authenticateMediaWikiAccount(
     ok: true,
     authenticatedUsername,
   };
-}
-
-const MAX_ATTEMPTS = 10;
-
-export async function consumeAttempt(userId: string): Promise<boolean> {
-  const expired = sql`${t.windowStart} <= now() - interval '1 hour'`;
-
-  const [row] = await db
-    .insert(t)
-    .values({ userId })
-    .onConflictDoUpdate({
-      target: t.userId,
-      set: {
-        attempts: sql`CASE WHEN ${expired} THEN 1 ELSE ${t.attempts} + 1 END`,
-        windowStart: sql`CASE WHEN ${expired} THEN now() ELSE ${t.windowStart} END`,
-      },
-    })
-    .returning({ attempts: t.attempts });
-
-  return row.attempts <= MAX_ATTEMPTS;
 }
