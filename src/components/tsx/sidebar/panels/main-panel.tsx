@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./panels.module.css";
-import Home from "@/components/svg/home";
+import Dashboard from "@/components/svg/sidebar/dashboard";
 
 interface MainPanelProps {
   onNavigate: () => void;
@@ -26,7 +26,7 @@ export default function MainPanel({ onNavigate }: MainPanelProps) {
             onClick={onNavigate}
           >
             <div className={styles.profile_list_icon}>
-              <Home width="21px" height="21px" />
+              <Dashboard width="20px" height="20px" />
             </div>
             <div>Início</div>
           </Link>

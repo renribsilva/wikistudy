@@ -7,40 +7,11 @@ import Search from "@/components/svg/sidebar/search";
 import ChevronRight from "@/components/svg/sidebar/chevron-right";
 import PrimaryInput from "../../inputs/primary/primary-input";
 import { useSidebarNav } from "@/providers/sidebar-provider";
+import { getPagePath, SEARCH_PAGES } from "../paths/sidebar-paths";
 
 interface SidebarSearchProps {
   onNavigate: () => void;
   userRole?: string | null;
-}
-
-interface SearchPage {
-  name: string;
-  href: string;
-  hasChildren?: boolean;
-}
-
-const SEARCH_PAGES: SearchPage[] = [
-  { name: "Início", href: "/dashboard" },
-  { name: "Conta", href: "/dashboard/account", hasChildren: true },
-  { name: "Configurações", href: "/dashboard/account/settings" },
-  { name: "Aparência", href: "/dashboard/account/appearance" },
-  { name: "Colaborador", href: "/dashboard/account/colab" },
-];
-
-const ROUTE_LABELS: Record<string, string> = {
-  account: "Conta",
-  settings: "Configurações",
-  appearance: "Aparência",
-  colab: "Colaborador",
-};
-
-function getPagePath(href: string) {
-  return href
-    .split("/")
-    .filter(Boolean)
-    .filter((segment) => segment !== "dashboard")
-    .map((segment) => ROUTE_LABELS[segment] ?? segment)
-    .join(" › ");
 }
 
 function normalizeText(value: string) {
@@ -57,6 +28,7 @@ export default function SidebarSearch({
 }: SidebarSearchProps) {
   const [query, setQuery] = useState("");
   const { currentView, push, reset } = useSidebarNav();
+
   const filteredPages = useMemo(() => {
     const normalizedQuery = normalizeText(query);
 
@@ -114,14 +86,12 @@ export default function SidebarSearch({
               >
                 <div className={styles.search_result_info}>
                   <span className={styles.search_result_name}>{page.name}</span>
-
                   <span className={styles.search_result_path}>
-                    {getPagePath(page.href)}
+                    {getPagePath(page.href) || "\u00A0"}
                   </span>
                 </div>
-
                 {page.hasChildren && (
-                  <ChevronRight width="16px" height="16px" />
+                  <ChevronRight width="20px" height="20px" />
                 )}
               </Link>
             ))
