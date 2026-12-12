@@ -3,7 +3,6 @@
 /*******************************************/
 
 .sidebar_vector_area {
-  background-color: green;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -241,7 +240,7 @@ button.panel_header:hover {
 }
 
 .panel_back_button {
-  margin-top: 5px;
+  margin-top: 10px;
 }
 
 .panel_title {
