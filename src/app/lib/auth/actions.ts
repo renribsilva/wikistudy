@@ -28,6 +28,14 @@ const LOGIN_WINDOW_SECONDS = 15 * 60;
 const LOGIN_MAX_PER_IP = 20;
 const LOGIN_MAX_PER_EMAIL = 5;
 
+/** Limites de cadastro e "esqueci a senha" por janela de 1 hora. */
+const SIGNUP_WINDOW_SECONDS = 60 * 60;
+const SIGNUP_MAX_PER_IP = 5;
+const SIGNUP_MAX_PER_EMAIL = 3;
+const FORGOT_WINDOW_SECONDS = 60 * 60;
+const FORGOT_MAX_PER_IP = 5;
+const FORGOT_MAX_PER_EMAIL = 3;
+
 const ForgotPasswordSchema = z.object({
   email: z
     .string()
@@ -87,6 +95,35 @@ export async function signup(
   if (!validatedFields.success) {
     return {
       errors: z.flattenError(validatedFields.error).fieldErrors,
+    };
+  }
+
+  // 1.1 Limite de tentativas (antes de bcrypt, banco e e-mail)
+  const signupIp = await getClientIp();
+  const [signupIpLimit, signupEmailLimit] = await Promise.all([
+    checkRateLimit({
+      action: "signup",
+      scope: "ip",
+      identifier: signupIp,
+      max: SIGNUP_MAX_PER_IP,
+      windowSeconds: SIGNUP_WINDOW_SECONDS,
+    }),
+    checkRateLimit({
+      action: "signup",
+      scope: "email",
+      identifier: validatedFields.data.email,
+      max: SIGNUP_MAX_PER_EMAIL,
+      windowSeconds: SIGNUP_WINDOW_SECONDS,
+    }),
+  ]);
+
+  if (!signupIpLimit.allowed || !signupEmailLimit.allowed) {
+    const wait = Math.max(
+      signupIpLimit.allowed ? 0 : signupIpLimit.retryAfterSeconds,
+      signupEmailLimit.allowed ? 0 : signupEmailLimit.retryAfterSeconds,
+    );
+    return {
+      message: `Muitas tentativas de cadastro. Tente novamente em ${formatRetryAfter(wait)}.`,
     };
   }
 
@@ -303,6 +340,35 @@ export async function requestPasswordReset(
 
   const neutralMessage =
     "Enviamos um e-mail com o link para redefinir a senha.";
+
+  // Limite aplicado igual exista ou não a conta, para não revelar nada.
+  const forgotIp = await getClientIp();
+  const [forgotIpLimit, forgotEmailLimit] = await Promise.all([
+    checkRateLimit({
+      action: "forgot",
+      scope: "ip",
+      identifier: forgotIp,
+      max: FORGOT_MAX_PER_IP,
+      windowSeconds: FORGOT_WINDOW_SECONDS,
+    }),
+    checkRateLimit({
+      action: "forgot",
+      scope: "email",
+      identifier: validatedFields.data.email,
+      max: FORGOT_MAX_PER_EMAIL,
+      windowSeconds: FORGOT_WINDOW_SECONDS,
+    }),
+  ]);
+
+  if (!forgotIpLimit.allowed || !forgotEmailLimit.allowed) {
+    const wait = Math.max(
+      forgotIpLimit.allowed ? 0 : forgotIpLimit.retryAfterSeconds,
+      forgotEmailLimit.allowed ? 0 : forgotEmailLimit.retryAfterSeconds,
+    );
+    return {
+      message: `Muitas solicitações. Tente novamente em ${formatRetryAfter(wait)}.`,
+    };
+  }
 
   try {
     const emailBlindIndex = createEmailBlindIndex(validatedFields.data.email);
