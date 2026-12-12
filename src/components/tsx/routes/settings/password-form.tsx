@@ -9,7 +9,6 @@ import ButtonSpinner from "../../snacks/button-spiner";
 
 interface PasswordFormCardProps {
   hasPassword: boolean;
-  emailVerified: boolean;
   onSave: (input: {
     currentPassword: string;
     newPassword: string;
@@ -19,7 +18,6 @@ interface PasswordFormCardProps {
 
 export function PasswordFormCard({
   hasPassword,
-  emailVerified,
   onSave,
 }: PasswordFormCardProps) {
   const router = useRouter();
@@ -75,48 +73,41 @@ export function PasswordFormCard({
           : "Sua conta entra pelo Google. Defina uma senha para também entrar com e-mail e senha."}
       </p>
 
-      {!emailVerified ? (
-        <p className={styles.name_status}>
-          Confirme seu e-mail para {hasPassword ? "alterar" : "definir"} a
-          senha.
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit} className={styles.name_form}>
-          {hasPassword && (
-            <PrimaryInput
-              type="password"
-              autoComplete="current-password"
-              placeholder="Senha atual"
-              aria-label="Senha atual"
-              value={currentPassword}
-              disabled={saving}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
-          )}
+      <form onSubmit={handleSubmit} className={styles.name_form}>
+        {hasPassword && (
           <PrimaryInput
             type="password"
-            autoComplete="new-password"
-            placeholder="Nova senha"
-            aria-label="Nova senha"
-            value={newPassword}
+            autoComplete="current-password"
+            placeholder="Senha atual"
+            aria-label="Senha atual"
+            value={currentPassword}
             disabled={saving}
-            onChange={(e) => setNewPassword(e.target.value)}
+            onChange={(e) => setCurrentPassword(e.target.value)}
           />
-          <PrimaryInput
-            type="password"
-            autoComplete="new-password"
-            placeholder="Repita a nova senha"
-            aria-label="Repita a nova senha"
-            value={confirmPassword}
-            disabled={saving}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-          <PrimaryButton type="submit" disabled={saving}>
-            {saving ? <ButtonSpinner /> : ""}
-            {saving ? "Salvando..." : title}
-          </PrimaryButton>
-        </form>
-      )}
+        )}
+        <PrimaryInput
+          type="password"
+          autoComplete="new-password"
+          placeholder="Nova senha"
+          aria-label="Nova senha"
+          value={newPassword}
+          disabled={saving}
+          onChange={(e) => setNewPassword(e.target.value)}
+        />
+        <PrimaryInput
+          type="password"
+          autoComplete="new-password"
+          placeholder="Repita a nova senha"
+          aria-label="Repita a nova senha"
+          value={confirmPassword}
+          disabled={saving}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+        />
+        <PrimaryButton type="submit" disabled={saving}>
+          {saving ? <ButtonSpinner /> : ""}
+          {saving ? "Salvando..." : title}
+        </PrimaryButton>
+      </form>
 
       {savedMessage && <p className={styles.name_status}>{savedMessage}</p>}
 

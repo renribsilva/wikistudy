@@ -51,7 +51,6 @@ export default async function AccountSettingsPage() {
         <NameFormCard initialName={user.name} onSave={updateUserName} />
         <PasswordFormCard
           hasPassword={user.hasPassword}
-          emailVerified={user.emailVerified}
           onSave={updatePassword}
         />
         <AccessLevelCard role={user.role} />

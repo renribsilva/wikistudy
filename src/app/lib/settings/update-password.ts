@@ -23,7 +23,6 @@ type Result = { ok: boolean; error?: string };
  * Define (conta sem senha, como as criadas pelo Google) ou altera
  * (conta com senha) a senha do usuário autenticado.
  *
- * - Exige e-mail confirmado.
  * - Em conta com senha, exige a senha atual, com limite de
  *   `MAX_FAILED_ATTEMPTS` erros por janela de 15 minutos.
  * - Incrementa `session_version` (derruba as outras sessões) e emite uma
@@ -35,13 +34,6 @@ export async function updatePassword(input: {
   confirmPassword: string;
 }): Promise<Result> {
   const currentUser = await getUser();
-
-  if (!currentUser.emailVerified) {
-    return {
-      ok: false,
-      error: "Confirme seu e-mail antes de definir uma senha.",
-    };
-  }
 
   const { currentPassword, newPassword, confirmPassword } = input;
 
@@ -57,7 +49,8 @@ export async function updatePassword(input: {
   if (!parsed.success) {
     return {
       ok: false,
-      error: `Nova senha inválida. ${parsed.error.issues[0]?.message ?? ""}`.trim(),
+      error:
+        `Nova senha inválida. ${parsed.error.issues[0]?.message ?? ""}`.trim(),
     };
   }
 

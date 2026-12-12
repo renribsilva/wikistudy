@@ -1,0 +1,147 @@
+diff --git a/src/app/dashboard/account/settings/page.tsx b/src/app/dashboard/account/settings/page.tsx
+index 399787d..4bc681d 100644
+--- a/src/app/dashboard/account/settings/page.tsx
++++ b/src/app/dashboard/account/settings/page.tsx
+@@ -51,7 +51,6 @@ export default async function AccountSettingsPage() {
+         <NameFormCard initialName={user.name} onSave={updateUserName} />
+         <PasswordFormCard
+           hasPassword={user.hasPassword}
+-          emailVerified={user.emailVerified}
+           onSave={updatePassword}
+         />
+         <AccessLevelCard role={user.role} />
+diff --git a/src/app/lib/settings/update-password.ts b/src/app/lib/settings/update-password.ts
+index d003265..2900234 100644
+--- a/src/app/lib/settings/update-password.ts
++++ b/src/app/lib/settings/update-password.ts
+@@ -23,7 +23,6 @@ type Result = { ok: boolean; error?: string };
+  * Define (conta sem senha, como as criadas pelo Google) ou altera
+  * (conta com senha) a senha do usuário autenticado.
+  *
+- * - Exige e-mail confirmado.
+  * - Em conta com senha, exige a senha atual, com limite de
+  *   `MAX_FAILED_ATTEMPTS` erros por janela de 15 minutos.
+  * - Incrementa `session_version` (derruba as outras sessões) e emite uma
+@@ -36,13 +35,6 @@ export async function updatePassword(input: {
+ }): Promise<Result> {
+   const currentUser = await getUser();
+ 
+-  if (!currentUser.emailVerified) {
+-    return {
+-      ok: false,
+-      error: "Confirme seu e-mail antes de definir uma senha.",
+-    };
+-  }
+-
+   const { currentPassword, newPassword, confirmPassword } = input;
+ 
+   if (
+@@ -57,7 +49,8 @@ export async function updatePassword(input: {
+   if (!parsed.success) {
+     return {
+       ok: false,
+-      error: `Nova senha inválida. ${parsed.error.issues[0]?.message ?? ""}`.trim(),
++      error:
++        `Nova senha inválida. ${parsed.error.issues[0]?.message ?? ""}`.trim(),
+     };
+   }
+ 
+diff --git a/src/components/tsx/routes/settings/password-form.tsx b/src/components/tsx/routes/settings/password-form.tsx
+index d6bc319..a325e5e 100644
+--- a/src/components/tsx/routes/settings/password-form.tsx
++++ b/src/components/tsx/routes/settings/password-form.tsx
+@@ -9,7 +9,6 @@ import ButtonSpinner from "../../snacks/button-spiner";
+ 
+ interface PasswordFormCardProps {
+   hasPassword: boolean;
+-  emailVerified: boolean;
+   onSave: (input: {
+     currentPassword: string;
+     newPassword: string;
+@@ -19,7 +18,6 @@ interface PasswordFormCardProps {
+ 
+ export function PasswordFormCard({
+   hasPassword,
+-  emailVerified,
+   onSave,
+ }: PasswordFormCardProps) {
+   const router = useRouter();
+@@ -75,48 +73,41 @@ export function PasswordFormCard({
+           : "Sua conta entra pelo Google. Defina uma senha para também entrar com e-mail e senha."}
+       </p>
+ 
+-      {!emailVerified ? (
+-        <p className={styles.name_status}>
+-          Confirme seu e-mail para {hasPassword ? "alterar" : "definir"} a
+-          senha.
+-        </p>
+-      ) : (
+-        <form onSubmit={handleSubmit} className={styles.name_form}>
+-          {hasPassword && (
+-            <PrimaryInput
+-              type="password"
+-              autoComplete="current-password"
+-              placeholder="Senha atual"
+-              aria-label="Senha atual"
+-              value={currentPassword}
+-              disabled={saving}
+-              onChange={(e) => setCurrentPassword(e.target.value)}
+-            />
+-          )}
+-          <PrimaryInput
+-            type="password"
+-            autoComplete="new-password"
+-            placeholder="Nova senha"
+-            aria-label="Nova senha"
+-            value={newPassword}
+-            disabled={saving}
+-            onChange={(e) => setNewPassword(e.target.value)}
+-          />
++      <form onSubmit={handleSubmit} className={styles.name_form}>
++        {hasPassword && (
+           <PrimaryInput
+             type="password"
+-            autoComplete="new-password"
+-            placeholder="Repita a nova senha"
+-            aria-label="Repita a nova senha"
+-            value={confirmPassword}
++            autoComplete="current-password"
++            placeholder="Senha atual"
++            aria-label="Senha atual"
++            value={currentPassword}
+             disabled={saving}
+-            onChange={(e) => setConfirmPassword(e.target.value)}
++            onChange={(e) => setCurrentPassword(e.target.value)}
+           />
+-          <PrimaryButton type="submit" disabled={saving}>
+-            {saving ? <ButtonSpinner /> : ""}
+-            {saving ? "Salvando..." : title}
+-          </PrimaryButton>
+-        </form>
+-      )}
++        )}
++        <PrimaryInput
++          type="password"
++          autoComplete="new-password"
++          placeholder="Nova senha"
++          aria-label="Nova senha"
++          value={newPassword}
++          disabled={saving}
++          onChange={(e) => setNewPassword(e.target.value)}
++        />
++        <PrimaryInput
++          type="password"
++          autoComplete="new-password"
++          placeholder="Repita a nova senha"
++          aria-label="Repita a nova senha"
++          value={confirmPassword}
++          disabled={saving}
++          onChange={(e) => setConfirmPassword(e.target.value)}
++        />
++        <PrimaryButton type="submit" disabled={saving}>
++          {saving ? <ButtonSpinner /> : ""}
++          {saving ? "Salvando..." : title}
++        </PrimaryButton>
++      </form>
+ 
+       {savedMessage && <p className={styles.name_status}>{savedMessage}</p>}
