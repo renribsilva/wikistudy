@@ -1,0 +1,141 @@
+diff --git a/src/app/api/mediawiki/reactivate-account/route.ts b/src/app/api/mediawiki/reactivate-account/route.ts
+index bd90c9c..4ac44e1 100644
+--- a/src/app/api/mediawiki/reactivate-account/route.ts
++++ b/src/app/api/mediawiki/reactivate-account/route.ts
+@@ -1,13 +1,39 @@
+-import { NextResponse } from "next/server";
++import { NextRequest, NextResponse } from "next/server";
+ import { getUser, verifySession } from "@/app/lib/authorization/dal";
+ import { reactivateMediaWikiAccount } from "@/app/lib/mediawiki/manage-account/account-reactivation";
+ import { updateSession } from "@/app/lib/session/session-cryto";
++import { validateRequestOrigin } from "../create-account/helpers";
++import {
++  checkRateLimit,
++  formatRetryAfter,
++} from "@/app/lib/rate-limit/rate-limit";
+ import { isRedirectError } from "next/dist/client/components/redirect-error";
+ 
+-export async function POST() {
++export async function POST(req: NextRequest) {
+   try {
++    const originError = validateRequestOrigin(req);
++    if (originError) return originError;
++
+     const { userId } = await verifySession();
+ 
++    const limit = await checkRateLimit({
++      action: "reactivate",
++      scope: "user",
++      identifier: userId,
++      max: 10,
++      windowSeconds: 60 * 60,
++    });
++    if (!limit.allowed) {
++      return NextResponse.json(
++        {
++          ok: false,
++          code: "TOO_MANY_ATTEMPTS",
++          error: `Muitas tentativas. Tente novamente em ${formatRetryAfter(limit.retryAfterSeconds)}.`,
++        },
++        { status: 429 },
++      );
++    }
++
+     // Exige e-mail confirmado antes de liberar a edição na wiki.
+     const currentUser = await getUser();
+     if (!currentUser.emailVerified) {
+diff --git a/src/app/api/mediawiki/unlink-account/route.ts b/src/app/api/mediawiki/unlink-account/route.ts
+index 7000e60..07399f0 100644
+--- a/src/app/api/mediawiki/unlink-account/route.ts
++++ b/src/app/api/mediawiki/unlink-account/route.ts
+@@ -1,13 +1,39 @@
+-import { NextResponse } from "next/server";
++import { NextRequest, NextResponse } from "next/server";
+ import { verifySession } from "@/app/lib/authorization/dal";
+ import { disconnectMediaWikiAccount } from "@/app/lib/mediawiki/manage-account/account-disconnection";
+ import { updateSession } from "@/app/lib/session/session-cryto";
++import { validateRequestOrigin } from "../create-account/helpers";
++import {
++  checkRateLimit,
++  formatRetryAfter,
++} from "@/app/lib/rate-limit/rate-limit";
+ import { isRedirectError } from "next/dist/client/components/redirect-error";
+ 
+-export async function POST() {
++export async function POST(req: NextRequest) {
+   try {
++    const originError = validateRequestOrigin(req);
++    if (originError) return originError;
++
+     const { userId } = await verifySession();
+ 
++    const limit = await checkRateLimit({
++      action: "unlink",
++      scope: "user",
++      identifier: userId,
++      max: 10,
++      windowSeconds: 60 * 60,
++    });
++    if (!limit.allowed) {
++      return NextResponse.json(
++        {
++          ok: false,
++          code: "TOO_MANY_ATTEMPTS",
++          error: `Muitas tentativas. Tente novamente em ${formatRetryAfter(limit.retryAfterSeconds)}.`,
++        },
++        { status: 429 },
++      );
++    }
++
+     const result = await disconnectMediaWikiAccount(userId);
+ 
+     if (result.ok === false) {
+diff --git a/src/app/lib/auth/verification-actions.ts b/src/app/lib/auth/verification-actions.ts
+index 09521ab..8814eb5 100644
+--- a/src/app/lib/auth/verification-actions.ts
++++ b/src/app/lib/auth/verification-actions.ts
+@@ -2,6 +2,8 @@
+ 
+ import { getUser } from "@/app/lib/authorization/dal";
+ import { issueEmailVerification } from "./email-verification";
++import { checkRateLimit, formatRetryAfter } from "../rate-limit/rate-limit";
++import { getClientIp } from "../rate-limit/client-ip";
+ 
+ /**
+  * Server Action do botão "Reenviar e-mail de confirmação".
+@@ -16,6 +18,36 @@ export async function resendVerificationEmail(): Promise<{
+     return { ok: true, message: "Seu e-mail já está confirmado." };
+   }
+ 
++  // Limite por hora, além do intervalo mínimo de 1 minuto entre envios.
++  const ip = await getClientIp();
++  const [userLimit, ipLimit] = await Promise.all([
++    checkRateLimit({
++      action: "resend-verification",
++      scope: "user",
++      identifier: user.id,
++      max: 5,
++      windowSeconds: 60 * 60,
++    }),
++    checkRateLimit({
++      action: "resend-verification",
++      scope: "ip",
++      identifier: ip,
++      max: 10,
++      windowSeconds: 60 * 60,
++    }),
++  ]);
++
++  if (!userLimit.allowed || !ipLimit.allowed) {
++    const wait = Math.max(
++      userLimit.allowed ? 0 : userLimit.retryAfterSeconds,
++      ipLimit.allowed ? 0 : ipLimit.retryAfterSeconds,
++    );
++    return {
++      ok: false,
++      message: `Muitos pedidos de e-mail. Tente novamente em ${formatRetryAfter(wait)}.`,
++    };
++  }
++
+   try {
+     const result = await issueEmailVerification(user.id);

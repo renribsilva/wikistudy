@@ -1,12 +1,38 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
 import { disconnectMediaWikiAccount } from "@/app/lib/mediawiki/manage-account/account-disconnection";
 import { updateSession } from "@/app/lib/session/session-cryto";
+import { validateRequestOrigin } from "../create-account/helpers";
+import {
+  checkRateLimit,
+  formatRetryAfter,
+} from "@/app/lib/rate-limit/rate-limit";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   try {
+    const originError = validateRequestOrigin(req);
+    if (originError) return originError;
+
     const { userId } = await verifySession();
+
+    const limit = await checkRateLimit({
+      action: "unlink",
+      scope: "user",
+      identifier: userId,
+      max: 10,
+      windowSeconds: 60 * 60,
+    });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "TOO_MANY_ATTEMPTS",
+          error: `Muitas tentativas. Tente novamente em ${formatRetryAfter(limit.retryAfterSeconds)}.`,
+        },
+        { status: 429 },
+      );
+    }
 
     const result = await disconnectMediaWikiAccount(userId);
 
