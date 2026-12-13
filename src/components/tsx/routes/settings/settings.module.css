@@ -12,6 +12,7 @@
 
 .face_error {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
 }
 
 .face_grid {
@@ -73,10 +74,12 @@
 
 .name_status {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--success);
 }
 
 .name_error {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
 }
 
 .name_form {
@@ -91,6 +94,7 @@
 
 .delete_heading {
   composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
 }
 
 .delete_description {
@@ -99,6 +103,7 @@
 
 .delete_error {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
 }
 
 .delete_actions {
@@ -112,7 +117,7 @@
   border-radius: 8px;
   border: 1px solid var(--error);
   background-color: var(--error);
-  color: #ffffff;
+  color: var(--on-error);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -152,8 +157,10 @@
 
 .password_status {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--success);
 }
 
 .password_error {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
 }

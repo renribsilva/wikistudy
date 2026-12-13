@@ -50,11 +50,11 @@
 }
 
 .theme_selector_status {
-  color: var(--text-secondary);
+  color: var(--success);
 }
 
 .theme_selector_error {
-  color: #dc2626;
+  color: var(--error);
 }
 
 @media (max-width: 720px) {

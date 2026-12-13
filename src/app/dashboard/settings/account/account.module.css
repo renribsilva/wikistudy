@@ -17,3 +17,26 @@
 .account_section {
   composes: page_section from "../../dashboard.module.css";
 }
+
+/* Cada seção: título, descrição e controles com respiro, separadas por linha */
+.account_section > article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--border-button);
+}
+
+.account_section > article:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.account_section > article:last-child {
+  padding-bottom: 0;
+}
+
+/* Zona de perigo: a última seção (Excluir conta) é separada por linha em tom de erro */
+.account_section > article:last-child:not(:first-child) {
+  border-top-color: color-mix(in srgb, var(--error) 45%, var(--border-button));
+}
