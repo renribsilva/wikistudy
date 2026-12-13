@@ -35,7 +35,7 @@ export async function updateUserTheme(nextTheme: OptionalTheme | null) {
     .returning({ theme: userPreferences.theme });
 
   revalidatePath("/", "layout");
-  revalidatePath("/account/appearance", "layout");
+  revalidatePath("/settings/appearance", "layout");
   revalidatePath("/dashboard", "layout");
 
   return { ok: true as const, theme: saved?.theme ?? null };

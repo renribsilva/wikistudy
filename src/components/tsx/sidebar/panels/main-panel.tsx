@@ -16,19 +16,19 @@ export default function MainPanel({ onNavigate }: MainPanelProps) {
 
   return (
     <div className={styles.main_panel}>
-      <div className={styles.profile_list}>
-        <nav aria-label="Menu principal" className={styles.profile_list_items}>
+      <div className={styles.settings_list}>
+        <nav aria-label="Menu principal" className={styles.settings_list_items}>
           <Link
             href="/dashboard"
             data-active={isActive("/dashboard") ? "true" : undefined}
             aria-current={isActive("/dashboard") ? "page" : undefined}
-            className={styles.profile_list_button}
+            className={styles.settings_list_button}
             onClick={onNavigate}
           >
-            <div className={styles.profile_list_icon}>
+            <div className={styles.settings_list_icon}>
               <Dashboard width="20px" height="20px" />
             </div>
-            <div>Início</div>
+            <span className={styles.settings_list_label}>Início</span>
           </Link>
         </nav>
       </div>

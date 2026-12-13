@@ -1,4 +1,4 @@
-import PrimaryInnerLink from "../../buttons/primary/primary-inner-link";
+import PrimaryInnerLink from "../../links/primary/primary-inner-link";
 import styles from "./login.module.css";
 
 export default function LegalNotice() {

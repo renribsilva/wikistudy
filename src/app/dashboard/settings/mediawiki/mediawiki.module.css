@@ -1,4 +1,4 @@
-.colab_wrapper {
+.mediawiki_wrapper {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
@@ -10,7 +10,7 @@
   box-sizing: border-box;
 }
 
-.colab_header {
+.mediawiki_header {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
@@ -18,7 +18,7 @@
 }
 
 /* Título principal: cor primária */
-.colab_title {
+.mediawiki_title {
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
@@ -28,14 +28,14 @@
 }
 
 /* Descrição geral da página: cor secundária */
-.colab_subtitle {
+.mediawiki_subtitle {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.55;
   color: var(--text-secondary);
 }
 
-.colab_card {
+.mediawiki_card {
   width: 100%;
   max-width: 720px;
   min-width: 0;
@@ -50,7 +50,7 @@
 }
 
 /* Título do card: cor primária */
-.colab_card_banner {
+.mediawiki_card_banner {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -58,14 +58,14 @@
   color: var(--text-primary);
 }
 
-.colab_info_group {
+.mediawiki_info_group {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
   min-width: 0;
 }
 
-.colab_info_item {
+.mediawiki_info_item {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -73,7 +73,7 @@
 }
 
 /* Título/rótulo de bloco: cor primária */
-.colab_info_label {
+.mediawiki_info_label {
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.3;
@@ -82,14 +82,14 @@
   color: var(--text-primary);
 }
 
-.colab_status_row {
+.mediawiki_status_row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
 
-.colab_status_badge {
+.mediawiki_status_badge {
   display: inline-flex;
   align-items: center;
   padding: 0.2rem 0.65rem;
@@ -101,28 +101,28 @@
 }
 
 /* Ativa: verde suave */
-.colab_status_active {
+.mediawiki_status_active {
   background-color: color-mix(in srgb, var(--success) 14%, transparent);
   color: color-mix(in srgb, var(--success) 75%, var(--text-secondary));
   border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
 }
 
 /* Vinculada: destaque suave */
-.colab_status_linked {
+.mediawiki_status_linked {
   background-color: color-mix(in srgb, var(--accent) 14%, transparent);
   color: color-mix(in srgb, var(--accent) 75%, var(--text-secondary));
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 /* Inativa: cinza suave */
-.colab_status_inactive {
+.mediawiki_status_inactive {
   background-color: color-mix(in srgb, var(--text-secondary) 16%, transparent);
   color: var(--text-secondary);
   border: 1px solid color-mix(in srgb, var(--text-secondary) 32%, transparent);
 }
 
 /* Desvinculada: neutro discreto */
-.colab_status_unlinked {
+.mediawiki_status_unlinked {
   background-color: color-mix(
     in srgb,
     var(--background-primary) 70%,
@@ -132,13 +132,13 @@
   border: 1px solid color-mix(in srgb, var(--border-button) 80%, transparent);
 }
 
-.colab_section_header {
+.mediawiki_section_header {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.colab_divider {
+.mediawiki_divider {
   width: 100%;
   height: 1px;
   border: 0;
@@ -147,7 +147,7 @@
 }
 
 /* Descrição de status e instrução: cor secundária */
-.colab_card_text {
+.mediawiki_card_text {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.55;
@@ -157,7 +157,7 @@
 }
 
 /* Ações e mensagens de status ao lado */
-.colab_actions {
+.mediawiki_actions {
   display: flex;
   align-items: center;
   gap: 0.875rem;
@@ -166,15 +166,15 @@
 }
 
 @media (max-width: 600px) {
-  .colab_wrapper {
+  .mediawiki_wrapper {
     padding: 2rem 1rem;
   }
 
-  .colab_card {
+  .mediawiki_card {
     padding: 1.35rem 1.125rem;
   }
 }
 
-.colab_copy_container {
+.mediawiki_copy_container {
   margin-right: 20px;
 }

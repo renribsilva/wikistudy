@@ -282,8 +282,8 @@ export function CreateWikiAccountButton({
   });
 
   return (
-    <div className={clsx(styles.colab_button_wrapper, className)}>
-      <div className={styles.colab_button_control_row}>
+    <div className={clsx(styles.mediawiki_button_wrapper, className)}>
+      <div className={styles.mediawiki_button_control_row}>
         <PrimaryButton
           type="button"
           onClick={handleCreateAccount}
@@ -297,8 +297,8 @@ export function CreateWikiAccountButton({
       </div>
 
       {errorMessage && (
-        <div className={styles.colab_feedback_stack}>
-          <p role="alert" className={styles.colab_button_status_error}>
+        <div className={styles.mediawiki_feedback_stack}>
+          <p role="alert" className={styles.mediawiki_button_status_error}>
             {errorMessage}
           </p>
         </div>

@@ -8,7 +8,7 @@ import LeftPanelClose from "@/components/svg/sidebar/leftpanel-close";
 import Link from "next/link";
 import Login from "@/components/svg/sidebar/login";
 import DockToRight from "@/components/svg/sidebar/dock-to-right";
-import HomeButton from "../links/home-button";
+import HomeButton from "../links/home-link";
 import Theme from "../buttons/theme-button";
 import PrimaryAuthLink from "../links/primary/primary-link";
 import ProfileButton from "../buttons/profile-button";

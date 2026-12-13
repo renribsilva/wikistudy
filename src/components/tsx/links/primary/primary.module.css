@@ -8,6 +8,7 @@
   justify-content: center;
   height: 38px;
   padding: 0 1rem;
+  padding-bottom: 0.075rem;
   border-radius: 8px;
   border: 1px solid transparent;
   background-color: var(--text-primary);
@@ -30,4 +31,26 @@
 .primary_link:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/***********************************************/
+/***************PRIMARY INNER LINK**************/
+/***********************************************/
+
+.primary_inner_link {
+  color: var(--text-primary);
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.primary_inner_link:hover {
+  opacity: 0.75;
+}
+
+.primary_inner_link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }

@@ -15,7 +15,7 @@ import { hashVerificationToken } from "@/app/lib/auth/email-verification";
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const rawToken = req.nextUrl.searchParams.get("token")?.trim();
-  const target = new URL("/dashboard/account/colab", origin);
+  const target = new URL("/dashboard/settings/mediawiki", origin);
 
   if (!rawToken) {
     target.searchParams.set("email", "invalido");

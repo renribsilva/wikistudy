@@ -1,6 +1,5 @@
 import type { UserRole } from "@/app/lib/database/schema";
-import styles from "./settings.module.css";
-import PrimaryAuthLink from "../../links/primary/primary-link";
+import styles from "./mediawiki.module.css";
 
 interface AccessLevelCardProps {
   role: UserRole;
@@ -41,27 +40,12 @@ export function AccessLevelCard({ role }: AccessLevelCardProps) {
     description: "Nível de acesso atual associado à sua conta.",
   };
 
-  const showColabLink = role === "user" || role === "colab";
-  const colabButtonLabel =
-    role === "colab" ? "Verificar conta na WikiStudy" : "Seja um colaborador";
-
   return (
     <section aria-label="Nível de acesso" className={styles.role_card}>
       <h2 className={styles.role_heading}>Nível de acesso</h2>
       <p className={styles.role_description}>
         <strong>{meta.label}:</strong> {meta.description}
       </p>
-
-      {showColabLink && (
-        <div className={styles.role_actions}>
-          <PrimaryAuthLink
-            href="/dashboard/account/colab"
-            className={styles.role_button}
-          >
-            {colabButtonLabel}
-          </PrimaryAuthLink>
-        </div>
-      )}
     </section>
   );
 }

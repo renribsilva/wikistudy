@@ -137,7 +137,7 @@ export function DisconnectWikiAccountButton({
 
   return (
     <div className={styles.unlink_wrapper}>
-      <div className={styles.colab_button_control_row}>
+      <div className={styles.mediawiki_button_control_row}>
         {canReactivate && (
           <PrimaryButton
             type="button"
@@ -171,7 +171,7 @@ export function DisconnectWikiAccountButton({
       </div>
 
       {error && (
-        <div className={styles.colab_feedback_stack}>
+        <div className={styles.mediawiki_feedback_stack}>
           <p role="alert" className={styles.unlink_error}>
             {error}
           </p>

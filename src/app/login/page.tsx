@@ -9,7 +9,7 @@ import { PasswordInput } from "@/components/tsx/inputs/password-input";
 import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import LegalNotice from "@/components/tsx/routes/login-signup/legal-notice";
 import PrimaryInput from "@/components/tsx/inputs/primary/primary-input";
-import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
+import PrimaryInnerLink from "@/components/tsx/links/primary/primary-inner-link";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import { Card } from "@/components/tsx/snacks/card";
 

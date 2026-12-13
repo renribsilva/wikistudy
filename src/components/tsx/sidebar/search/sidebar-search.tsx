@@ -34,13 +34,19 @@ export default function SidebarSearch({
 
     if (!normalizedQuery) return [];
 
-    const canBecomeCollaborator =
-      userRole != null && userRole !== "colab" && userRole !== "admin";
+    const isAuthenticated = Boolean(userRole);
 
-    return SEARCH_PAGES.filter(
-      (page) =>
-        page.href !== "/dashboard/account/colab" || canBecomeCollaborator,
-    ).filter((page) =>
+    return SEARCH_PAGES.filter((page) => {
+      const path = getPagePath(page.href) || page.href;
+      const isSettingsRoute =
+        page.href.includes("/settings") || path.includes("/settings");
+
+      if (!isAuthenticated && isSettingsRoute) {
+        return false;
+      }
+
+      return true;
+    }).filter((page) =>
       normalizeText(`${page.name} ${getPagePath(page.href)}`).includes(
         normalizedQuery,
       ),

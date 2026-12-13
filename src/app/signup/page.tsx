@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import SignupForm from "@/components/tsx/routes/login-signup/signup-form";
 import styles from "./signup.module.css";
 import LegalNotice from "@/components/tsx/routes/login-signup/legal-notice";
-import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
+import PrimaryInnerLink from "@/components/tsx/links/primary/primary-inner-link";
 import { Card } from "@/components/tsx/snacks/card";
 
 export default function SignupPage() {

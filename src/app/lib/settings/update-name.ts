@@ -32,7 +32,7 @@ export async function updateUserName(name: string) {
   }
 
   revalidatePath("/", "layout");
-  revalidatePath("/account/settings", "layout");
+  revalidatePath("/settings/account", "layout");
 
   return { ok: true as const, name: updated[0].name };
 }

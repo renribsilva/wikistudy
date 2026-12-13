@@ -7,7 +7,7 @@ import styles from "./forgot.module.css";
 import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import PrimaryInput from "@/components/tsx/inputs/primary/primary-input";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
-import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
+import PrimaryInnerLink from "@/components/tsx/links/primary/primary-inner-link";
 import { Card } from "@/components/tsx/snacks/card";
 
 export default function ForgotPasswordPage() {

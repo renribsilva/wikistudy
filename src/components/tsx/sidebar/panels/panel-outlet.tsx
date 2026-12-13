@@ -1,19 +1,19 @@
 "use client";
 
 import styles from "./panels.module.css";
-import ProfilePanel from "./profile-panel";
 import { useSidebarNav } from "@/providers/sidebar-provider";
 import { useUser } from "@/providers/user-provider";
 import type { SidebarView } from "@/types/sidebar-types";
 import MainPanel from "./main-panel";
 import ChevronLeft from "@/components/svg/sidebar/chevron-left";
 import SidebarSearch from "../search/sidebar-search";
+import SettingsPanel from "./settings-panel";
 
 const PRIVATE_VIEWS: ReadonlySet<SidebarView["name"]> = new Set(["profile"]);
 
 const VIEW_TITLES: Record<SidebarView["name"], string> = {
   main: "Início",
-  profile: "Conta",
+  profile: "Configurações",
 };
 
 interface SidebarPanelOutletProps {
@@ -45,7 +45,7 @@ export default function SidebarPanelOutlet({
 
     case "profile":
       panel = (
-        <ProfilePanel
+        <SettingsPanel
           userEmail={userEmail}
           userRole={userRole}
           onNavigate={onNavigate}
@@ -56,10 +56,12 @@ export default function SidebarPanelOutlet({
 
   return (
     <div className={styles.sidebar_vector_area}>
-      <SidebarSearch onNavigate={onNavigate} userRole={userRole} />
+      <div className={styles.sidebar_search_area}>
+        <SidebarSearch onNavigate={onNavigate} userRole={userRole} />
+      </div>
       {view.name !== "main" &&
         (canGoBack ? (
-          <div className={styles.panel_back_button}>
+          <div>
             <button
               type="button"
               onClick={back}

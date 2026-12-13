@@ -277,7 +277,7 @@ export async function login(
     if (!user.password) {
       return {
         message:
-          "E-mail ou senha inválidos. Se você criou a conta com o Google, entre com o Google ou use \"Esqueci a senha\" para definir uma senha.",
+          'E-mail ou senha inválidos. Se você criou a conta com o Google, entre com o Google ou use "Esqueci a senha" para definir uma senha.',
       };
     }
 
@@ -314,7 +314,7 @@ export async function login(
  *
  * Busca o usuário por `emailBlindIndex`, gera um token aleatório de uso único,
  * persiste o hash SHA-256 em `passwordResetTokens` com validade de 30 minutos
- * e monta o link de redefinição para `/account/reset-password`. Retorna sempre
+ * e monta o link de redefinição para `/settings/reset-password`. Retorna sempre
  * uma resposta neutra para não expor se o e-mail existe na base.
  *
  * @param _state - Estado anterior do formulário gerenciado por

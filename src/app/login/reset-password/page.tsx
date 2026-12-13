@@ -7,7 +7,7 @@ import styles from "./reset.module.css";
 import { PasswordInput } from "@/components/tsx/inputs/password-input";
 import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
-import PrimaryInnerLink from "@/components/tsx/buttons/primary/primary-inner-link";
+import PrimaryInnerLink from "@/components/tsx/links/primary/primary-inner-link";
 import { Card } from "@/components/tsx/snacks/card";
 
 type ResetPasswordPageProps = {

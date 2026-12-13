@@ -1,5 +1,5 @@
 /*******************************************/
-/***************SIDEBAR VECTOR**************/
+/****************PANEL OUTLET***************/
 /*******************************************/
 
 .sidebar_vector_area {
@@ -15,200 +15,9 @@
   font-weight: 500;
 }
 
-/*******************************************/
-/****************MAIN PANEL*****************/
-/*******************************************/
-
-.main_panel {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  overflow: visible;
+.sidebar_search_area {
+  margin-bottom: 10px;
 }
-
-/***********************************************/
-/*******************PROFILE*********************/
-/***********************************************/
-
-.profile_list {
-  position: relative;
-  z-index: 0;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  flex: 1;
-  min-height: 0;
-  box-sizing: border-box;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  border: 0;
-  border-radius: 0;
-  background-color: transparent;
-  box-shadow: none;
-  padding-block: 5px;
-}
-
-.profile_list_items {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  --indicator-y: 0px;
-  --indicator-opacity: 0;
-}
-
-/* Barrinha vertical deslizante à esquerda do botão */
-.profile_list_items::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8.5px;
-  width: 3px;
-  height: 18px;
-  border-radius: 999px;
-  background-color: var(--text-primary);
-  opacity: var(--indicator-opacity);
-  transform: translateY(var(--indicator-y));
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 150ms ease;
-  pointer-events: none;
-}
-
-/* Estado ativo padrão (quando nenhum item está em hover) */
-.profile_list_items:has(> .profile_list_button[data-active="true"]) {
-  --indicator-opacity: 1;
-}
-
-.profile_list_items:has(
-  > .profile_list_button:nth-child(1)[data-active="true"]
-) {
-  --indicator-y: 0px;
-}
-
-.profile_list_items:has(
-  > .profile_list_button:nth-child(2)[data-active="true"]
-) {
-  --indicator-y: 35px;
-}
-
-.profile_list_items:has(
-  > .profile_list_button:nth-child(3)[data-active="true"]
-) {
-  --indicator-y: 70px;
-}
-
-.profile_list_items:has(
-  > .profile_list_button:nth-child(4)[data-active="true"]
-) {
-  --indicator-y: 105px;
-}
-
-/* Ao passar o mouse sobre qualquer item, a barrinha desliza até ele */
-.profile_list_items:has(> .profile_list_button:nth-child(1):hover) {
-  --indicator-y: 0px;
-  --indicator-opacity: 1;
-}
-
-.profile_list_items:has(> .profile_list_button:nth-child(2):hover) {
-  --indicator-y: 35px;
-  --indicator-opacity: 1;
-}
-
-.profile_list_items:has(> .profile_list_button:nth-child(3):hover) {
-  --indicator-y: 70px;
-  --indicator-opacity: 1;
-}
-
-.profile_list_items:has(> .profile_list_button:nth-child(4):hover) {
-  --indicator-y: 105px;
-  --indicator-opacity: 1;
-}
-
-.profile_list_button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
-  width: 100%;
-  height: 35px;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 8px;
-  background-color: transparent;
-  color: var(--text-secondary);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  box-sizing: border-box;
-  padding-inline: 8px;
-  font: inherit;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.profile_list_button:hover,
-.profile_list_button[data-active="true"] {
-  color: var(--text-primary);
-}
-
-.profile_list_button:hover {
-  background-color: var(--border-button);
-}
-
-.profile_theme_row,
-.profile_theme_row:hover {
-  background-color: transparent;
-  cursor: default;
-  color: var(--text-secondary);
-  padding-left: 8px;
-}
-
-.profile_list_icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.profile_divider {
-  width: 100%;
-  height: 1px;
-  flex-shrink: 0;
-  margin: 4px 2px;
-  border: 0;
-  background-color: var(--border-button);
-}
-
-.profile_footer_group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex-shrink: 0;
-  width: 100%;
-  margin-top: auto;
-}
-
-.profile_footer_group .profile_list_button {
-  justify-content: space-between;
-}
-
-.profile_logout_form {
-  display: flex;
-  flex-shrink: 0;
-  width: 100%;
-}
-
-/*******************************************/
-/****************PANEL OUTLET***************/
-/*******************************************/
 
 .panel_header {
   display: grid;
@@ -239,13 +48,203 @@ button.panel_header:hover {
   justify-self: center;
 }
 
-.panel_back_button {
-  margin-top: 10px;
-}
-
 .panel_title {
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding-bottom: 0.075rem;
+}
+/***********************************************/
+/*******************PROFILE*********************/
+/***********************************************/
+
+.main_panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: visible;
+}
+
+.settings_list {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  padding-block: 5px;
+}
+
+.settings_list_items {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  --indicator-y: 0px;
+  --indicator-opacity: 0;
+}
+
+/* Barrinha vertical deslizante à esquerda do botão */
+.settings_list_items::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8.5px;
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--text-primary);
+  opacity: var(--indicator-opacity);
+  transform: translateY(var(--indicator-y));
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+  pointer-events: none;
+}
+
+/* Estado ativo padrão (quando nenhum item está em hover) */
+.settings_list_items:has(> .settings_list_button[data-active="true"]) {
+  --indicator-opacity: 1;
+}
+
+.settings_list_items:has(
+  > .settings_list_button:nth-child(1)[data-active="true"]
+) {
+  --indicator-y: 0px;
+}
+
+.settings_list_items:has(
+  > .settings_list_button:nth-child(2)[data-active="true"]
+) {
+  --indicator-y: 35px;
+}
+
+.settings_list_items:has(
+  > .settings_list_button:nth-child(3)[data-active="true"]
+) {
+  --indicator-y: 70px;
+}
+
+.settings_list_items:has(
+  > .settings_list_button:nth-child(4)[data-active="true"]
+) {
+  --indicator-y: 105px;
+}
+
+/* Ao passar o mouse sobre qualquer item, a barrinha desliza até ele */
+.settings_list_items:has(> .settings_list_button:nth-child(1):hover) {
+  --indicator-y: 0px;
+  --indicator-opacity: 1;
+}
+
+.settings_list_items:has(> .settings_list_button:nth-child(2):hover) {
+  --indicator-y: 35px;
+  --indicator-opacity: 1;
+}
+
+.settings_list_items:has(> .settings_list_button:nth-child(3):hover) {
+  --indicator-y: 70px;
+  --indicator-opacity: 1;
+}
+
+.settings_list_items:has(> .settings_list_button:nth-child(4):hover) {
+  --indicator-y: 105px;
+  --indicator-opacity: 1;
+}
+
+.settings_list_button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  height: 35px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  padding-inline: 8px;
+  font: inherit;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.settings_list_button:hover,
+.settings_list_button[data-active="true"] {
+  color: var(--text-primary);
+}
+
+.settings_list_button:hover {
+  background-color: var(--border-button);
+}
+
+.settings_theme_row,
+.settings_theme_row:hover {
+  background-color: transparent;
+  cursor: default;
+  color: var(--text-secondary);
+  padding-left: 8px;
+}
+
+.settings_list_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings_list_label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0.075rem;
+}
+
+.settings_divider {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+  margin: 4px 2px;
+  border: 0;
+  background-color: var(--border-button);
+}
+
+.settings_footer_group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 100%;
+  margin-top: auto;
+}
+
+.settings_footer_group .settings_list_button {
+  justify-content: space-between;
+}
+
+.settings_logout_form {
+  display: flex;
+  flex-shrink: 0;
+  width: 100%;
 }

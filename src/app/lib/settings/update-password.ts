@@ -127,7 +127,7 @@ export async function updatePassword(input: {
     // Sem isto, o incremento derrubaria também a sessão de quem trocou.
     await createSession(currentUser.id, updated.sessionVersion);
 
-    revalidatePath("/dashboard/account/settings");
+    revalidatePath("/dashboard/settings/account");
     return { ok: true };
   } catch (err) {
     console.error("[updatePassword]", err);

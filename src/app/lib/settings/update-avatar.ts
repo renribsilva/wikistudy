@@ -32,7 +32,7 @@ export async function updateAvatarFace(faceId: number) {
   }
 
   revalidatePath("/", "layout");
-  revalidatePath("/account/settings", "layout");
+  revalidatePath("/settings/account", "layout");
 
   return { ok: true as const, avatarFace: updated[0].avatarFace };
 }

@@ -6,10 +6,10 @@ export interface SearchPage {
 
 export const SEARCH_PAGES: SearchPage[] = [
   { name: "Início", href: "/dashboard" },
-  { name: "Conta", href: "/dashboard/account", hasChildren: true },
-  { name: "Configurações", href: "/dashboard/account/settings" },
-  { name: "Aparência", href: "/dashboard/account/appearance" },
-  { name: "Colaborador", href: "/dashboard/account/colab" },
+  { name: "Configurações", href: "/dashboard/settings", hasChildren: true },
+  { name: "Conta", href: "/dashboard/settings/account" },
+  { name: "Aparência", href: "/dashboard/settings/appearance" },
+  { name: "MediaWiki", href: "/dashboard/settings/mediawiki" },
 ];
 
 export const ROUTE_LABELS: Record<string, string> = {
@@ -17,7 +17,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   account: "Conta",
   settings: "Configurações",
   appearance: "Aparência",
-  colab: "Colaborador",
+  mediawiki: "MediaWiki",
 };
 
 export function getPagePath(href: string) {

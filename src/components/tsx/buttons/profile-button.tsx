@@ -26,14 +26,14 @@ export default function ProfileButton({
       aria-expanded={isOpen}
       aria-label="Abrir menu do perfil"
       onClick={onClick}
-      className={styles.profile_face}
+      className={styles.settings_face}
     >
       <div>
         <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
       </div>
 
       {showUsername && (
-        <div className={styles.profile_username}>{userName}</div>
+        <div className={styles.settings_username}>{userName}</div>
       )}
     </button>
   );

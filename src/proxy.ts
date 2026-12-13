@@ -11,7 +11,7 @@ const authRoutes: string[] = ["/login", "/signup"];
  * Lista explícita de rotas protegidas que exigem sessão autenticada
  * (`session.userId`). Pode conter rotas exatas ou prefixos de subrotas.
  */
-const protectedRoutes: string[] = ["/dashboard/account"];
+const protectedRoutes: string[] = ["/dashboard/settings"];
 
 /**
  * Verifica se o caminho informado corresponde a alguma rota configurada em
