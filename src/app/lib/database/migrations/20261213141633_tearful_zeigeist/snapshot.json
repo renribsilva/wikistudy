@@ -1,0 +1,321 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f19c5f10-9718-4f11-9158-3ad79e64c3a2",
+  "prevIds": [
+    "af0241f4-d529-4197-bf93-9f477acd451b"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "mediawiki_account_pending"
+      ],
+      "writes": [
+        "s|uq|public.mediawiki_account_pending.mediawiki_account_pending_user_id_key",
+        "n|uq|public.mediawiki_account_pending.mediawiki_account_pending_user_id_key",
+        "e|uq|public.mediawiki_account_pending.mediawiki_account_pending_user_id_key",
+        "n|con|public.mediawiki_account_pending.mediawiki_account_pending_user_id_key",
+        "n|rel|public.mediawiki_account_pending_user_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_account_pending",
+        "n|sch|public",
+        "e|col|public.mediawiki_account_pending.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.mediawiki_account_pending.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "mediawiki_accounts"
+      ],
+      "writes": [
+        "s|uq|public.mediawiki_accounts.mediawiki_accounts_user_id_key",
+        "n|uq|public.mediawiki_accounts.mediawiki_accounts_user_id_key",
+        "e|uq|public.mediawiki_accounts.mediawiki_accounts_user_id_key",
+        "n|con|public.mediawiki_accounts.mediawiki_accounts_user_id_key",
+        "n|rel|public.mediawiki_accounts_user_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_accounts",
+        "n|sch|public",
+        "e|col|public.mediawiki_accounts.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.mediawiki_accounts.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_preferences"
+      ],
+      "writes": [
+        "s|uq|public.user_preferences.user_preferences_user_id_key",
+        "n|uq|public.user_preferences.user_preferences_user_id_key",
+        "e|uq|public.user_preferences.user_preferences_user_id_key",
+        "n|con|public.user_preferences.user_preferences_user_id_key",
+        "n|rel|public.user_preferences_user_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.user_preferences",
+        "n|sch|public",
+        "e|col|public.user_preferences.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.user_preferences.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "email_verification_tokens"
+      ],
+      "writes": [
+        "s|uq|public.email_verification_tokens.email_verification_tokens_user_id_key",
+        "n|uq|public.email_verification_tokens.email_verification_tokens_user_id_key",
+        "e|uq|public.email_verification_tokens.email_verification_tokens_user_id_key",
+        "n|con|public.email_verification_tokens.email_verification_tokens_user_id_key",
+        "n|rel|public.email_verification_tokens_user_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.email_verification_tokens",
+        "n|sch|public",
+        "e|col|public.email_verification_tokens.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.email_verification_tokens.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mediawiki_account_pending",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.mediawiki_account_pending.id",
+        "n|col|public.mediawiki_account_pending.id",
+        "e|col|public.mediawiki_account_pending.id"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_account_pending",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mediawiki_accounts",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.mediawiki_accounts.id",
+        "n|col|public.mediawiki_accounts.id",
+        "e|col|public.mediawiki_accounts.id"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_accounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_preferences",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.user_preferences.id",
+        "n|col|public.user_preferences.id",
+        "e|col|public.user_preferences.id"
+      ],
+      "reads": [
+        "n|tbl|public.user_preferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "email_verification_tokens",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.email_verification_tokens.id",
+        "n|col|public.email_verification_tokens.id",
+        "e|col|public.email_verification_tokens.id"
+      ],
+      "reads": [
+        "n|tbl|public.email_verification_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "mediawiki_account_pending"
+      ],
+      "writes": [
+        "s|pk|public.mediawiki_account_pending"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_account_pending",
+        "n|sch|public",
+        "n|col|public.mediawiki_account_pending.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.mediawiki_account_pending.id"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "mediawiki_accounts"
+      ],
+      "writes": [
+        "s|pk|public.mediawiki_accounts"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_accounts",
+        "n|sch|public",
+        "n|col|public.mediawiki_accounts.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.mediawiki_accounts.id"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_preferences"
+      ],
+      "writes": [
+        "s|pk|public.user_preferences"
+      ],
+      "reads": [
+        "n|tbl|public.user_preferences",
+        "n|sch|public",
+        "n|col|public.user_preferences.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.user_preferences.id"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "email_verification_tokens"
+      ],
+      "writes": [
+        "s|pk|public.email_verification_tokens"
+      ],
+      "reads": [
+        "n|tbl|public.email_verification_tokens",
+        "n|sch|public",
+        "n|col|public.email_verification_tokens.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.email_verification_tokens.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mediawiki_account_pending\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mediawiki_accounts\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user_preferences\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"email_verification_tokens\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"mediawiki_account_pending\",\"mediawiki_account_pending_user_id_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"mediawiki_accounts\",\"mediawiki_accounts_user_id_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"user_preferences\",\"user_preferences_user_id_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"email_verification_tokens\",\"email_verification_tokens_user_id_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"mediawiki_account_pending\",\"mediawiki_account_pending_pkey\"]",
+      "set": {
+        "columns": [
+          "user_id"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"mediawiki_accounts\",\"mediawiki_accounts_pkey\"]",
+      "set": {
+        "columns": [
+          "user_id"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"user_preferences\",\"user_preferences_pkey\"]",
+      "set": {
+        "columns": [
+          "user_id"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"email_verification_tokens\",\"email_verification_tokens_pkey\"]",
+      "set": {
+        "columns": [
+          "user_id"
+        ]
+      }
+    }
+  ]
+}

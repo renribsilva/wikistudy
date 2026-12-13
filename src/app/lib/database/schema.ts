@@ -172,11 +172,8 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
  * cascata ao excluir o usuário.
  */
 export const emailVerificationTokens = pgTable("email_verification_tokens", {
-  id: uuid("id").defaultRandom().primaryKey(),
-
   userId: uuid("user_id")
-    .notNull()
-    .unique()
+    .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
 
   tokenHash: text("token_hash").notNull().unique(),
@@ -199,17 +196,10 @@ export const emailVerificationTokens = pgTable("email_verification_tokens", {
  * - A coluna `theme` define o tema visual escolhido pelo usuário.
  */
 export const userPreferences = pgTable("user_preferences", {
-  /** Identificador único do registro de preferência (`UUID PRIMARY KEY`,
-   * gerado pelo Postgres via `uuidv7()`). */
-  id: uuid("id")
-    .default(sql`uuidv7()`)
-    .primaryKey(),
-
-  /** Referência única ao usuário (`users.id`) dono das preferências;
+  /** Chave primária e referência ao usuário (`users.id`) dono das preferências;
    * remove em cascata ao excluir o usuário. */
   userId: uuid("user_id")
-    .notNull()
-    .unique()
+    .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
 
   /** Tema de interface escolhido pelo usuário; padrão `'tokyonight'`. */
@@ -220,14 +210,10 @@ export const userPreferences = pgTable("user_preferences", {
 });
 
 export const mediawikiAccounts = pgTable("mediawiki_accounts", {
-  /** Identificador único do vínculo da conta MediaWiki (`UUID PRIMARY KEY`). */
-  id: uuid("id").defaultRandom().primaryKey(),
-
-  /** Referência única ao usuário (`users.id`) dono da conta na
+  /** Chave primária e referência ao usuário (`users.id`) dono da conta na
    * MediaWiki; remove em cascata ao excluir o usuário. */
   userId: uuid("user_id")
-    .notNull()
-    .unique()
+    .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
 
   /** Nome de usuário da conta criada no MediaWiki. */
@@ -270,14 +256,10 @@ export const mediawikiAccounts = pgTable("mediawiki_accounts", {
  *   tentativa para correlacionar execuções concorrentes ou expiradas.
  */
 export const mediawikiAccountPending = pgTable("mediawiki_account_pending", {
-  /** Identificador único do registro pendente (`UUID PRIMARY KEY`). */
-  id: uuid("id").defaultRandom().primaryKey(),
-
-  /** Referência única ao usuário (`users.id`) dono da conta pendente;
+  /** Chave primária e referência ao usuário (`users.id`) dono da conta pendente;
    * remove em cascata ao excluir o usuário. */
   userId: uuid("user_id")
-    .notNull()
-    .unique()
+    .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
 
   /** Nome de usuário normalizado/canônico reservado para a conta no

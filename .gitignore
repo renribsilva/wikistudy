@@ -48,3 +48,5 @@ next-env.d.ts
 .swc
 
 google-client.json
+
+bncc-api.txt
