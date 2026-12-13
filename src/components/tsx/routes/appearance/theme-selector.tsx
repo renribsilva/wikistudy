@@ -143,7 +143,7 @@ export function ThemeSelectorCard({
   }
 
   return (
-    <div
+    <article
       className={styles.theme_selector_list}
       role="group"
       aria-label="Temas opcionais"
@@ -161,7 +161,7 @@ export function ThemeSelectorCard({
         if (!colors) return null;
 
         return (
-          <article
+          <div
             key={item}
             className={`${styles.theme_selector_item} ${
               isActive ? styles.theme_selector_item_active : ""
@@ -268,7 +268,7 @@ export function ThemeSelectorCard({
                 </div>
               </div>
             </div>
-          </article>
+          </div>
         );
       })}
 
@@ -289,6 +289,6 @@ export function ThemeSelectorCard({
           {error}
         </p>
       )}
-    </div>
+    </article>
   );
 }

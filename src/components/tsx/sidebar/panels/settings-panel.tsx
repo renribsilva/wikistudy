@@ -102,7 +102,7 @@ export default function SettingsPanel({
       </nav>
 
       <div className={styles.settings_footer_group}>
-        <hr className={styles.settings_divider} />
+        {/* <hr className={styles.settings_divider} /> */}
         <div
           className={`${styles.settings_list_button} ${styles.settings_theme_row}`}
         >
@@ -115,7 +115,7 @@ export default function SettingsPanel({
           className={styles.settings_logout_form}
         >
           <button type="submit" className={styles.settings_list_button}>
-            <div>Sair</div>
+            <span className={styles.settings_list_label}>Sair</span>
             <div className={styles.settings_list_icon}>
               <Logout width="20px" height="20px" />
             </div>

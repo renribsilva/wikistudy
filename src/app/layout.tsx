@@ -7,7 +7,7 @@ import { OPTIONAL_THEMES } from "./lib/themes/themes-config";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 

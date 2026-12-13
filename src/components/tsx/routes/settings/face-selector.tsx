@@ -75,7 +75,7 @@ export function FaceSelectorCard({
   }
 
   return (
-    <section aria-label="Ícone do perfil" className={styles.face_card}>
+    <article aria-label="Ícone do perfil">
       <h2 className={styles.face_heading}>Ícone do perfil</h2>
       <p className={styles.face_description}>
         Escolha qual face aparece no menu do seu perfil.
@@ -112,6 +112,6 @@ export function FaceSelectorCard({
           {errorMessage}
         </p>
       )}
-    </section>
+    </article>
   );
 }

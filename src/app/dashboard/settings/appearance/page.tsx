@@ -25,21 +25,24 @@ export default async function AccountAppearancePage() {
 
   return (
     <main
-      className={styles.appearance_container}
+      className={styles.appearance_main}
       aria-labelledby="account-appearance-title"
     >
       <header className={styles.appearance_header}>
-        <div className={styles.appearance_ascoisas}>
-          <span className={styles.appearance_kicker}>TEMAS</span>
-
-          <p className={styles.appearance_subtitle}>
-            Personalize a identidade visual do WikiStudy com temas e combinações
-            de cores.
-          </p>
-        </div>
+        <h1 id="account-appearance-title" className={styles.appearance_h1}>
+          Aparência
+        </h1>
+        <p className={styles.appearance_p}>
+          Personalize a identidade visual do WikiStudy com temas e combinações
+          de cores.
+        </p>
       </header>
-
-      <ThemeSelectorCard initialTheme={initialTheme} onSave={updateUserTheme} />
+      <section className={styles.appearance_section}>
+        <ThemeSelectorCard
+          initialTheme={initialTheme}
+          onSave={updateUserTheme}
+        />
+      </section>
     </main>
   );
 }

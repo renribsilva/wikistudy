@@ -29,7 +29,7 @@ export function VerifyEmailNotice() {
         Confirme seu e-mail
       </span>
 
-      <p className={styles.mediawiki_card_text}>
+      <p className={styles.mediawiki_section_text}>
         Para se tornar colaborador, confirme primeiro que o e-mail da sua conta
         é seu. Enviamos um link de confirmação quando você se cadastrou. Se não
         encontrar, verifique o spam ou peça um novo abaixo.
@@ -45,7 +45,7 @@ export function VerifyEmailNotice() {
       </PrimaryButton>
 
       {message && (
-        <p role="status" className={styles.mediawiki_card_text}>
+        <p role="status" className={styles.mediawiki_section_text}>
           {message}
         </p>
       )}

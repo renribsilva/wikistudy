@@ -34,7 +34,7 @@ export function WikiAuthCardSection({
         )}
       </div>
 
-      <p className={styles.mediawiki_card_text}>
+      <p className={styles.mediawiki_section_text}>
         {hasAccount
           ? "Autentique sua conta MediaWiki para verificar se está tudo ok para a edição. Essa ação vincula automaticamente a conta WikiStudy na conta MediaWiki."
           : "Crie e autentique sua conta para habilitar a edição de páginas no WikiStudy."}

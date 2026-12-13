@@ -32,7 +32,7 @@ export default async function DashboardLayout({
             <AppHeader />
           </header>
           <SidebarMain>
-            <div className={styles.main_content}>{children}</div>
+            <div className={styles.layout_main}>{children}</div>
           </SidebarMain>
           <DashboardFooter />
         </div>

@@ -2,27 +2,16 @@
 /*****************FACE SELECTOR******************/
 /************************************************/
 
-.face_card {
-  background-color: var(--background-secondary);
-  border: 1px solid var(--border-button);
-  border-radius: 12px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
 .face_heading {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .face_description {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.face_error {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .face_grid {
@@ -64,46 +53,30 @@
   cursor: not-allowed;
 }
 
-.face_error {
-  margin: 0;
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  border: 1px solid var(--error);
-  color: var(--error);
-  font-size: 0.875rem;
-}
-
 @media (max-width: 520px) {
   .face_grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/************************************************/
-/*****************NAME FORM CARD******************/
-/************************************************/
-
-.name_card {
-  background-color: var(--background-secondary);
-  border: 1px solid var(--border-button);
-  border-radius: 12px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
+/********************************************/
+/*****************NAME FORM******************/
+/********************************************/
 
 .name_heading {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .name_description {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_status {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_error {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .name_form {
@@ -112,46 +85,20 @@
   flex-wrap: wrap;
 }
 
-.name_status {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-
-.name_error {
-  margin: 0;
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  border: 1px solid var(--error);
-  color: var(--error);
-  font-size: 0.875rem;
-}
-
 /*************************************************/
 /*****************DELETE ACCOUNT******************/
 /*************************************************/
 
-.delete_card {
-  background-color: var(--background-secondary);
-  border: 1px solid var(--border-button);
-  border-radius: 12px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
 .delete_heading {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--error);
+  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .delete_description {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_error {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .delete_actions {
@@ -187,59 +134,26 @@
   cursor: pointer;
 }
 
-.delete_error {
-  margin: 0;
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  border: 1px solid var(--error);
-  color: var(--error);
-  font-size: 0.875rem;
-}
-
-/************************************************/
-/****************PASSWORD FORM CARD**************/
-/************************************************/
-
-.password_card {
-  background-color: var(--background-secondary);
-  border: 1px solid var(--border-button);
-  border-radius: 12px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
+/********************************************/
+/****************PASSWORD FORM **************/
+/********************************************/
 
 .password_heading {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .password_description {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .password_form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .password_status {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
 .password_error {
-  margin: 0;
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  border: 1px solid var(--error);
-  color: var(--error);
-  font-size: 0.875rem;
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }

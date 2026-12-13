@@ -1,31 +1,19 @@
-.appearance_container {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 3rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+.appearance_main {
+  composes: page_main from "../../dashboard.module.css";
 }
 
 .appearance_header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  composes: page_header from "../../dashboard.module.css";
 }
 
-.appearance_ascoisas {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.appearance_h1 {
+  composes: page_h1 from "../../dashboard.module.css";
 }
 
-.appearance_subtitle {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
+.appearance_p {
+  composes: page_p from "../../dashboard.module.css";
 }
 
-.appearance_kicker {
-  font-size: 24px;
+.appearance_section {
+  composes: page_section from "../../dashboard.module.css";
 }

@@ -37,7 +37,7 @@ export function DeleteAccountCard({
   }
 
   return (
-    <section aria-label="Excluir conta" className={styles.delete_card}>
+    <article aria-label="Excluir conta">
       <h2 className={styles.delete_heading}>Excluir conta</h2>
       <p className={styles.delete_description}>
         Essa ação remove sua conta permanentemente e encerra sua sessão.
@@ -100,6 +100,6 @@ export function DeleteAccountCard({
           {errorMessage}
         </p>
       )}
-    </section>
+    </article>
   );
 }

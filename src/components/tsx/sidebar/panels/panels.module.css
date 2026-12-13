@@ -13,6 +13,7 @@
   padding: 10px;
   font-size: 14px;
   font-weight: 500;
+  padding-bottom: 0;
 }
 
 .sidebar_search_area {
@@ -233,7 +234,6 @@ button.panel_header:hover {
 .settings_footer_group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   flex-shrink: 0;
   width: 100%;
   margin-top: auto;

@@ -57,7 +57,7 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
   }
 
   return (
-    <section aria-label="Nome de exibição" className={styles.name_card}>
+    <article aria-label="Nome de exibição">
       <h2 className={styles.name_heading}>Nome de exibição</h2>
       <p className={styles.name_description}>
         Escolha como seu nome aparece no perfil e no menu.
@@ -89,6 +89,6 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
           {errorMessage}
         </p>
       )}
-    </section>
+    </article>
   );
 }

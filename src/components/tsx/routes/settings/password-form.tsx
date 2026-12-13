@@ -72,7 +72,7 @@ export function PasswordFormCard({
   }
 
   return (
-    <section aria-label={title} className={styles.password_card}>
+    <article aria-label={title}>
       <h2 className={styles.password_heading}>{title}</h2>
       <p className={styles.password_description}>
         {hasPassword
@@ -123,6 +123,6 @@ export function PasswordFormCard({
           {errorMessage}
         </p>
       )}
-    </section>
+    </article>
   );
 }

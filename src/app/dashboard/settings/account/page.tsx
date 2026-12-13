@@ -30,21 +30,19 @@ export default async function AccountSettingsPage() {
 
   return (
     <main
-      className={styles.settings_container}
+      className={styles.account_main}
       aria-labelledby="account-settings-title"
     >
-      <header>
-        <div>
-          <h1 id="account-settings-title" className={styles.settings_title}>
-            Minha Conta
-          </h1>
-          <p className={styles.settings_subtitle}>
-            Gerencie as preferências visuais da sua conta.
-          </p>
-        </div>
+      <header className={styles.account_header}>
+        <h1 id="account-settings-title" className={styles.account_h1}>
+          Minha Conta
+        </h1>
+        <p className={styles.account_p}>
+          Gerencie as preferências visuais da sua conta.
+        </p>
       </header>
       <section
-        className={styles.settings_section}
+        className={styles.account_section}
         aria-label="Personalização do perfil"
       >
         <NameFormCard initialName={user.name} onSave={updateUserName} />

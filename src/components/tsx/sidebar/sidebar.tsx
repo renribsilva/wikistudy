@@ -95,7 +95,7 @@ function AppSidebar() {
           className={styles.sidebar_brand_link}
           onClick={handleLogoClick}
         >
-          WikiStudy
+          <span className={styles.sidebar_brand_link_wiki}>Wiki</span>Study
         </Link>
 
         <button
