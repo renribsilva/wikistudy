@@ -3,9 +3,10 @@
 export const STALE_CREATING_MS = 2 * 60 * 1000;
 
 // Tempo máximo de cada requisição ao MediaWiki.
-// 90 segundos permitem absorver a latência adicional de cold start de
-// instâncias gratuitas no Render.
-export const MW_REQUEST_TIMEOUT_MS = 90000;
+// Deve ficar bem abaixo do `maxDuration` das rotas (60 s): assim uma chamada
+// travada falha com erro tratado em vez de a função ser encerrada pela
+// plataforma, o que deixaria o estado da criação ambíguo.
+export const MW_REQUEST_TIMEOUT_MS = 20_000;
 
 // Tempo de validade do lease de criação de conta no PostgreSQL.
 export const CREATION_LOCK_TTL_MS = 180_000;

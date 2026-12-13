@@ -44,7 +44,7 @@ export async function acquireDistributedCreationLock(
     async (tx) => {
       const existingRows = await tx
         .select({
-          id: mediawikiAccountCreationLocks.id,
+          userId: mediawikiAccountCreationLocks.userId,
           fencingToken: mediawikiAccountCreationLocks.fencingToken,
           isExpired: sql<boolean>`${mediawikiAccountCreationLocks.expiresAt} <= clock_timestamp()`,
         })
@@ -79,7 +79,7 @@ export async function acquireDistributedCreationLock(
           })
           .where(eq(mediawikiAccountCreationLocks.userId, userId))
           .returning({
-            id: mediawikiAccountCreationLocks.id,
+            userId: mediawikiAccountCreationLocks.userId,
             expiresAtMs: EXPIRES_AT_MS_EXPR,
           });
 
@@ -113,7 +113,7 @@ export async function acquireDistributedCreationLock(
           target: mediawikiAccountCreationLocks.userId,
         })
         .returning({
-          id: mediawikiAccountCreationLocks.id,
+          userId: mediawikiAccountCreationLocks.userId,
           expiresAtMs: EXPIRES_AT_MS_EXPR,
         });
 

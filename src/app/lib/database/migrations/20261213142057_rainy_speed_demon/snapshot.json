@@ -1,0 +1,90 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a0d48c9e-8f6d-4ac3-b670-c9bcf209e955",
+  "prevIds": [
+    "f19c5f10-9718-4f11-9158-3ad79e64c3a2"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "mediawiki_account_creation_locks"
+      ],
+      "writes": [
+        "s|uq|public.mediawiki_account_creation_locks.mediawiki_account_creation_locks_user_id_key",
+        "n|uq|public.mediawiki_account_creation_locks.mediawiki_account_creation_locks_user_id_key",
+        "e|uq|public.mediawiki_account_creation_locks.mediawiki_account_creation_locks_user_id_key",
+        "n|con|public.mediawiki_account_creation_locks.mediawiki_account_creation_locks_user_id_key",
+        "n|rel|public.mediawiki_account_creation_locks_user_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_account_creation_locks",
+        "n|sch|public",
+        "e|col|public.mediawiki_account_creation_locks.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.mediawiki_account_creation_locks.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mediawiki_account_creation_locks",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.mediawiki_account_creation_locks.id",
+        "n|col|public.mediawiki_account_creation_locks.id",
+        "e|col|public.mediawiki_account_creation_locks.id"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_account_creation_locks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "mediawiki_account_creation_locks"
+      ],
+      "writes": [
+        "s|pk|public.mediawiki_account_creation_locks"
+      ],
+      "reads": [
+        "n|tbl|public.mediawiki_account_creation_locks",
+        "n|sch|public",
+        "n|col|public.mediawiki_account_creation_locks.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.mediawiki_account_creation_locks.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mediawiki_account_creation_locks\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"mediawiki_account_creation_locks\",\"mediawiki_account_creation_locks_user_id_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"mediawiki_account_creation_locks\",\"mediawiki_account_creation_locks_pkey\"]",
+      "set": {
+        "columns": [
+          "user_id"
+        ]
+      }
+    }
+  ]
+}

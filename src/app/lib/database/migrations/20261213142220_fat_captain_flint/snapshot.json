@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "10480a21-2c1f-4a49-9c96-0055c8098617",
+  "prevIds": [
+    "a0d48c9e-8f6d-4ac3-b670-c9bcf209e955"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "password_reset_tokens",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.password_reset_tokens.id",
+        "n|col|public.password_reset_tokens.id",
+        "e|col|public.password_reset_tokens.id"
+      ],
+      "reads": [
+        "n|tbl|public.password_reset_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "password_reset_tokens"
+      ],
+      "writes": [
+        "s|pk|public.password_reset_tokens"
+      ],
+      "reads": [
+        "n|tbl|public.password_reset_tokens",
+        "n|sch|public",
+        "n|col|public.password_reset_tokens.user_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.password_reset_tokens.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"password_reset_tokens\",\"id\"]"
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"password_reset_tokens\",\"password_reset_tokens_pkey\"]",
+      "set": {
+        "columns": [
+          "user_id"
+        ]
+      }
+    }
+  ]
+}

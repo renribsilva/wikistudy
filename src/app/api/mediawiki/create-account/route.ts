@@ -11,6 +11,10 @@ import {
 } from "@/app/lib/rate-limit/rate-limit";
 import { validateRequestOrigin } from "./helpers";
 
+// Limite de execução da função na Vercel. O fluxo faz várias chamadas ao
+// MediaWiki em sequência; sem isto, vale o padrão do plano.
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   try {
     const originError = validateRequestOrigin(req);

@@ -386,31 +386,25 @@ export async function requestPasswordReset(
       const tokenHash = hashResetToken(rawToken);
       const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
 
-      const [existingToken] = await db
-        .select({
-          id: passwordResetTokens.id,
+      // Um token por usuário: grava ou substitui de forma atômica, para que
+      // duas solicitações simultâneas não criem linhas duplicadas.
+      await db
+        .insert(passwordResetTokens)
+        .values({
+          userId: user.id,
+          tokenHash,
+          expiresAt,
+          createdAt: new Date(),
         })
-        .from(passwordResetTokens)
-        .where(eq(passwordResetTokens.userId, user.id))
-        .limit(1);
-
-      if (existingToken) {
-        await db
-          .update(passwordResetTokens)
-          .set({
+        .onConflictDoUpdate({
+          target: passwordResetTokens.userId,
+          set: {
             tokenHash,
             expiresAt,
             usedAt: null,
             createdAt: new Date(),
-          })
-          .where(eq(passwordResetTokens.userId, user.id));
-      } else {
-        await db.insert(passwordResetTokens).values({
-          userId: user.id,
-          tokenHash,
-          expiresAt,
+          },
         });
-      }
 
       const recipientEmail = decryptEmail(user.emailEncrypted);
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -464,11 +458,9 @@ export async function resetPassword(
   const now = new Date();
 
   try {
-    const tokens = await db
-      .select({
-        id: passwordResetTokens.id,
-        userId: passwordResetTokens.userId,
-      })
+    // Consulta barata antes do bcrypt, para não gastar CPU com links inválidos.
+    const [resetToken] = await db
+      .select({ userId: passwordResetTokens.userId })
       .from(passwordResetTokens)
       .where(
         and(
@@ -476,9 +468,9 @@ export async function resetPassword(
           isNull(passwordResetTokens.usedAt),
           gt(passwordResetTokens.expiresAt, now),
         ),
-      );
+      )
+      .limit(1);
 
-    const resetToken = tokens[0];
     if (!resetToken) {
       return {
         message: "Link de redefinição inválido ou expirado.",
@@ -487,23 +479,44 @@ export async function resetPassword(
 
     const hashedPassword = await bcrypt.hash(validatedFields.data.password, 10);
 
-    await db
-      .update(users)
-      .set({
-        password: hashedPassword,
-        // Invalida todas as sessões abertas: quem redefine a senha pode
-        // estar justamente recuperando uma conta comprometida.
-        sessionVersion: sql`${users.sessionVersion} + 1`,
-        // O link chegou pelo e-mail cadastrado: isso também confirma o
-        // e-mail (mantém a data original se já estava confirmado).
-        emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`,
-      })
-      .where(eq(users.id, resetToken.userId));
+    // Consome o token e troca a senha na mesma transação: só uma requisição
+    // consegue usar o link, mesmo se duas chegarem ao mesmo tempo.
+    const consumed = await db.transaction(async (tx) => {
+      const [claimed] = await tx
+        .update(passwordResetTokens)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(passwordResetTokens.tokenHash, tokenHash),
+            isNull(passwordResetTokens.usedAt),
+            gt(passwordResetTokens.expiresAt, now),
+          ),
+        )
+        .returning({ userId: passwordResetTokens.userId });
 
-    await db
-      .update(passwordResetTokens)
-      .set({ usedAt: now })
-      .where(eq(passwordResetTokens.id, resetToken.id));
+      if (!claimed) return false;
+
+      await tx
+        .update(users)
+        .set({
+          password: hashedPassword,
+          // Invalida todas as sessões abertas: quem redefine a senha pode
+          // estar justamente recuperando uma conta comprometida.
+          sessionVersion: sql`${users.sessionVersion} + 1`,
+          // O link chegou pelo e-mail cadastrado: isso também confirma o
+          // e-mail (mantém a data original se já estava confirmado).
+          emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`,
+        })
+        .where(eq(users.id, claimed.userId));
+
+      return true;
+    });
+
+    if (!consumed) {
+      return {
+        message: "Link de redefinição inválido ou expirado.",
+      };
+    }
   } catch {
     return {
       message: "Não foi possível redefinir a senha.",

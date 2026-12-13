@@ -140,13 +140,11 @@ export const users = pgTable("users", {
  *   (`onDelete: "cascade"`).
  */
 export const passwordResetTokens = pgTable("password_reset_tokens", {
-  /** Identificador único do registro de token (`UUID PRIMARY KEY`). */
-  id: uuid("id").defaultRandom().primaryKey(),
-
-  /** Referência ao usuário (`users.id`) dono da solicitação de redefinição;
-   * remove em cascata se o usuário for excluído. */
+  /** Chave primária e referência ao usuário (`users.id`) dono da solicitação
+   * de redefinição (no máximo um token por usuário); remove em cascata se
+   * o usuário for excluído. */
   userId: uuid("user_id")
-    .notNull()
+    .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
 
   /** Hash único do token de recuperação enviado ao e-mail do usuário. */
@@ -298,14 +296,11 @@ export const mediawikiAccountPending = pgTable("mediawiki_account_pending", {
 export const mediawikiAccountCreationLocks = pgTable(
   "mediawiki_account_creation_locks",
   {
-    /** Identificador único do lock (`UUID PRIMARY KEY`). */
-    id: uuid("id").defaultRandom().primaryKey(),
-
-    /** Referência única ao usuário (`users.id`) dono do lock; remove em
-     * cascata ao excluir o usuário. */
+    /** Chave primária e referência ao usuário (`users.id`) dono do lock
+     * (no máximo um lock por usuário); remove em cascata ao excluir o
+     * usuário. */
     userId: uuid("user_id")
-      .notNull()
-      .unique()
+      .primaryKey()
       .references(() => users.id, { onDelete: "cascade" }),
 
     /** Identificador aleatório da sessão dona do lease atual. */
