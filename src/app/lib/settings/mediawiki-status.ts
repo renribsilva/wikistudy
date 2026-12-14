@@ -19,7 +19,7 @@ const ROLE_META: Record<
     label: "Usuário padrão",
     code: "user",
     description:
-      "O usuário padrão que não possui uma conta MediaWiki vinculada tem acesso às publicações públicas do WikiStudy, mas não pode criar conteúdos públicos ou privados. Para criar e editar no WikiStudy, é necessário vincular uma conta no MediaWiki, um software de gerenciamento de edição dedicado ao WikiStudy.",
+      "O usuário padrão, sem conta MediaWiki vinculada, pode ler postagens públicas do WikiStudy, mas não pode criar nem editar conteúdos. Para criar e editar, vincule uma conta no MediaWiki, o sistema usado pelo WikiStudy para gerenciar edições.",
   },
   colab: {
     label: "Editor do WikiStudy",

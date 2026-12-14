@@ -96,7 +96,7 @@ export default function SettingsPanel({
             <div className={styles.settings_list_icon}>
               <Code width="20px" height="20px" />
             </div>
-            <div>Seja um colaborador</div>
+            <div>Seja um editor no WikiStudy</div>
           </Link>
         )}
       </nav>

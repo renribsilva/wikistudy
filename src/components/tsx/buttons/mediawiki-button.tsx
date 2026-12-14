@@ -65,7 +65,7 @@ function resolveFriendlyError(
       return "A origem da solicitação não foi autorizada. Atualize a página e tente novamente.";
 
     case "EMAIL_NOT_VERIFIED":
-      return "Confirme seu e-mail antes de se tornar colaborador.";
+      return "Confirme seu e-mail antes de obter permissão para criar e editar conteúdos no WikiStudy.";
 
     case "UNAUTHENTICATED":
       return "Sua sessão expirou. Entre novamente.";

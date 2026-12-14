@@ -32,7 +32,7 @@ export default async function AccountSettingsPage() {
     <div className={styles.account_container}>
       <header className={styles.account_header}>
         <h1 id="account-settings-title" className={styles.account_h1}>
-          Minha Conta WikiStudy
+          Conta WikiStudy
         </h1>
         <p className={styles.account_p}>
           Gerencie as preferências da sua conta.
