@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       type: "website",
-      url: SITE_URL,
+      url: "./",
       siteName: "WikiStudy",
       images: [
         {
