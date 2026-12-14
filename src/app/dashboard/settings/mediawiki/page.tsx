@@ -11,7 +11,7 @@ export default async function ColabPage({
   const data = await getMediawikiPageData(email);
 
   return (
-    <main className={styles.mediawiki_main}>
+    <div className={styles.mediawiki_main}>
       <header className={styles.mediawiki_header}>
         <h1 className={styles.mediawiki_h1}>Conta MediaWiki</h1>
         <p className={styles.mediawiki_p}>
@@ -23,6 +23,6 @@ export default async function ColabPage({
       <section className={styles.mediawiki_section}>
         <MediawikiSectionContent data={data} />
       </section>
-    </main>
+    </div>
   );
 }

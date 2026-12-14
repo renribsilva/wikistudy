@@ -257,3 +257,16 @@ body {
   min-width: 340px;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* --- MOVIMENTO REDUZIDO --- */
+/* Para quem desativa animações no sistema: transições ficam instantâneas.
+   O spinner de carregamento (animation) é mantido, pois indica progresso. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

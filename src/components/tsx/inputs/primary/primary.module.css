@@ -4,9 +4,9 @@
 
 .primary_input {
   width: 100%;
-  height: 38px;
-  padding: 0 0.75rem;
-  border-radius: 8px;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-button);
   background-color: var(--background-primary);
   color: var(--text-primary);

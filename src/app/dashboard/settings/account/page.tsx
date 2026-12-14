@@ -29,7 +29,7 @@ export default async function AccountSettingsPage() {
   const initialFace = user.avatarFace ?? DEFAULT_AVATAR_FACE;
 
   return (
-    <main className={styles.account_main}>
+    <div className={styles.account_main}>
       <header className={styles.account_header}>
         <h1 id="account-settings-title" className={styles.account_h1}>
           Minha Conta
@@ -54,6 +54,6 @@ export default async function AccountSettingsPage() {
           onDelete={deleteAccount}
         />
       </section>
-    </main>
+    </div>
   );
 }

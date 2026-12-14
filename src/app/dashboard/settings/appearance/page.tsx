@@ -24,7 +24,7 @@ export default async function AccountAppearancePage() {
   const initialTheme = preferences?.theme ?? null;
 
   return (
-    <main className={styles.appearance_main}>
+    <div className={styles.appearance_main}>
       <header className={styles.appearance_header}>
         <h1 id="account-appearance-title" className={styles.appearance_h1}>
           Aparência
@@ -40,6 +40,6 @@ export default async function AccountAppearancePage() {
           onSave={updateUserTheme}
         />
       </section>
-    </main>
+    </div>
   );
 }

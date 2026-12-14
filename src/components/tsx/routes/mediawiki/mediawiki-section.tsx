@@ -38,8 +38,6 @@ export function MediawikiSectionContent({
         </p>
       </article>
 
-      <hr className={styles.mediawiki_divider} />
-
       <article className={styles.mediawiki_article}>
         <div className={styles.mediawiki_status_row}>
           <h2 className={styles.mediawiki_article_title}>Status da conta</h2>
@@ -64,8 +62,6 @@ export function MediawikiSectionContent({
           </div>
         )}
       </article>
-
-      <hr className={styles.mediawiki_divider} />
 
       <article className={styles.mediawiki_article}>
         {data.emailFeedback && (
@@ -110,8 +106,6 @@ export function MediawikiSectionContent({
 
       {data.hasAccount && data.mwUsername && (
         <>
-          <hr className={styles.mediawiki_divider} />
-
           <article className={styles.mediawiki_article}>
             <div className={styles.mediawiki_status_row}>
               <h2 className={styles.mediawiki_article_title}>

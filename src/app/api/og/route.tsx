@@ -1,7 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
-
 const palette = {
   bg: "#0d0d0d",
   surface: "#141414",
