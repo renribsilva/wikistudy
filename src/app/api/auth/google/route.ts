@@ -1,8 +1,13 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  DEFAULT_LOGIN_REDIRECT,
+  getSafeCallbackUrl,
+} from "@/app/lib/auth/safe-redirect";
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const OAUTH_STATE_COOKIE = "google_oauth_state";
+const OAUTH_CALLBACK_COOKIE = "google_oauth_callback";
 const STATE_MAX_AGE_SECONDS = 60 * 10; // 10 minutos
 
 /**
@@ -44,6 +49,24 @@ export async function GET(req: NextRequest) {
     maxAge: STATE_MAX_AGE_SECONDS,
     path: "/",
   });
+
+  // Destino pós-login (mesma validação do login por senha). Guardado em cookie
+  // porque o fluxo sai do site e volta pelo callback.
+  const callbackUrl = getSafeCallbackUrl(
+    req.nextUrl.searchParams.get("callbackUrl"),
+  );
+
+  if (callbackUrl !== DEFAULT_LOGIN_REDIRECT) {
+    res.cookies.set(OAUTH_CALLBACK_COOKIE, callbackUrl, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: STATE_MAX_AGE_SECONDS,
+      path: "/",
+    });
+  } else {
+    res.cookies.delete(OAUTH_CALLBACK_COOKIE);
+  }
 
   return res;
 }

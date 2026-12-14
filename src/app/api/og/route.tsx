@@ -32,6 +32,7 @@ export async function GET() {
           position: "relative",
         }}
       >
+        {/* Faixa lateral sólida (sem degradê) */}
         <div
           style={{
             position: "absolute",
@@ -58,10 +59,15 @@ export async function GET() {
             }}
           />
           <div
-            style={{ display: "flex", flex: 1, backgroundColor: palette.blue }}
+            style={{
+              display: "flex",
+              flex: 1,
+              backgroundColor: palette.blue,
+            }}
           />
         </div>
 
+        {/* Topo */}
         <div
           style={{
             display: "flex",
@@ -72,31 +78,7 @@ export async function GET() {
             paddingBottom: "22px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div
-              style={{
-                display: "flex",
-                width: "10px",
-                height: "10px",
-                backgroundColor: palette.orange,
-              }}
-            />
-            <div
-              style={{
-                display: "flex",
-                width: "10px",
-                height: "10px",
-                backgroundColor: palette.purple,
-              }}
-            />
-            <div
-              style={{
-                display: "flex",
-                width: "10px",
-                height: "10px",
-                backgroundColor: palette.green,
-              }}
-            />
+          <div style={{ display: "flex", alignItems: "center" }}>
             <span
               style={{
                 fontSize: 15,
@@ -104,7 +86,6 @@ export async function GET() {
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
                 fontWeight: 700,
-                marginLeft: "6px",
               }}
             >
               WikiStudy / Estudo &amp; Cronograma
@@ -128,6 +109,7 @@ export async function GET() {
           </div>
         </div>
 
+        {/* Conteúdo principal */}
         <div
           style={{
             display: "flex",
@@ -320,6 +302,7 @@ export async function GET() {
           </div>
         </div>
 
+        {/* Rodapé */}
         <div
           style={{
             display: "flex",
@@ -330,17 +313,30 @@ export async function GET() {
             paddingTop: "20px",
           }}
         >
-          <span
-            style={{
-              fontSize: 14,
-              color: palette.textMuted,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              fontWeight: 600,
-            }}
-          >
-            wikistudy.vercel.app
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <span
+              style={{
+                fontSize: 14,
+                color: palette.textMuted,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                fontWeight: 600,
+              }}
+            >
+              wikistudy.vercel.app
+            </span>
+
+            <span
+              style={{
+                fontSize: 12,
+                color: palette.textSecondary,
+                letterSpacing: "0.08em",
+                fontWeight: 500,
+              }}
+            >
+              • de estudante para estudante
+            </span>
+          </div>
 
           <span
             style={{

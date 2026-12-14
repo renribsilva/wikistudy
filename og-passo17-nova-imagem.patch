@@ -1,0 +1,713 @@
+diff --git a/src/app/api/og/og-card.tsx b/src/app/api/og/og-card.tsx
+new file mode 100644
+index 0000000..416203a
+--- /dev/null
++++ b/src/app/api/og/og-card.tsx
+@@ -0,0 +1,266 @@
++/**
++ * Cartão da imagem Open Graph (1200x630).
++ *
++ * A identidade repete a marca do cabeçalho da sidebar: "Wiki" em negrito na cor
++ * de destaque e "Study" em peso leve na cor secundária (Plus Jakarta Sans).
++ *
++ * As cores espelham os tokens de `src/app/globals.css` (`--color-*-<tema>`).
++ * Como a imagem é gerada no servidor e não lê CSS, os valores ficam duplicados
++ * aqui: se um tema mudar em `globals.css`, atualize também `OG_THEMES`.
++ */
++
++export const OG_WIDTH = 1200;
++export const OG_HEIGHT = 630;
++
++export interface OgTheme {
++  label: string;
++  background: string;
++  surface: string;
++  text: string;
++  textSecondary: string;
++  border: string;
++  accent: string;
++  link: string;
++}
++
++export const OG_THEMES = {
++  dark: {
++    label: "Escuro",
++    background: "#232323",
++    surface: "#2c2c2c",
++    text: "#fafafa",
++    textSecondary: "#a2a2a9",
++    border: "#30302f",
++    accent: "#f97316",
++    link: "#7db8f0",
++  },
++  light: {
++    label: "Claro",
++    background: "#fbfbfb",
++    surface: "#ffffff",
++    text: "#19191a",
++    textSecondary: "#68686e",
++    border: "rgba(225, 225, 225, 0.67)",
++    accent: "#3284eb",
++    link: "#2563a6",
++  },
++  tokyonight: {
++    label: "Tokyo Night",
++    background: "#16161e",
++    surface: "#1a1b26",
++    text: "#c0caf5",
++    textSecondary: "#7982a9",
++    border: "#292e42",
++    accent: "#7aa2f7",
++    link: "#7dcfff",
++  },
++  cafeteria: {
++    label: "Cafeteria",
++    background: "#f7f3eb",
++    surface: "#e8dccb",
++    text: "#3e3028",
++    textSecondary: "#806b5b",
++    border: "rgba(178, 138, 101, 0.35)",
++    accent: "#596333",
++    link: "#496b70",
++  },
++  savana: {
++    label: "Savana",
++    background: "#16120e",
++    surface: "#211a14",
++    text: "#f4e8d1",
++    textSecondary: "#b89f7d",
++    border: "#3b2d21",
++    accent: "#e09f3e",
++    link: "#8bbcaf",
++  },
++  terracota: {
++    label: "Terracota",
++    background: "#f7efe6",
++    surface: "#ede0d1",
++    text: "#231914",
++    textSecondary: "#6e5649",
++    border: "#dfd0c0",
++    accent: "#c84b31",
++    link: "#527b80",
++  },
++} as const satisfies Record<string, OgTheme>;
++
++export type OgThemeName = keyof typeof OG_THEMES;
++
++export const DEFAULT_OG_THEME: OgThemeName = "dark";
++
++export function isOgThemeName(value: unknown): value is OgThemeName {
++  return typeof value === "string" && Object.hasOwn(OG_THEMES, value);
++}
++
++/** Textos fixos do cartão (também usados para pedir só os glifos necessários da fonte). */
++export const OG_TEXT = {
++  wiki: "Wiki",
++  study: "Study",
++  headlineTop: "De estudante",
++  headlineBottomPlain: "para",
++  headlineBottomAccent: "estudante.",
++  subline: "Estudo, organização e cronograma com vídeos gratuitos do YouTube.",
++  domain: "wikistudy.vercel.app",
++} as const;
++
++/** Converte `#rrggbb` em `rgba(...)` para gradientes translúcidos. */
++function withAlpha(hex: string, alpha: number): string {
++  const value = hex.replace("#", "");
++  const r = parseInt(value.slice(0, 2), 16);
++  const g = parseInt(value.slice(2, 4), 16);
++  const b = parseInt(value.slice(4, 6), 16);
++  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
++}
++
++export function OgCard({ themeName }: { themeName: OgThemeName }) {
++  const t: OgTheme = OG_THEMES[themeName];
++  const themeNames = Object.keys(OG_THEMES) as OgThemeName[];
++
++  return (
++    <div
++      style={{
++        width: OG_WIDTH,
++        height: OG_HEIGHT,
++        boxSizing: "border-box",
++        display: "flex",
++        flexDirection: "column",
++        backgroundColor: t.background,
++        color: t.text,
++        fontFamily: "Plus Jakarta Sans",
++      }}
++    >
++      {/* Faixa sólida na cor de destaque do tema */}
++      <div
++        style={{
++          display: "flex",
++          width: "100%",
++          height: 18,
++          backgroundColor: t.accent,
++        }}
++      />
++
++      <div
++        style={{
++          display: "flex",
++          flexDirection: "column",
++          justifyContent: "space-between",
++          flex: 1,
++          padding: "48px 80px 52px",
++        }}
++      >
++        {/* Marca, igual à do cabeçalho da sidebar */}
++        <div style={{ display: "flex", alignItems: "baseline", fontSize: 52 }}>
++          <span
++            style={{ color: t.accent, fontWeight: 700, letterSpacing: "-0.02em" }}
++          >
++            {OG_TEXT.wiki}
++          </span>
++          <span
++            style={{
++              color: t.textSecondary,
++              fontWeight: 300,
++              letterSpacing: "-0.02em",
++            }}
++          >
++            {OG_TEXT.study}
++          </span>
++        </div>
++
++        {/* Mensagem */}
++        <div style={{ display: "flex", flexDirection: "column" }}>
++          <div
++            style={{
++              display: "flex",
++              flexDirection: "column",
++              fontSize: 112,
++              fontWeight: 700,
++              lineHeight: 1.02,
++              letterSpacing: "-0.04em",
++              color: t.text,
++            }}
++          >
++            <div style={{ display: "flex" }}>{OG_TEXT.headlineTop}</div>
++            <div style={{ display: "flex" }}>
++              <span style={{ marginRight: 28 }}>
++                {OG_TEXT.headlineBottomPlain}
++              </span>
++              <span style={{ color: t.accent }}>
++                {OG_TEXT.headlineBottomAccent}
++              </span>
++            </div>
++          </div>
++          <div
++            style={{
++              display: "flex",
++              marginTop: 28,
++              fontSize: 28,
++              fontWeight: 300,
++              color: t.textSecondary,
++            }}
++          >
++            {OG_TEXT.subline}
++          </div>
++        </div>
++
++        {/* Rodapé: domínio e temas do app (o atual com anel de destaque) */}
++        <div
++          style={{
++            display: "flex",
++            alignItems: "center",
++            justifyContent: "space-between",
++            paddingTop: 24,
++            borderTop: `2px solid ${t.border}`,
++          }}
++        >
++          <div
++            style={{
++              display: "flex",
++              fontSize: 24,
++              fontWeight: 700,
++              color: t.textSecondary,
++            }}
++          >
++            {OG_TEXT.domain}
++          </div>
++
++          <div style={{ display: "flex", alignItems: "center" }}>
++            {themeNames.map((name) => {
++              const sw = OG_THEMES[name];
++              const active = name === themeName;
++              return (
++                <div
++                  key={name}
++                  style={{
++                    display: "flex",
++                    alignItems: "center",
++                    justifyContent: "center",
++                    width: 44,
++                    height: 44,
++                    marginLeft: 12,
++                    borderRadius: 999,
++                    backgroundColor: sw.background,
++                    border: `3px solid ${
++                      active ? t.accent : withAlpha(t.textSecondary, 0.45)
++                    }`,
++                  }}
++                >
++                  <div
++                    style={{
++                      display: "flex",
++                      width: 16,
++                      height: 16,
++                      borderRadius: 999,
++                      backgroundColor: sw.accent,
++                    }}
++                  />
++                </div>
++              );
++            })}
++          </div>
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/app/api/og/route.tsx b/src/app/api/og/route.tsx
+index bdbcb14..8b75062 100644
+--- a/src/app/api/og/route.tsx
++++ b/src/app/api/og/route.tsx
+@@ -1,371 +1,79 @@
+ import { ImageResponse } from "next/og";
++import type { NextRequest } from "next/server";
++import {
++  DEFAULT_OG_THEME,
++  OG_HEIGHT,
++  OG_TEXT,
++  OG_WIDTH,
++  OgCard,
++  isOgThemeName,
++} from "./og-card";
+ 
+-export const runtime = "edge";
++const FONT_FAMILY = "Plus Jakarta Sans";
++const FONT_WEIGHTS = [300, 700] as const;
+ 
+-const palette = {
+-  bg: "#0d0d0d",
+-  surface: "#141414",
+-  border: "#262626",
+-  badgeBg: "#1f140d",
+-  badgeBorder: "#7c2d12",
+-  textPrimary: "#fafafa",
+-  textSecondary: "#a3a3a3",
+-  textMuted: "#737373",
+-  orange: "#f97316",
+-  purple: "#8b5cf6",
+-  blue: "#3284eb",
+-  green: "#22c55e",
+-  pink: "#db2777",
+-};
++/** Glifos usados no cartão (pedimos só eles ao Google Fonts para baixar pouco). */
++const FONT_GLYPHS = Array.from(
++  new Set(Object.values(OG_TEXT).join("") + "ÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç"),
++).join("");
+ 
+-export async function GET() {
++/** Baixa um peso da fonte (TTF) do Google Fonts; devolve `null` se falhar. */
++async function loadFont(weight: number): Promise<ArrayBuffer | null> {
+   try {
+-    return new ImageResponse(
+-      <div
+-        style={{
+-          height: "100%",
+-          width: "100%",
+-          display: "flex",
+-          flexDirection: "column",
+-          justifyContent: "space-between",
+-          backgroundColor: palette.bg,
+-          fontFamily: "sans-serif",
+-          padding: "64px 76px",
+-          position: "relative",
+-        }}
+-      >
+-        <div
+-          style={{
+-            position: "absolute",
+-            top: 0,
+-            left: 0,
+-            width: "10px",
+-            height: "100%",
+-            display: "flex",
+-            flexDirection: "column",
+-          }}
+-        >
+-          <div
+-            style={{
+-              display: "flex",
+-              flex: 1,
+-              backgroundColor: palette.orange,
+-            }}
+-          />
+-          <div
+-            style={{
+-              display: "flex",
+-              flex: 1,
+-              backgroundColor: palette.purple,
+-            }}
+-          />
+-          <div
+-            style={{ display: "flex", flex: 1, backgroundColor: palette.blue }}
+-          />
+-        </div>
+-
+-        <div
+-          style={{
+-            display: "flex",
+-            justifyContent: "space-between",
+-            alignItems: "center",
+-            width: "100%",
+-            borderBottom: `1px solid ${palette.border}`,
+-            paddingBottom: "22px",
+-          }}
+-        >
+-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+-            <div
+-              style={{
+-                display: "flex",
+-                width: "10px",
+-                height: "10px",
+-                backgroundColor: palette.orange,
+-              }}
+-            />
+-            <div
+-              style={{
+-                display: "flex",
+-                width: "10px",
+-                height: "10px",
+-                backgroundColor: palette.purple,
+-              }}
+-            />
+-            <div
+-              style={{
+-                display: "flex",
+-                width: "10px",
+-                height: "10px",
+-                backgroundColor: palette.green,
+-              }}
+-            />
+-            <span
+-              style={{
+-                fontSize: 15,
+-                color: palette.textSecondary,
+-                letterSpacing: "0.22em",
+-                textTransform: "uppercase",
+-                fontWeight: 700,
+-                marginLeft: "6px",
+-              }}
+-            >
+-              WikiStudy / Estudo &amp; Cronograma
+-            </span>
+-          </div>
+-
+-          <div
+-            style={{
+-              display: "flex",
+-              fontSize: 13,
+-              color: palette.orange,
+-              backgroundColor: palette.badgeBg,
+-              border: `1px solid ${palette.badgeBorder}`,
+-              padding: "6px 12px",
+-              letterSpacing: "0.18em",
+-              textTransform: "uppercase",
+-              fontWeight: 800,
+-            }}
+-          >
+-            Vídeos Grátis • YouTube
+-          </div>
+-        </div>
+-
+-        <div
+-          style={{
+-            display: "flex",
+-            flexDirection: "row",
+-            alignItems: "center",
+-            justifyContent: "space-between",
+-            gap: "48px",
+-            width: "100%",
+-          }}
+-        >
+-          <div
+-            style={{
+-              display: "flex",
+-              flexDirection: "column",
+-              justifyContent: "center",
+-              flex: 1,
+-            }}
+-          >
+-            <div
+-              style={{
+-                display: "flex",
+-                alignItems: "center",
+-                gap: "12px",
+-                marginBottom: "16px",
+-              }}
+-            >
+-              <div
+-                style={{
+-                  display: "flex",
+-                  width: "36px",
+-                  height: "3px",
+-                  backgroundColor: palette.purple,
+-                }}
+-              />
+-              <span
+-                style={{
+-                  fontSize: 14,
+-                  color: palette.purple,
+-                  letterSpacing: "0.18em",
+-                  textTransform: "uppercase",
+-                  fontWeight: 800,
+-                }}
+-              >
+-                Wiki • Rotina &amp; Links de Aulas
+-              </span>
+-            </div>
+-
+-            <h1
+-              style={{
+-                fontSize: 66,
+-                fontWeight: 900,
+-                color: palette.textPrimary,
+-                margin: "0 0 14px 0",
+-                letterSpacing: "-0.035em",
+-                lineHeight: 1.05,
+-              }}
+-            >
+-              wikistudy
+-            </h1>
+-
+-            <p
+-              style={{
+-                fontSize: 22,
+-                color: palette.textSecondary,
+-                margin: 0,
+-                lineHeight: 1.4,
+-                maxWidth: "560px",
+-              }}
+-            >
+-              Seu mapa de aulas abertas do YouTube, organização por tema e
+-              cronograma sem perder o ritmo.
+-            </p>
+-          </div>
++    const cssUrl =
++      `https://fonts.googleapis.com/css2?family=${FONT_FAMILY.replace(/ /g, "+")}` +
++      `:wght@${weight}&text=${encodeURIComponent(FONT_GLYPHS)}`;
++    const css = await (await fetch(cssUrl)).text();
++    const match = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/);
++    if (!match) return null;
++    const res = await fetch(match[1]);
++    return res.ok ? await res.arrayBuffer() : null;
++  } catch {
++    return null;
++  }
++}
+ 
+-          <div
+-            style={{
+-              display: "flex",
+-              flexDirection: "column",
+-              gap: "12px",
+-              width: "250px",
+-              flexShrink: 0,
+-            }}
+-          >
+-            <div
+-              style={{
+-                display: "flex",
+-                flexDirection: "column",
+-                border: `1px solid ${palette.border}`,
+-                backgroundColor: palette.surface,
+-                padding: "14px 16px",
+-                gap: "6px",
+-              }}
+-            >
+-              <span
+-                style={{
+-                  fontSize: 12,
+-                  color: palette.blue,
+-                  letterSpacing: "0.16em",
+-                  textTransform: "uppercase",
+-                  fontWeight: 800,
+-                }}
+-              >
+-                01 / Acervo
+-              </span>
+-              <span
+-                style={{
+-                  fontSize: 17,
+-                  color: palette.textPrimary,
+-                  fontWeight: 700,
+-                }}
+-              >
+-                Links de Vídeos no YouTube
+-              </span>
+-            </div>
++/** Fontes carregadas uma vez por instância; se falhar, usa a fonte padrão. */
++let fontsPromise: Promise<
++  { name: string; data: ArrayBuffer; weight: 300 | 700; style: "normal" }[]
++> | null = null;
+ 
+-            <div
+-              style={{
+-                display: "flex",
+-                flexDirection: "column",
+-                border: `1px solid ${palette.border}`,
+-                backgroundColor: palette.surface,
+-                padding: "14px 16px",
+-                gap: "6px",
+-              }}
+-            >
+-              <span
+-                style={{
+-                  fontSize: 12,
+-                  color: palette.pink,
+-                  letterSpacing: "0.16em",
+-                  textTransform: "uppercase",
+-                  fontWeight: 800,
+-                }}
+-              >
+-                02 / Planejamento
+-              </span>
+-              <span
+-                style={{
+-                  fontSize: 17,
+-                  color: palette.textPrimary,
+-                  fontWeight: 700,
+-                }}
+-              >
+-                Organização &amp; Cronograma
+-              </span>
+-            </div>
++function getFonts() {
++  fontsPromise ??= Promise.all(
++    FONT_WEIGHTS.map(async (weight) => {
++      const data = await loadFont(weight);
++      return data
++        ? { name: FONT_FAMILY, data, weight, style: "normal" as const }
++        : null;
++    }),
++  ).then((fonts) => fonts.filter((font) => font !== null));
++  return fontsPromise;
++}
+ 
+-            <div style={{ display: "flex", gap: "6px", marginTop: "2px" }}>
+-              <div
+-                style={{
+-                  display: "flex",
+-                  flex: 1,
+-                  height: "6px",
+-                  backgroundColor: palette.orange,
+-                }}
+-              />
+-              <div
+-                style={{
+-                  display: "flex",
+-                  flex: 1,
+-                  height: "6px",
+-                  backgroundColor: palette.purple,
+-                }}
+-              />
+-              <div
+-                style={{
+-                  display: "flex",
+-                  flex: 1,
+-                  height: "6px",
+-                  backgroundColor: palette.blue,
+-                }}
+-              />
+-              <div
+-                style={{
+-                  display: "flex",
+-                  flex: 1,
+-                  height: "6px",
+-                  backgroundColor: palette.green,
+-                }}
+-              />
+-              <div
+-                style={{
+-                  display: "flex",
+-                  flex: 1,
+-                  height: "6px",
+-                  backgroundColor: palette.pink,
+-                }}
+-              />
+-            </div>
+-          </div>
+-        </div>
++/**
++ * Imagem Open Graph do WikiStudy.
++ *
++ * `?theme=` aceita: dark (padrão), light, tokyonight, cafeteria, savana e
++ * terracota. Valores desconhecidos usam o tema padrão.
++ */
++export async function GET(req: NextRequest) {
++  const requested = req.nextUrl.searchParams.get("theme");
++  const themeName = isOgThemeName(requested) ? requested : DEFAULT_OG_THEME;
+ 
+-        <div
+-          style={{
+-            display: "flex",
+-            justifyContent: "space-between",
+-            alignItems: "center",
+-            width: "100%",
+-            borderTop: `1px solid ${palette.border}`,
+-            paddingTop: "20px",
+-          }}
+-        >
+-          <span
+-            style={{
+-              fontSize: 14,
+-              color: palette.textMuted,
+-              letterSpacing: "0.14em",
+-              textTransform: "uppercase",
+-              fontWeight: 600,
+-            }}
+-          >
+-            wikistudy.vercel.app
+-          </span>
++  try {
++    const fonts = await getFonts();
+ 
+-          <span
+-            style={{
+-              fontSize: 13,
+-              color: palette.green,
+-              letterSpacing: "0.16em",
+-              textTransform: "uppercase",
+-              fontWeight: 700,
+-            }}
+-          >
+-            Estudo • Organização • Cronograma
+-          </span>
+-        </div>
+-      </div>,
+-      {
+-        width: 1200,
+-        height: 630,
++    return new ImageResponse(<OgCard themeName={themeName} />, {
++      width: OG_WIDTH,
++      height: OG_HEIGHT,
++      fonts,
++      headers: {
++        "Cache-Control":
++          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+       },
+-    );
+-  } catch (error: unknown) {
+-    const message = error instanceof Error ? error.message : "Unknown error";
+-    return new Response(`Failed to generate the image: ${message}`, {
+-      status: 500,
+     });
++  } catch (error: unknown) {
++    console.error("[og] falha ao gerar a imagem", error);
++    return new Response("Falha ao gerar a imagem.", { status: 500 });
+   }
+ }

@@ -8,10 +8,12 @@ import {
 import { db } from "@/app/lib/database/db";
 import { users } from "@/app/lib/database/schema";
 import { createSession } from "@/app/lib/session/session-cryto";
+import { getSafeCallbackUrl } from "@/app/lib/auth/safe-redirect";
 
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
 const OAUTH_STATE_COOKIE = "google_oauth_state";
+const OAUTH_CALLBACK_COOKIE = "google_oauth_callback";
 
 interface GoogleTokenResponse {
   access_token?: string;
@@ -28,6 +30,7 @@ function redirectToLogin(origin: string, errorCode: string): NextResponse {
   loginUrl.searchParams.set("error", errorCode);
   const res = NextResponse.redirect(loginUrl);
   res.cookies.delete(OAUTH_STATE_COOKIE);
+  res.cookies.delete(OAUTH_CALLBACK_COOKIE);
   return res;
 }
 
@@ -159,9 +162,13 @@ export async function GET(req: NextRequest) {
 
     await createSession(String(sessionUser.id), sessionUser.sessionVersion);
 
-    const dashboardUrl = new URL("/dashboard", origin);
-    const res = NextResponse.redirect(dashboardUrl);
+    // Revalida o destino guardado antes de usá-lo (o cookie vem do cliente)
+    const destination = getSafeCallbackUrl(
+      req.cookies.get(OAUTH_CALLBACK_COOKIE)?.value,
+    );
+    const res = NextResponse.redirect(new URL(destination, origin));
     res.cookies.delete(OAUTH_STATE_COOKIE);
+    res.cookies.delete(OAUTH_CALLBACK_COOKIE);
     return res;
   } catch (err) {
     console.error("[google-oauth-callback]", err);

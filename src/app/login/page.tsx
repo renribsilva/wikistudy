@@ -26,6 +26,10 @@ function LoginContent() {
   const [state, action, pending] = useActionState(login, undefined);
   const searchParams = useSearchParams();
   const oauthError = searchParams.get("error");
+  const callbackUrl = searchParams.get("callbackUrl");
+  const googleHref = callbackUrl
+    ? `/api/auth/google?callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/api/auth/google";
   const oauthErrorMessage = oauthError
     ? (OAUTH_ERROR_MESSAGES[oauthError] ??
       "Não foi possível entrar com o Google.")
@@ -42,13 +46,18 @@ function LoginContent() {
           </p>
         )}
 
-        <GoogleSignInButton />
+        <GoogleSignInButton href={googleHref} />
 
         <div className={styles.oauth_divider}>
           <span>ou</span>
         </div>
 
         <form action={action} className={styles.login_form}>
+          <input
+            type="hidden"
+            name="callbackUrl"
+            value={callbackUrl ?? ""}
+          />
           <div className={styles.field_group}>
             <label htmlFor="email" className={styles.field_label}>
               E-mail

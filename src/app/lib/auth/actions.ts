@@ -22,6 +22,7 @@ import {
   resetRateLimit,
 } from "../rate-limit/rate-limit";
 import { getClientIp } from "../rate-limit/client-ip";
+import { getSafeCallbackUrl } from "./safe-redirect";
 
 /** Limites do login por janela de 15 minutos. */
 const LOGIN_WINDOW_SECONDS = 15 * 60;
@@ -224,6 +225,8 @@ export async function login(
   const email = validatedFields.data.email;
   const emailBlindIndex = createEmailBlindIndex(email);
   const password = validatedFields.data.password;
+  // Destino pós-login: só caminhos internos sob /dashboard (ver safe-redirect)
+  const callbackUrl = getSafeCallbackUrl(formData.get("callbackUrl"));
 
   // 1.1 Limite de tentativas, antes de consultar o banco ou rodar o bcrypt.
   // Vale para qualquer e-mail digitado, exista ele ou não, para a resposta
@@ -305,8 +308,8 @@ export async function login(
     };
   }
 
-  // 5. Redireciona para o dashboard após criar a sessão com sucesso
-  redirect("/dashboard");
+  // 5. Redireciona para o destino original (ou /dashboard) após o login
+  redirect(callbackUrl);
 }
 
 /**
