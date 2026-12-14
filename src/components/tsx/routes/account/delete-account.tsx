@@ -49,7 +49,7 @@ export function DeleteAccountCard({
       </div>
 
       {!confirming ? (
-        <div className={styles.delete_article_footer_right}>
+        <div className={styles.delete_article_footer}>
           {errorMessage && (
             <p role="alert" className={styles.delete_error}>
               {errorMessage}
@@ -86,13 +86,11 @@ export function DeleteAccountCard({
           </div>
 
           <div className={styles.delete_article_footer_between}>
-            {/* <div> */}
-            {/*   {errorMessage && ( */}
-            {/*     <p role="alert" className={styles.delete_error}> */}
-            {/*       {errorMessage} */}
-            {/*     </p> */}
-            {/*   )} */}
-            {/* </div> */}
+            {errorMessage && (
+              <p role="alert" className={styles.delete_error}>
+                {errorMessage}
+              </p>
+            )}
             <div className={styles.delete_article_footer_between_buttons}>
               <button
                 type="button"

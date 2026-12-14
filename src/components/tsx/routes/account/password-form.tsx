@@ -118,19 +118,19 @@ export function PasswordFormCard({
         </form>
       </div>
 
-      <div className={styles.password_article_footer}>
-        {savedMessage && (
-          <p role="status" className={styles.password_status}>
-            {savedMessage}
-          </p>
-        )}
-
-        {errorMessage && (
-          <p role="alert" className={styles.password_error}>
-            {errorMessage}
-          </p>
-        )}
-
+      <div className={styles.password_article_footer_between}>
+        <div>
+          {savedMessage && (
+            <p role="status" className={styles.password_status}>
+              {savedMessage}
+            </p>
+          )}
+          {errorMessage && (
+            <p role="alert" className={styles.password_error}>
+              {errorMessage}
+            </p>
+          )}
+        </div>
         <PrimaryButton type="submit" form={formId} disabled={saving}>
           {saving ? <ButtonSpinner /> : ""}
           {saving ? "Salvando..." : title}

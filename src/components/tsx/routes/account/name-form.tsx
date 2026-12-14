@@ -83,8 +83,7 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
           />
         </form>
       </div>
-
-      <div className={styles.name_article_footer}>
+      <div className={styles.name_article_footer_between}>
         {savedMessage ? (
           <p role="status" className={styles.name_article_status}>
             {savedMessage}
