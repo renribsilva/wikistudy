@@ -96,12 +96,6 @@
   min-height: 40px;
 }
 
-@media (max-width: 800px) {
-  .page_article_footer {
-    flex-wrap: wrap;
-  }
-}
-
 .page_article_footer_start {
   justify-content: flex-start;
 }

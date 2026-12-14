@@ -86,13 +86,13 @@ export function DeleteAccountCard({
           </div>
 
           <div className={styles.delete_article_footer_between}>
-            <div>
-              {errorMessage && (
-                <p role="alert" className={styles.delete_error}>
-                  {errorMessage}
-                </p>
-              )}
-            </div>
+            {/* <div> */}
+            {/*   {errorMessage && ( */}
+            {/*     <p role="alert" className={styles.delete_error}> */}
+            {/*       {errorMessage} */}
+            {/*     </p> */}
+            {/*   )} */}
+            {/* </div> */}
             <div className={styles.delete_article_footer_between_buttons}>
               <button
                 type="button"
