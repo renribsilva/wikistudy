@@ -11,8 +11,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const SITE_URL =
+const rawUrl =
   process.env.NEXT_PUBLIC_APP_URL || "https://wikistudy.vercel.app";
+const SITE_URL = rawUrl.replace(/^http:\/\//i, "https://");
 
 const OG_IMAGE_URL = `${SITE_URL}/api/og`;
 
