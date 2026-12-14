@@ -24,10 +24,7 @@ export default async function AccountAppearancePage() {
   const initialTheme = preferences?.theme ?? null;
 
   return (
-    <main
-      className={styles.appearance_main}
-      aria-labelledby="account-appearance-title"
-    >
+    <main className={styles.appearance_main}>
       <header className={styles.appearance_header}>
         <h1 id="account-appearance-title" className={styles.appearance_h1}>
           Aparência

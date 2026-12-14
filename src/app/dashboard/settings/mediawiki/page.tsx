@@ -20,7 +20,6 @@ export default async function ColabPage({
           o mesmo software usado pela Wikipédia.
         </p>
       </header>
-
       <section className={styles.mediawiki_section}>
         <MediawikiSectionContent data={data} />
       </section>

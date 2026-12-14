@@ -29,10 +29,7 @@ export default async function AccountSettingsPage() {
   const initialFace = user.avatarFace ?? DEFAULT_AVATAR_FACE;
 
   return (
-    <main
-      className={styles.account_main}
-      aria-labelledby="account-settings-title"
-    >
+    <main className={styles.account_main}>
       <header className={styles.account_header}>
         <h1 id="account-settings-title" className={styles.account_h1}>
           Minha Conta
@@ -41,10 +38,7 @@ export default async function AccountSettingsPage() {
           Gerencie as preferências visuais da sua conta.
         </p>
       </header>
-      <section
-        className={styles.account_section}
-        aria-label="Personalização do perfil"
-      >
+      <section className={styles.account_section}>
         <NameFormCard initialName={user.name} onSave={updateUserName} />
         <PasswordFormCard
           hasPassword={user.hasPassword}
