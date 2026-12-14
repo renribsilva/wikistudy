@@ -94,6 +94,7 @@
   font-size: 0.875rem;
   color: var(--text-secondary);
   min-height: 40px;
+  flex-wrap: wrap;
 }
 
 .page_article_footer_start {

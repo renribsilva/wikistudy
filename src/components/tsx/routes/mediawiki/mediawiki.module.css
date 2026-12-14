@@ -28,12 +28,28 @@
   composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
 }
 
-.mediawiki_article_footer {
-  composes: page_article_footer from "../../../../app/dashboard/dashboard.module.css";
+.mediawiki_article_footer_between {
+  composes: page_article_footer page_article_footer_between from "../../../../app/dashboard/dashboard.module.css";
 }
 
-.mediawiki_article_footer_left {
+.mediawiki_article_footer_between > :last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.mediawiki_article_footer_start {
   composes: page_article_footer page_article_footer_start from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.mediawiki_status {
+  margin: 0;
+  color: var(--success);
+}
+
+.mediawiki_error {
+  margin: 0;
+  color: var(--error);
 }
 
 /* Ativa: verde suave */

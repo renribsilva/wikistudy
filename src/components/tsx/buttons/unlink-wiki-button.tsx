@@ -7,18 +7,30 @@ import { DisconnectResult } from "@/app/lib/mediawiki/manage-account/classes-typ
 import ButtonSpinner from "../snacks/button-spiner";
 import PrimaryButton from "./primary/primary-button";
 
+export type DisconnectWikiFeedback = {
+  type: "success" | "error";
+  message: string;
+};
+
 type DisconnectWikiAccountButtonProps = {
   mwUsername?: string | null;
   isLinked: boolean;
   canReactivate?: boolean;
+  isSyncing?: boolean;
+  onStartAction?: () => void;
+  onFeedbackAction?: (feedback: DisconnectWikiFeedback) => void;
+};
+
+type LinkErrorPayload = {
+  ok?: false;
+  error?: string;
+  code?: string;
+  retryAfterSeconds?: number;
 };
 
 type UnlinkResponse =
   | (Extract<DisconnectResult, { ok: true }> & { message?: string })
-  | {
-      ok: false;
-      error: string;
-    };
+  | LinkErrorPayload;
 
 type ReactivateResponse =
   | {
@@ -27,22 +39,94 @@ type ReactivateResponse =
       mwUsername?: string;
       message?: string;
     }
-  | {
-      ok: false;
-      error?: string;
-    };
+  | LinkErrorPayload;
+
+function formatRetryWait(seconds?: number): string | null {
+  if (
+    typeof seconds !== "number" ||
+    !Number.isFinite(seconds) ||
+    seconds <= 0
+  ) {
+    return null;
+  }
+  if (seconds <= 60) {
+    return "1 minuto";
+  }
+  return `${Math.ceil(seconds / 60)} minutos`;
+}
+
+function parseRetryAfterSeconds(
+  res: Response,
+  payload?: LinkErrorPayload | null,
+): number | undefined {
+  if (
+    typeof payload?.retryAfterSeconds === "number" &&
+    Number.isFinite(payload.retryAfterSeconds) &&
+    payload.retryAfterSeconds > 0
+  ) {
+    return payload.retryAfterSeconds;
+  }
+
+  const headerValue = res.headers.get("Retry-After")?.trim();
+  if (!headerValue) return undefined;
+
+  const asNumber = Number(headerValue);
+  if (Number.isFinite(asNumber) && asNumber > 0) {
+    return asNumber;
+  }
+
+  return undefined;
+}
+
+function resolveLinkErrorMessage(params: {
+  res: Response;
+  payload?: LinkErrorPayload | null;
+  fallbackMessage: string;
+}): string {
+  const { res, payload, fallbackMessage } = params;
+  const code = typeof payload?.code === "string" ? payload.code.trim() : "";
+  const isRateLimited =
+    res.status === 429 ||
+    code === "TOO_MANY_ATTEMPTS" ||
+    code === "RATE_LIMIT_EXCEEDED";
+
+  if (isRateLimited) {
+    const retrySeconds = parseRetryAfterSeconds(res, payload);
+    const waitText = formatRetryWait(retrySeconds);
+    return waitText
+      ? `Limite de tentativas atingido. Aguarde ${waitText} antes de tentar novamente.`
+      : "Limite de tentativas atingido. Aguarde alguns instantes antes de tentar novamente.";
+  }
+
+  if (typeof payload?.error === "string" && payload.error.trim().length > 0) {
+    return payload.error.trim();
+  }
+
+  return fallbackMessage;
+}
 
 export function DisconnectWikiAccountButton({
   mwUsername,
   isLinked,
   canReactivate = false,
+  isSyncing = false,
+  onStartAction,
+  onFeedbackAction,
 }: DisconnectWikiAccountButtonProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [activeAction, setActiveAction] = useState<
     "reactivate" | "disconnect" | null
   >(null);
+  const [prevIsSyncing, setPrevIsSyncing] = useState(isSyncing);
   const [error, setError] = useState<string | null>(null);
+
+  if (prevIsSyncing !== isSyncing) {
+    setPrevIsSyncing(isSyncing);
+    if (!isSyncing) {
+      setActiveAction(null);
+    }
+  }
 
   const normalizedUsername = mwUsername?.trim() || null;
 
@@ -50,13 +134,31 @@ export function DisconnectWikiAccountButton({
     return null;
   }
 
-  const busy = isPending || activeAction !== null;
+  const busy = isPending || activeAction !== null || isSyncing;
+
+  function reportError(message: string) {
+    setActiveAction(null);
+    if (onFeedbackAction) {
+      onFeedbackAction({ type: "error", message });
+    } else {
+      setError(message);
+    }
+  }
+
+  function reportSuccess(message: string) {
+    if (onFeedbackAction) {
+      onFeedbackAction({ type: "success", message });
+    } else {
+      setActiveAction(null);
+    }
+  }
 
   async function handleReactivate() {
     if (busy) return;
 
     setActiveAction("reactivate");
     setError(null);
+    onStartAction?.();
 
     try {
       const res = await fetch("/api/mediawiki/reactivate-account", {
@@ -69,26 +171,38 @@ export function DisconnectWikiAccountButton({
         .catch(() => null)) as ReactivateResponse | null;
 
       if (!res.ok || !data) {
-        setError("Não foi possível reativar a conta de edição.");
+        reportError(
+          resolveLinkErrorMessage({
+            res,
+            payload: data && data.ok === false ? data : null,
+            fallbackMessage: "Não foi possível reativar a conta de edição.",
+          }),
+        );
         return;
       }
 
       if (data.ok === false) {
-        setError(
-          typeof data.error === "string" && data.error.trim().length > 0
-            ? data.error.trim()
-            : "Não foi possível reativar a conta de edição.",
+        reportError(
+          resolveLinkErrorMessage({
+            res,
+            payload: data,
+            fallbackMessage: "Não foi possível reativar a conta de edição.",
+          }),
         );
         return;
       }
+
+      reportSuccess(
+        typeof data.message === "string" && data.message.trim().length > 0
+          ? data.message.trim()
+          : "Vínculo com a conta MediaWiki reativado.",
+      );
 
       startTransition(() => {
         router.refresh();
       });
     } catch {
-      setError("Falha de comunicação ao reativar a conta de edição.");
-    } finally {
-      setActiveAction(null);
+      reportError("Falha de comunicação ao reativar a conta de edição.");
     }
   }
 
@@ -97,6 +211,7 @@ export function DisconnectWikiAccountButton({
 
     setActiveAction("disconnect");
     setError(null);
+    onStartAction?.();
 
     try {
       const res = await fetch("/api/mediawiki/unlink-account", {
@@ -109,31 +224,45 @@ export function DisconnectWikiAccountButton({
         .catch(() => null)) as UnlinkResponse | null;
 
       if (!res.ok || !data) {
-        setError("Não foi possível desvincular a conta de edição.");
+        reportError(
+          resolveLinkErrorMessage({
+            res,
+            payload: data && data.ok === false ? data : null,
+            fallbackMessage: "Não foi possível desvincular a conta de edição.",
+          }),
+        );
         return;
       }
 
       if (data.ok === false) {
-        setError(
-          typeof data.error === "string" && data.error.trim().length > 0
-            ? data.error.trim()
-            : "Não foi possível desvincular a conta de edição.",
+        reportError(
+          resolveLinkErrorMessage({
+            res,
+            payload: data,
+            fallbackMessage: "Não foi possível desvincular a conta de edição.",
+          }),
         );
         return;
       }
+
+      reportSuccess(
+        typeof data.message === "string" && data.message.trim().length > 0
+          ? data.message.trim()
+          : "Conta MediaWiki desvinculada.",
+      );
 
       startTransition(() => {
         router.refresh();
       });
     } catch {
-      setError("Falha de comunicação ao desvincular a conta de edição.");
-    } finally {
-      setActiveAction(null);
+      reportError("Falha de comunicação ao desvincular a conta de edição.");
     }
   }
 
-  const isReactivating = activeAction === "reactivate";
-  const isDisconnecting = activeAction === "disconnect";
+  const isReactivating =
+    activeAction === "reactivate" || (isSyncing && !isLinked);
+  const isDisconnecting =
+    activeAction === "disconnect" || (isSyncing && isLinked);
 
   return (
     <div className={styles.unlink_wrapper}>
@@ -170,7 +299,7 @@ export function DisconnectWikiAccountButton({
         )}
       </div>
 
-      {error && (
+      {!onFeedbackAction && error && (
         <div className={styles.mediawiki_feedback_stack}>
           <p role="alert" className={styles.unlink_error}>
             {error}

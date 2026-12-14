@@ -93,7 +93,7 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
             {errorMessage}
           </p>
         ) : (
-          <p>Use no máximo 32 caracteres.</p>
+          <p className={styles.name_article_p}>Use no máximo 32 caracteres.</p>
         )}
 
         <PrimaryButton type="submit" form={formId} disabled={saving}>

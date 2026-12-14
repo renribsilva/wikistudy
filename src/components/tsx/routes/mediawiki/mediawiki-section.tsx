@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
 import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
 import { CreateWikiAccountButton } from "@/components/tsx/buttons/mediawiki-button";
@@ -25,10 +25,37 @@ interface MediawikiSectionContentProps {
   };
 }
 
+type FeedbackState = {
+  type: "success" | "error";
+  message: string;
+} | null;
+
 export function MediawikiSectionContent({
   data,
 }: MediawikiSectionContentProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authFeedback, setAuthFeedback] = useState<FeedbackState>(null);
+  const [linkFeedback, setLinkFeedback] = useState<FeedbackState>(null);
+  const [pendingLinkFeedback, setPendingLinkFeedback] =
+    useState<FeedbackState>(null);
+  const [isUpdatingLink, setIsUpdatingLink] = useState(false);
+  const prevIsLinkedRef = useRef<boolean>(data.isLinked);
+
+  useEffect(() => {
+    if (!isUpdatingLink) {
+      prevIsLinkedRef.current = data.isLinked;
+      return;
+    }
+
+    if (data.isLinked !== prevIsLinkedRef.current) {
+      prevIsLinkedRef.current = data.isLinked;
+      if (pendingLinkFeedback) {
+        setLinkFeedback(pendingLinkFeedback);
+        setPendingLinkFeedback(null);
+      }
+      setIsUpdatingLink(false);
+    }
+  }, [data, isUpdatingLink, pendingLinkFeedback]);
 
   return (
     <>
@@ -64,7 +91,7 @@ export function MediawikiSectionContent({
             <CopyAccountId value={data.mwUsername} />
           </div>
         )}
-        <div className={styles.mediawiki_article_footer_left}>
+        <div className={styles.mediawiki_article_footer_start}>
           Usado para interagir com a MediaWiki.
         </div>
       </article>
@@ -94,10 +121,44 @@ export function MediawikiSectionContent({
                   : "Crie e autentique sua conta para habilitar a edição de páginas no WikiStudy."}
               </p>
             </div>
-            <div className={styles.mediawiki_article_footer}>
+            <div className={styles.mediawiki_article_footer_between}>
+              {authFeedback ? (
+                <p
+                  role={authFeedback.type === "error" ? "alert" : "status"}
+                  className={
+                    authFeedback.type === "error"
+                      ? styles.mediawiki_error
+                      : styles.mediawiki_status
+                  }
+                >
+                  {authFeedback.message}
+                </p>
+              ) : (
+                <span />
+              )}
+
               <CreateWikiAccountButton
                 initialMwUsername={data.hasAccount ? data.mwUsername : null}
-                onAuthenticated={() => setIsAuthenticated(true)}
+                onStartAction={() => {
+                  setIsAuthenticated(false);
+                  setAuthFeedback(null);
+                }}
+                onAuthenticated={(message) => {
+                  setIsAuthenticated(true);
+                  setAuthFeedback({
+                    type: "success",
+                    message:
+                      message?.trim() ||
+                      "Conta MediaWiki autenticada e vinculada.",
+                  });
+                }}
+                onError={(message) => {
+                  setIsAuthenticated(false);
+                  setAuthFeedback({
+                    type: "error",
+                    message,
+                  });
+                }}
               />
             </div>
           </>
@@ -113,10 +174,12 @@ export function MediawikiSectionContent({
               <h2 className={styles.mediawiki_article_title_h2}>
                 Gerenciar vínculo
               </h2>
-              <StatusBadge
-                text={data.isLinked ? "Vinculada" : "Desvinculada"}
-                color={data.isLinked ? "green" : "gray"}
-              />
+              {!isUpdatingLink && (
+                <StatusBadge
+                  text={data.isLinked ? "Vinculada" : "Desvinculada"}
+                  color={data.isLinked ? "green" : "gray"}
+                />
+              )}
             </div>
 
             <p className={styles.mediawiki_article_p}>
@@ -138,11 +201,43 @@ export function MediawikiSectionContent({
             </p>
           </div>
 
-          <div className={styles.mediawiki_article_footer}>
+          <div className={styles.mediawiki_article_footer_between}>
+            {linkFeedback ? (
+              <p
+                role={linkFeedback.type === "error" ? "alert" : "status"}
+                className={
+                  linkFeedback.type === "error"
+                    ? styles.mediawiki_error
+                    : styles.mediawiki_status
+                }
+              >
+                {linkFeedback.message}
+              </p>
+            ) : (
+              <span />
+            )}
+
             <DisconnectWikiAccountButton
               mwUsername={data.mwUsername}
               isLinked={data.isLinked}
               canReactivate={data.canReactivate}
+              isSyncing={isUpdatingLink}
+              onStartAction={() => {
+                prevIsLinkedRef.current = data.isLinked;
+                setIsUpdatingLink(true);
+                setLinkFeedback(null);
+                setPendingLinkFeedback(null);
+              }}
+              onFeedbackAction={(feedback) => {
+                if (feedback.type === "error") {
+                  setLinkFeedback(feedback);
+                  setPendingLinkFeedback(null);
+                  setIsUpdatingLink(false);
+                  return;
+                }
+
+                setPendingLinkFeedback(feedback);
+              }}
             />
           </div>
         </article>

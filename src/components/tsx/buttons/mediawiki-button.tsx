@@ -12,7 +12,9 @@ type CreateAccountResponse = FlowResult["body"];
 
 interface CreateWikiAccountButtonProps {
   initialMwUsername?: string | null;
-  onAuthenticated?: () => void;
+  onStartAction?: () => void;
+  onAuthenticated?: (message?: string) => void;
+  onError?: (message: string) => void;
   className?: string;
 }
 
@@ -150,8 +152,10 @@ function getButtonLabel(params: {
 
 export function CreateWikiAccountButton({
   initialMwUsername = null,
+  onStartAction,
   onAuthenticated,
   className,
+  onError,
 }: CreateWikiAccountButtonProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -167,6 +171,14 @@ export function CreateWikiAccountButton({
   if (initialMwUsername !== previousInitialMwUsername) {
     setPreviousInitialMwUsername(initialMwUsername);
     setMwUsername(initialMwUsername ?? null);
+  }
+
+  function reportError(message: string) {
+    if (onError) {
+      onError(message);
+    } else {
+      setErrorMessage(message);
+    }
   }
 
   function clearPhaseTimers() {
@@ -201,6 +213,7 @@ export function CreateWikiAccountButton({
 
     setLoading(true);
     setErrorMessage(null);
+    onStartAction?.();
     startProgressPhases();
 
     try {
@@ -221,7 +234,7 @@ export function CreateWikiAccountButton({
       } catch {
         clearPhaseTimers();
         setPhase("idle");
-        setErrorMessage(
+        reportError(
           `Resposta inesperada do servidor (HTTP ${res.status}). Tente novamente.`,
         );
         return;
@@ -230,7 +243,7 @@ export function CreateWikiAccountButton({
       if (!payload || !res.ok) {
         clearPhaseTimers();
         setPhase("idle");
-        setErrorMessage(
+        reportError(
           resolveFriendlyError(
             res.status,
             payload?.ok === false ? payload.error : undefined,
@@ -243,7 +256,7 @@ export function CreateWikiAccountButton({
       if (payload.ok === false) {
         clearPhaseTimers();
         setPhase("idle");
-        setErrorMessage(
+        reportError(
           resolveFriendlyError(res.status, payload.error, payload.code),
         );
         return;
@@ -258,14 +271,14 @@ export function CreateWikiAccountButton({
       }
 
       if (payload.authenticated) {
-        onAuthenticated?.();
+        onAuthenticated?.(payload.message);
       }
 
       router.refresh();
     } catch {
       clearPhaseTimers();
       setPhase("idle");
-      setErrorMessage(
+      reportError(
         "Falha de rede ao conectar com o servidor. Verifique sua conexão e tente novamente.",
       );
     } finally {
@@ -296,7 +309,7 @@ export function CreateWikiAccountButton({
         </PrimaryButton>
       </div>
 
-      {errorMessage && (
+      {!onError && errorMessage && (
         <div className={styles.mediawiki_feedback_stack}>
           <p role="alert" className={styles.mediawiki_button_status_error}>
             {errorMessage}
