@@ -30,7 +30,7 @@
 /**************CASCA BASE***************/
 /*****************************************/
 
-.page_main {
+.page_container {
   width: 100%;
   max-width: 720px;
 }
@@ -41,7 +41,22 @@
   gap: var(--space-2);
   padding-bottom: var(--space-5);
   margin-bottom: var(--space-6);
-  border-bottom: 1px solid var(--border-button);
+}
+
+.page_section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.page_article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border-button);
+  border-radius: var(--radius-lg);
+  background-color: var(--background-secondary);
 }
 
 .page_h1 {

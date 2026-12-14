@@ -19,19 +19,19 @@ const ROLE_META: Record<
     label: "Usuário padrão",
     code: "user",
     description:
-      "Acesso básico à conta e às preferências do WikiStudy. Vincule uma conta do MediaWiki para se tornar colaborador.",
+      "O usuário padrão que não possui uma conta MediaWiki vinculada tem acesso às publicações públicas do WikiStudy, mas não pode criar conteúdos públicos ou privados. Para criar e editar no WikiStudy, é necessário vincular uma conta no MediaWiki, um software de gerenciamento de edição dedicado ao WikiStudy.",
   },
   colab: {
-    label: "Colaborador",
+    label: "Editor do WikiStudy",
     code: "colab",
     description:
-      "Conta vinculada ao MediaWiki com permissão para editar o conteúdo do WikiStudy.",
+      "A sua conta WikiStudy está vinculada ao MediaWiki, o que permite criar e editar conteúdos na plataforma.",
   },
   admin: {
-    label: "Administrador",
+    label: "Administrador Do WikiStudy",
     code: "admin",
     description:
-      "Acesso administrativo completo ao sistema e às áreas de gestão e colaboração.",
+      "Esse tipo de vínculo da conta WikiStudy à MediaWiki garante acesso administrativo completo ao sistema e às áreas de gestão e colaboração.",
   },
 };
 
@@ -53,18 +53,18 @@ function getWikiAccountStatusDescription(params: {
   const { hasAccount, isLinked, pendingStatus } = params;
 
   if (isLinked) {
-    return "Sua conta MediaWiki está ativa e vinculada para criar e editar artigos.";
+    return "Sua conta MediaWiki está ativa e vinculada para criar e editar artigos no WikiStudy.";
   }
 
   if (hasAccount) {
-    return "Sua conta MediaWiki continua ativa, mas está desvinculada do seu perfil WikiStudy. Reative no gerenciamento de vínculo abaixo para voltar a editar.";
+    return "Sua conta MediaWiki continua ativa, mas está desvinculada do seu perfil. Reative no gerenciamento de vínculo abaixo para voltar a editar no WikiStudy.";
   }
 
   if (pendingStatus === "CREATING" || pendingStatus === "CREATED") {
-    return "Há uma criação de conta em andamento. Clique abaixo para concluir ou recuperar seu acesso.";
+    return "Há uma criação de conta em andamento. Clique abaixo para concluir ou recuperar seu acesso no WikiStudy.";
   }
 
-  return "Nenhuma conta MediaWiki vinculada ao seu perfil. Crie sua conta abaixo para editar artigos.";
+  return "Nenhuma conta MediaWiki vinculada ao seu perfil. Crie sua conta abaixo para editar artigos no WikiStudy.";
 }
 
 export async function getMediawikiPageData(emailParam?: string) {
@@ -72,7 +72,7 @@ export async function getMediawikiPageData(emailParam?: string) {
 
   const emailFeedback =
     emailParam === "ok"
-      ? "E-mail confirmado. Agora você pode se tornar colaborador."
+      ? "E-mail confirmado. Agora você pode se tornar editor no WikiStudy."
       : emailParam === "invalido"
         ? "Link de confirmação inválido ou expirado. Peça um novo abaixo."
         : null;

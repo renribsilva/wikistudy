@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import styles from "./settings.module.css";
+import styles from "./account.module.css";
 import {
   AVATAR_FACES,
   AvatarFaceId,

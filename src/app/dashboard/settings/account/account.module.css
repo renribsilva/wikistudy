@@ -1,5 +1,5 @@
-.account_main {
-  composes: page_main from "../../dashboard.module.css";
+.account_container {
+  composes: page_container from "../../dashboard.module.css";
 }
 
 .account_header {
@@ -16,10 +16,6 @@
 
 .account_section {
   composes: page_section from "../../dashboard.module.css";
-}
-
-.account_section {
-  gap: var(--space-4);
 }
 
 /* Cada seção é um cartão */

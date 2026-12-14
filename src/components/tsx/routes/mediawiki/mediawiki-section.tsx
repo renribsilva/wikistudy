@@ -5,6 +5,7 @@ import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wik
 import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
 import { CreateWikiAccountButton } from "@/components/tsx/buttons/mediawiki-button";
 import { VerifyEmailNotice } from "@/components/tsx/routes/mediawiki/verify-email-notice";
+import { StatusBadge } from "@/components/tsx/snacks/status-badge";
 import styles from "./mediawiki.module.css";
 
 interface MediawikiSectionContentProps {
@@ -32,24 +33,23 @@ export function MediawikiSectionContent({
   return (
     <>
       <article className={styles.mediawiki_article}>
-        <h2 className={styles.mediawiki_article_title}>Nível de acesso</h2>
+        <div className={styles.mediawiki_status_row}>
+          <h2 className={styles.mediawiki_article_title}>Tipo de vínculo</h2>
+          <StatusBadge text={data.roleMeta.label} color="purple" />
+        </div>
+
         <p className={styles.mediawiki_article_text}>
-          <strong>{data.roleMeta.label}:</strong> {data.roleMeta.description}
+          {data.roleMeta.description}
         </p>
       </article>
 
       <article className={styles.mediawiki_article}>
         <div className={styles.mediawiki_status_row}>
           <h2 className={styles.mediawiki_article_title}>Status da conta</h2>
-          <span
-            className={`${styles.mediawiki_status_badge} ${
-              data.hasAccount
-                ? styles.mediawiki_status_active
-                : styles.mediawiki_status_inactive
-            }`}
-          >
-            {data.hasAccount ? "Ativa" : "Inativa"}
-          </span>
+          <StatusBadge
+            text={data.hasAccount ? "Ativa" : "Inativa"}
+            color={data.hasAccount ? "green" : "gray"}
+          />
         </div>
 
         <p className={styles.mediawiki_article_text}>
@@ -78,17 +78,13 @@ export function MediawikiSectionContent({
               </h2>
 
               {isAuthenticated && (
-                <span
-                  className={`${styles.mediawiki_status_badge} ${styles.mediawiki_status_authenticated}`}
-                >
-                  Autenticado
-                </span>
+                <StatusBadge text="Autenticado" color="blue" />
               )}
             </div>
 
             <p className={styles.mediawiki_article_text}>
               {data.hasAccount
-                ? "Autentique sua conta MediaWiki para verificar se está tudo ok para a edição. Essa ação vincula automaticamente a conta WikiStudy na conta MediaWiki."
+                ? "Autentique sua conta MediaWiki para verificar se está tudo ok para a edição. Essa ação vincula automaticamente a conta WikiStudy à conta MediaWiki."
                 : "Crie e autentique sua conta para habilitar a edição de páginas no WikiStudy."}
             </p>
 
@@ -105,40 +101,33 @@ export function MediawikiSectionContent({
       </article>
 
       {data.hasAccount && data.mwUsername && (
-        <>
-          <article className={styles.mediawiki_article}>
-            <div className={styles.mediawiki_status_row}>
-              <h2 className={styles.mediawiki_article_title}>
-                Gerenciar vínculo
-              </h2>
+        <article className={styles.mediawiki_article}>
+          <div className={styles.mediawiki_status_row}>
+            <h2 className={styles.mediawiki_article_title}>
+              Gerenciar vínculo
+            </h2>
 
-              <span
-                className={`${styles.mediawiki_status_badge} ${
-                  data.isLinked
-                    ? styles.mediawiki_status_linked
-                    : styles.mediawiki_status_unlinked
-                }`}
-              >
-                {data.isLinked ? "Vinculada" : "Desvinculada"}
-              </span>
-            </div>
+            <StatusBadge
+              text={data.isLinked ? "Vinculada" : "Desvinculada"}
+              color={data.isLinked ? "green" : "gray"}
+            />
+          </div>
 
-            <p className={styles.mediawiki_article_text}>
-              Desvincular remove apenas a ligação entre o seu perfil WikiStudy e
-              a conta MediaWiki. Isso{" "}
-              <strong>não exclui a sua conta no MediaWiki</strong> nem apaga os
-              artigos ou edições já publicados na wiki.
-            </p>
+          <p className={styles.mediawiki_article_text}>
+            Desvincular remove apenas a ligação entre o seu perfil WikiStudy e a
+            conta MediaWiki. Isso{" "}
+            <strong>não exclui a sua conta no MediaWiki</strong> nem apaga os
+            artigos ou edições já publicados na plataforma.
+          </p>
 
-            <div className={styles.mediawiki_actions}>
-              <DisconnectWikiAccountButton
-                mwUsername={data.mwUsername}
-                isLinked={data.isLinked}
-                canReactivate={data.canReactivate}
-              />
-            </div>
-          </article>
-        </>
+          <div className={styles.mediawiki_actions}>
+            <DisconnectWikiAccountButton
+              mwUsername={data.mwUsername}
+              isLinked={data.isLinked}
+              canReactivate={data.canReactivate}
+            />
+          </div>
+        </article>
       )}
     </>
   );

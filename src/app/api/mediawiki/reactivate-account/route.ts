@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Exige e-mail confirmado antes de liberar a edição na wiki.
+    // Exige e-mail confirmado antes de liberar a edição na plataforma.
     const currentUser = await getUser();
     if (!currentUser.emailVerified) {
       return NextResponse.json(

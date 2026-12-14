@@ -1,5 +1,5 @@
-.appearance_main {
-  composes: page_main from "../../dashboard.module.css";
+.appearance_container {
+  composes: page_container from "../../dashboard.module.css";
 }
 
 .appearance_header {

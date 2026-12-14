@@ -2,7 +2,7 @@
 
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
-import styles from "./settings.module.css";
+import styles from "./account.module.css";
 import PrimaryButton from "../../buttons/primary/primary-button";
 import ButtonSpinner from "../../snacks/button-spiner";
 import { PasswordInput } from "../../inputs/password-input";
@@ -108,14 +108,13 @@ export function PasswordFormCard({
           placeholder="Repita a nova senha"
           disabled={saving}
         />
-        <div>
-          <PrimaryButton type="submit" disabled={saving}>
-            {saving ? <ButtonSpinner /> : ""}
-            {saving ? "Salvando..." : title}
-          </PrimaryButton>
-        </div>
       </form>
-
+      <div>
+        <PrimaryButton type="submit" disabled={saving}>
+          {saving ? <ButtonSpinner /> : ""}
+          {saving ? "Salvando..." : title}
+        </PrimaryButton>
+      </div>
       {savedMessage && <p className={styles.password_status}>{savedMessage}</p>}
 
       {errorMessage && (

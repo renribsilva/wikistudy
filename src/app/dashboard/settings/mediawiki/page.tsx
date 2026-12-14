@@ -11,9 +11,9 @@ export default async function ColabPage({
   const data = await getMediawikiPageData(email);
 
   return (
-    <div className={styles.mediawiki_main}>
+    <div className={styles.mediawiki_container}>
       <header className={styles.mediawiki_header}>
-        <h1 className={styles.mediawiki_h1}>Conta MediaWiki</h1>
+        <h1 className={styles.mediawiki_h1}>Minha Conta MediaWiki</h1>
         <p className={styles.mediawiki_p}>
           Sua conta WikiStudy gerencia seu perfil e login; a conta MediaWiki é
           usada nos bastidores para criar e editar páginas no WikiStudy. Esse é

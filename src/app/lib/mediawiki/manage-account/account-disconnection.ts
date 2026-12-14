@@ -12,7 +12,8 @@ import { DisconnectResult } from "./classes-types";
 
 /**
  * Desativa o acesso de colaborador no WikiStudy mantendo o registro da conta
- * MediaWiki para permitir reativação futura sem criar outro usuário na wiki.
+ * MediaWiki para permitir reativação futura sem criar outro usuário na
+ * plataforma.
  */
 export async function disconnectMediaWikiAccount(
   userId: string,

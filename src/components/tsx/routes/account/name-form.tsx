@@ -2,7 +2,7 @@
 
 import { useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
-import styles from "./settings.module.css";
+import styles from "./account.module.css";
 import PrimaryInput from "../../inputs/primary/primary-input";
 import PrimaryButton from "../../buttons/primary/primary-button";
 import ButtonSpinner from "../../snacks/button-spiner";
@@ -62,7 +62,6 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
       <p className={styles.name_description}>
         Escolha como seu nome aparece no perfil e no menu.
       </p>
-
       <form onSubmit={handleSubmit} className={styles.name_form}>
         <PrimaryInput
           id="display-name-input"

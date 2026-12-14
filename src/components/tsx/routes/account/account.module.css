@@ -1,3 +1,60 @@
+/********************************************/
+/*****************NAME FORM******************/
+/********************************************/
+
+.name_heading {
+  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_description {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_status {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--success);
+}
+
+.name_error {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
+}
+
+.name_form {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/********************************************/
+/****************PASSWORD FORM **************/
+/********************************************/
+
+.password_heading {
+  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.password_description {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.password_form {
+  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.password_status {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--success);
+}
+
+.password_error {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
+}
+
 /************************************************/
 /*****************FACE SELECTOR******************/
 /************************************************/
@@ -63,34 +120,6 @@
   .face_grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-
-/********************************************/
-/*****************NAME FORM******************/
-/********************************************/
-
-.name_heading {
-  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
-}
-
-.name_description {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
-}
-
-.name_status {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
-  color: var(--success);
-}
-
-.name_error {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
-  color: var(--error);
-}
-
-.name_form {
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
 }
 
 /*************************************************/
@@ -164,30 +193,4 @@
 
 .delete_secondary_button:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
-}
-
-/********************************************/
-/****************PASSWORD FORM **************/
-/********************************************/
-
-.password_heading {
-  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
-}
-
-.password_description {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
-}
-
-.password_form {
-  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
-}
-
-.password_status {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
-  color: var(--success);
-}
-
-.password_error {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
-  color: var(--error);
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import styles from "./mediawiki.module.css";
 import { CreateWikiAccountButton } from "../../buttons/mediawiki-button";
+import { StatusBadge } from "@/components/tsx/snacks/status-badge"; // ajuste o caminho se necessário
 
 interface WikiAuthCardSectionProps {
   hasAccount: boolean;
@@ -25,13 +26,7 @@ export function WikiAuthCardSection({
           Acesso e autenticação
         </span>
 
-        {isAuthenticated && (
-          <span
-            className={`${styles.mediawiki_status_badge} ${styles.mediawiki_status_authenticated}`}
-          >
-            Autenticado
-          </span>
-        )}
+        {isAuthenticated && <StatusBadge text="Autenticado" color="blue" />}
       </div>
 
       <p className={styles.mediawiki_section_text}>
