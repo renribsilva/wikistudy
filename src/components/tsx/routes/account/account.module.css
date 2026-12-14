@@ -2,47 +2,88 @@
 /*****************NAME FORM******************/
 /********************************************/
 
-.name_heading {
+.name_article {
+  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_article_header {
+  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_article_title {
+  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_article_title_h2 {
   composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
-.name_description {
+.name_article_p {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
-.name_status {
+.name_article_body {
+  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.name_article_status {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
   color: var(--success);
 }
 
-.name_error {
+.name_article_error {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
   color: var(--error);
 }
 
+.name_article_footer {
+  composes: page_article_footer page_article_footer_between from "../../../../app/dashboard/dashboard.module.css";
+}
+
 .name_form {
   display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: calc(100% - 40%);
 }
 
 /********************************************/
 /****************PASSWORD FORM **************/
 /********************************************/
 
-.password_heading {
+.password_article {
+  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.password_article_header {
+  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.password_article_title {
+  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.password_article_title_h2 {
   composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
-.password_description {
+.password_article_p {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
+.password_article_body {
+  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.password_article_footer {
+  composes: page_article_footer page_article_footer_right from "../../../../app/dashboard/dashboard.module.css";
+}
+
 .password_form {
-  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
+  width: calc(100% - 40%);
 }
 
 .password_status {
@@ -59,12 +100,30 @@
 /*****************FACE SELECTOR******************/
 /************************************************/
 
-.face_heading {
+.face_article {
+  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.face_article_header {
+  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.face_article_title {
+  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.face_article_title_h2 {
   composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
-.face_description {
+.face_article_p {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.face_article_body {
+  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+  display: block;
+  box-sizing: border-box;
 }
 
 .face_error {
@@ -126,24 +185,52 @@
 /*****************DELETE ACCOUNT******************/
 /*************************************************/
 
-.delete_heading {
+.delete_article {
+  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_header {
+  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_title {
+  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_title_h2 {
   composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
   color: var(--error);
 }
 
-.delete_description {
+.delete_article_p {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_body {
+  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+  flex-direction: column;
+}
+
+.delete_article_footer_right {
+  composes: page_article_footer page_article_footer_right from "../../../../app/dashboard/dashboard.module.css";
+  background-color: color-mix(in srgb, var(--error) 14%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+}
+
+.delete_article_footer_between {
+  composes: page_article_footer page_article_footer_between from "../../../../app/dashboard/dashboard.module.css";
+  background-color: color-mix(in srgb, var(--error) 14%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+}
+
+.delete_article_footer_between_buttons {
+  display: flex;
+  gap: 10px;
 }
 
 .delete_error {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
   color: var(--error);
-}
-
-.delete_actions {
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
 }
 
 .delete_danger_button {

@@ -6,13 +6,14 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/app/lib/database/db";
-import { users } from "@/app/lib/database/schema";
+import { mediawikiAccounts, users } from "@/app/lib/database/schema";
 import { SESSION_COOKIE_NAME } from "@/app/lib/session/session-cryto";
 import {
   checkRateLimit,
   formatRetryAfter,
 } from "@/app/lib/rate-limit/rate-limit";
 import { getUser } from "../authorization/dal";
+import { mergeAndDeleteMediaWikiAccount } from "../mediawiki/manage-account/wikistudy-merge";
 
 /** Texto que contas sem senha (Google) precisam digitar para confirmar. */
 const CONFIRMATION_WORD = "excluir";
@@ -24,18 +25,20 @@ type Result = { ok: boolean; error?: string };
 /**
  * Exclui a conta do usuário autenticado.
  *
- * Exige confirmação, para que uma sessão roubada ou esquecida não apague
- * tudo com um clique:
+ * Exige confirmação:
  * - conta com senha: a senha atual;
  * - conta sem senha (Google): a palavra "excluir".
  *
- * Quem decide o tipo de confirmação é o banco, não o cliente. Limite de
- * 5 tentativas por 15 minutos por usuário.
+ * Se houver uma conta MediaWiki vinculada, ela será mesclada na conta
+ * institucional e excluída antes da exclusão local.
+ *
+ * Limite de 5 tentativas por 15 minutos por usuário.
  */
 export async function deleteAccount(input: {
   confirmation: string;
 }): Promise<Result> {
   const currentUser = await getUser();
+
   if (!currentUser?.id) {
     return { ok: false, error: "Não autenticado." };
   }
@@ -50,6 +53,7 @@ export async function deleteAccount(input: {
     max: 5,
     windowSeconds: 15 * 60,
   });
+
   if (!limit.allowed) {
     return {
       ok: false,
@@ -71,6 +75,7 @@ export async function deleteAccount(input: {
     const matches =
       confirmation.length > 0 &&
       (await bcrypt.compare(confirmation, row.password));
+
     if (!matches) {
       return { ok: false, error: "Senha incorreta." };
     }
@@ -81,6 +86,57 @@ export async function deleteAccount(input: {
     };
   }
 
+  // Consulta a conta MediaWiki somente após validar a confirmação.
+  const [mediaWikiAccount] = await db
+    .select({
+      mwUsername: mediawikiAccounts.mwUsername,
+    })
+    .from(mediawikiAccounts)
+    .where(eq(mediawikiAccounts.userId, currentUser.id))
+    .limit(1);
+
+  // A conta externa precisa ser mesclada e excluída antes da conta WikiStudy.
+  if (mediaWikiAccount) {
+    type MergeResult = Awaited<
+      ReturnType<typeof mergeAndDeleteMediaWikiAccount>
+    >;
+    let mergeResult: MergeResult;
+
+    try {
+      mergeResult = await mergeAndDeleteMediaWikiAccount(
+        mediaWikiAccount.mwUsername,
+      );
+    } catch (error) {
+      console.error("[DeleteAccount] Erro inesperado no WikiStudyMerge:", {
+        userId: currentUser.id,
+        mwUsername: mediaWikiAccount.mwUsername,
+        error,
+      });
+
+      return {
+        ok: false,
+        error:
+          "Não foi possível concluir a operação na MediaWiki. Sua conta WikiStudy foi mantida.",
+      };
+    }
+
+    if (mergeResult.ok === false) {
+      console.error("[DeleteAccount] Falha no WikiStudyMerge:", {
+        userId: currentUser.id,
+        mwUsername: mediaWikiAccount.mwUsername,
+        code: mergeResult.code,
+        error: mergeResult.error,
+      });
+
+      return {
+        ok: false,
+        error:
+          "Não foi possível mesclar e excluir sua conta MediaWiki. Sua conta WikiStudy foi mantida.",
+      };
+    }
+  }
+
+  // A exclusão local só acontece após a confirmação da operação externa.
   const deleted = await db
     .delete(users)
     .where(eq(users.id, currentUser.id))

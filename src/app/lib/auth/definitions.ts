@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-const MAX_NAME_LENGTH = 100;
+const MAX_NAME_LENGTH = 32;
 const MAX_EMAIL_LENGTH = 254;
 
 /**

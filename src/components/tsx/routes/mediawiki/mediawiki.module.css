@@ -1,53 +1,39 @@
 /**********************************************/
-/*****************ACCESS LEVEL******************/
-/**********************************************/
-
-.mediawiki_section {
-  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
-  gap: var(--space-4);
-}
-
-.mediawiki_section_text {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
-}
-
-.mediawiki_info_label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-primary);
-}
-
-/**********************************************/
 /*****************MEDIAWIKI CONTENT*************/
 /**********************************************/
 
 .mediawiki_article {
-  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border: 1px solid var(--border-button);
-  border-radius: var(--radius-lg);
-  background-color: var(--background-secondary);
+  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.mediawiki_article_header {
+  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.mediawiki_article_title {
+  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
 }
 
 /* Título do bloco dentro de section: cor primária */
-.mediawiki_article_title {
+.mediawiki_article_title_h2 {
   composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
 }
 
 /* Texto de bloco: cor secundária */
-.mediawiki_article_text {
+.mediawiki_article_p {
   composes: page_p from "../../../../app/dashboard/dashboard.module.css";
 }
 
-.mediawiki_status_row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+.mediawiki_article_body {
+  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.mediawiki_article_footer {
+  composes: page_article_footer from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.mediawiki_article_footer_left {
+  composes: page_article_footer page_article_footer_start from "../../../../app/dashboard/dashboard.module.css";
 }
 
 /* Ativa: verde suave */
@@ -81,17 +67,4 @@
   );
   color: var(--text-secondary);
   border: 1px solid color-mix(in srgb, var(--border-button) 80%, transparent);
-}
-
-/* Ações e mensagens de status ao lado */
-.mediawiki_actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.mediawiki_copy_container {
-  margin-right: 20px;
 }

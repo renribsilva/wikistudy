@@ -254,7 +254,8 @@ export const mediawikiAccounts = pgTable("mediawiki_accounts", {
  *   tentativa para correlacionar execuções concorrentes ou expiradas.
  */
 export const mediawikiAccountPending = pgTable("mediawiki_account_pending", {
-  /** Chave primária e referência ao usuário (`users.id`) dono da conta pendente;
+  /** Chave primária e referência ao usuário (`users.id`) dono da conta
+   * pendente;
    * remove em cascata ao excluir o usuário. */
   userId: uuid("user_id")
     .primaryKey()

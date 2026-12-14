@@ -75,36 +75,42 @@ export function FaceSelectorCard({
   }
 
   return (
-    <article aria-label="Ícone do perfil">
-      <h2 className={styles.face_heading}>Ícone do perfil</h2>
-      <p className={styles.face_description}>
-        Escolha qual face aparece no menu do seu perfil.
-      </p>
+    <article className={styles.face_article}>
+      <div className={styles.face_article_header}>
+        <div className={styles.face_article_title}>
+          <h2 className={styles.face_article_title_h2}>Ícone do perfil</h2>
+        </div>
+        <p className={styles.face_article_p}>
+          Escolha qual face aparece no menu do seu perfil.
+        </p>
+      </div>
 
-      <div className={styles.face_grid}>
-        {(Object.keys(AVATAR_FACES) as unknown as AvatarFaceId[]).map(
-          (rawKey) => {
-            const numericId = normalizeAvatarFaceId(Number(rawKey));
-            const FaceIcon = AVATAR_FACES[numericId];
-            const active = selected === numericId;
+      <div className={styles.face_article_body}>
+        <div className={styles.face_grid}>
+          {(Object.keys(AVATAR_FACES) as unknown as AvatarFaceId[]).map(
+            (rawKey) => {
+              const numericId = normalizeAvatarFaceId(Number(rawKey));
+              const FaceIcon = AVATAR_FACES[numericId];
+              const active = selected === numericId;
 
-            return (
-              <button
-                key={numericId}
-                type="button"
-                aria-pressed={active}
-                aria-label={`Selecionar face ${numericId}`}
-                disabled={saving}
-                onClick={() => handleSelect(numericId)}
-                className={`${styles.face_option} ${
-                  active ? styles.face_option_active : ""
-                }`}
-              >
-                <FaceIcon width="24px" height="24px" />
-              </button>
-            );
-          },
-        )}
+              return (
+                <button
+                  key={numericId}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={`Selecionar face ${numericId}`}
+                  disabled={saving}
+                  onClick={() => handleSelect(numericId)}
+                  className={`${styles.face_option} ${
+                    active ? styles.face_option_active : ""
+                  }`}
+                >
+                  <FaceIcon width="24px" height="24px" />
+                </button>
+              );
+            },
+          )}
+        </div>
       </div>
 
       {errorMessage && (

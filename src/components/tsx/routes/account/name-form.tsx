@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./account.module.css";
 import PrimaryInput from "../../inputs/primary/primary-input";
@@ -18,6 +18,7 @@ interface NameFormCardProps {
 
 export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
   const router = useRouter();
+  const formId = useId();
   const [name, setName] = useState(initialName ?? "");
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -57,37 +58,50 @@ export function NameFormCard({ initialName = "", onSave }: NameFormCardProps) {
   }
 
   return (
-    <article aria-label="Nome de exibição">
-      <h2 className={styles.name_heading}>Nome de exibição</h2>
-      <p className={styles.name_description}>
-        Escolha como seu nome aparece no perfil e no menu.
-      </p>
-      <form onSubmit={handleSubmit} className={styles.name_form}>
-        <PrimaryInput
-          id="display-name-input"
-          type="text"
-          value={name}
-          maxLength={100}
-          disabled={saving}
-          onChange={(e) => {
-            setName(e.target.value);
-            if (savedMessage) setSavedMessage(null);
-          }}
-          placeholder="Seu nome"
-        />
-        <PrimaryButton type="submit" disabled={saving}>
+    <article className={styles.name_article}>
+      <div className={styles.name_article_header}>
+        <div className={styles.name_article_title}>
+          <h2 className={styles.name_article_title_h2}>Nome de exibição</h2>
+        </div>
+        <p className={styles.name_article_p}>
+          Escolha como seu nome aparece no perfil e no menu.
+        </p>
+      </div>
+      <div className={styles.name_article_body}>
+        <form id={formId} onSubmit={handleSubmit} className={styles.name_form}>
+          <PrimaryInput
+            id="display-name-input"
+            type="text"
+            value={name}
+            maxLength={32}
+            disabled={saving}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (savedMessage) setSavedMessage(null);
+            }}
+            placeholder="Seu nome"
+          />
+        </form>
+      </div>
+
+      <div className={styles.name_article_footer}>
+        {savedMessage ? (
+          <p role="status" className={styles.name_article_status}>
+            {savedMessage}
+          </p>
+        ) : errorMessage ? (
+          <p role="alert" className={styles.name_article_error}>
+            {errorMessage}
+          </p>
+        ) : (
+          <p>Use no máximo 32 caracteres.</p>
+        )}
+
+        <PrimaryButton type="submit" form={formId} disabled={saving}>
           {saving ? <ButtonSpinner /> : ""}
           {saving ? "Salvando..." : "Salvar nome"}
         </PrimaryButton>
-      </form>
-
-      {savedMessage && <p className={styles.name_status}>{savedMessage}</p>}
-
-      {errorMessage && (
-        <p role="alert" className={styles.name_error}>
-          {errorMessage}
-        </p>
-      )}
+      </div>
     </article>
   );
 }

@@ -53,7 +53,7 @@ function getWikiAccountStatusDescription(params: {
   const { hasAccount, isLinked, pendingStatus } = params;
 
   if (isLinked) {
-    return "Sua conta MediaWiki está ativa e vinculada para criar e editar artigos no WikiStudy.";
+    return "Sua conta MediaWiki está ativa e vinculada para criar e editar artigos no WikiStudy. Este é o seu ID dentro do MediaWiki.";
   }
 
   if (hasAccount) {

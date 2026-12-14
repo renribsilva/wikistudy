@@ -2,7 +2,7 @@
   composes: page_container from "../../dashboard.module.css";
 }
 
-.mediawiki_header {
+.mediawiki_article_header {
   composes: page_header from "../../dashboard.module.css";
 }
 
@@ -10,14 +10,10 @@
   composes: page_h1 from "../../dashboard.module.css";
 }
 
-.mediawiki_p {
+.mediawiki_article_p {
   composes: page_p from "../../dashboard.module.css";
 }
 
 .mediawiki_section {
   composes: page_section from "../../dashboard.module.css";
-}
-
-.mediawiki_article {
-  composes: page_article from "../../dashboard.module.css";
 }

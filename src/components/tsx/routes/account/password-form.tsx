@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./account.module.css";
 import PrimaryButton from "../../buttons/primary/primary-button";
@@ -21,6 +21,7 @@ export function PasswordFormCard({
   onSave,
 }: PasswordFormCardProps) {
   const router = useRouter();
+  const formId = useId();
   const [formKey, setFormKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -72,56 +73,69 @@ export function PasswordFormCard({
   }
 
   return (
-    <article aria-label={title}>
-      <h2 className={styles.password_heading}>{title}</h2>
-      <p className={styles.password_description}>
-        {hasPassword
-          ? "Informe a senha atual e escolha uma nova."
-          : "Sua conta entra pelo Google. Defina uma senha para também entrar com e-mail e senha."}
-      </p>
+    <article className={styles.password_article}>
+      <div className={styles.password_article_header}>
+        <div className={styles.password_article_title}>
+          <h2 className={styles.password_article_title_h2}>{title}</h2>
+        </div>
+        <p className={styles.password_article_p}>
+          {hasPassword
+            ? "Informe a senha atual e escolha uma nova."
+            : "Sua conta entra pelo Google. Defina uma senha para também entrar com e-mail e senha."}
+        </p>
+      </div>
 
-      <form
-        key={formKey}
-        onSubmit={handleSubmit}
-        className={styles.password_form}
-      >
-        {hasPassword && (
+      <div className={styles.password_article_body}>
+        <form
+          id={formId}
+          key={formKey}
+          onSubmit={handleSubmit}
+          className={styles.password_form}
+        >
+          {hasPassword && (
+            <PasswordInput
+              id="current-password"
+              name="currentPassword"
+              autoComplete="current-password"
+              placeholder="Senha atual"
+              disabled={saving}
+            />
+          )}
           <PasswordInput
-            id="current-password"
-            name="currentPassword"
-            autoComplete="current-password"
-            placeholder="Senha atual"
+            id="new-password"
+            name="newPassword"
+            autoComplete="new-password"
+            placeholder="Nova senha"
             disabled={saving}
           />
+          <PasswordInput
+            id="confirm-password"
+            name="confirmPassword"
+            autoComplete="new-password"
+            placeholder="Repita a nova senha"
+            disabled={saving}
+          />
+        </form>
+      </div>
+
+      <div className={styles.password_article_footer}>
+        {savedMessage && (
+          <p role="status" className={styles.password_status}>
+            {savedMessage}
+          </p>
         )}
-        <PasswordInput
-          id="new-password"
-          name="newPassword"
-          autoComplete="new-password"
-          placeholder="Nova senha"
-          disabled={saving}
-        />
-        <PasswordInput
-          id="confirm-password"
-          name="confirmPassword"
-          autoComplete="new-password"
-          placeholder="Repita a nova senha"
-          disabled={saving}
-        />
-      </form>
-      <div>
-        <PrimaryButton type="submit" disabled={saving}>
+
+        {errorMessage && (
+          <p role="alert" className={styles.password_error}>
+            {errorMessage}
+          </p>
+        )}
+
+        <PrimaryButton type="submit" form={formId} disabled={saving}>
           {saving ? <ButtonSpinner /> : ""}
           {saving ? "Salvando..." : title}
         </PrimaryButton>
       </div>
-      {savedMessage && <p className={styles.password_status}>{savedMessage}</p>}
-
-      {errorMessage && (
-        <p role="alert" className={styles.password_error}>
-          {errorMessage}
-        </p>
-      )}
     </article>
   );
 }
