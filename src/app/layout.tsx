@@ -12,10 +12,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://wikistudy.vercel.app");
+  process.env.NEXT_PUBLIC_APP_URL || "https://wikistudy.vercel.app";
 
 const OG_IMAGE_URL = `${SITE_URL}/api/og`;
 
