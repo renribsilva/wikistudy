@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { resendVerificationEmail } from "@/app/lib/auth/verification-actions";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import styles from "./mediawiki.module.css";
+import ButtonSpinner from "../../snacks/button-spiner";
 
 /**
  * Aviso exibido na página da Conta MediaWiki enquanto o e-mail não foi
@@ -49,7 +50,14 @@ export function VerifyEmailNotice() {
           disabled={isPending}
           aria-busy={isPending}
         >
-          {isPending ? "Enviando..." : "Reenviar e-mail de confirmação"}
+          {isPending ? (
+            <div className={styles.mediawiki_article_footer_button}>
+              <ButtonSpinner />
+              Enviando...
+            </div>
+          ) : (
+            "Reenviar e-mail de confirmação"
+          )}
         </PrimaryButton>
       </div>
     </article>

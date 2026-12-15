@@ -42,6 +42,13 @@
   composes: page_article_footer page_article_footer_start from "../../../../app/dashboard/dashboard.module.css";
 }
 
+.mediawiki_article_footer_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
 .mediawiki_status {
   margin: 0;
   color: var(--success);

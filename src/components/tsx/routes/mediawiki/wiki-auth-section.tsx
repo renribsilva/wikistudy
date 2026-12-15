@@ -17,30 +17,28 @@ export function WikiAuthCardSection({
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   return (
-    <section
-      aria-labelledby="wiki-auth-heading"
-      className={styles.mediawiki_section}
-    >
+    <article className={styles.mediawiki_article}>
       <div className={styles.mediawiki_article_header}>
-        <span id="wiki-auth-heading" className={styles.mediawiki_info_label}>
-          Acesso e autenticação
-        </span>
-
-        {isAuthenticated && <StatusBadge text="Autenticado" color="blue" />}
+        <div className={styles.mediawiki_article_title}>
+          <div className={styles.mediawiki_article_title_h2}>
+            <h2 className={styles.mediawiki_info_label}>
+              Acesso e autenticação
+            </h2>
+            {isAuthenticated && <StatusBadge text="Autenticado" color="blue" />}
+          </div>
+        </div>
+        <p className={styles.mediawiki_article_p}>
+          {hasAccount
+            ? "Autentique sua conta MediaWiki para verificar se está tudo ok para a edição. Essa ação vincula automaticamente a conta WikiStudy na conta MediaWiki."
+            : "Crie e autentique sua conta para habilitar a edição de páginas no WikiStudy."}
+        </p>
       </div>
-
-      <p className={styles.mediawiki_article_p}>
-        {hasAccount
-          ? "Autentique sua conta MediaWiki para verificar se está tudo ok para a edição. Essa ação vincula automaticamente a conta WikiStudy na conta MediaWiki."
-          : "Crie e autentique sua conta para habilitar a edição de páginas no WikiStudy."}
-      </p>
-
-      <div>
+      <div className={styles.mediawiki_article_footer}>
         <CreateWikiAccountButton
           initialMwUsername={mwUsername}
           onAuthenticated={() => setIsAuthenticated(true)}
         />
       </div>
-    </section>
+    </article>
   );
 }
