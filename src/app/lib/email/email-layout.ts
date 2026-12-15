@@ -50,12 +50,15 @@ export function createEmailLayout({ content }: EmailLayoutInput): string {
                     border-bottom: 1px solid #e5e5e5;
                   ">
                     <span style="
-                      font-size: 24px;
-                      font-weight: 600;
-                      letter-spacing: -0.7px;
-                      color: #555555;
+                      font-size: 30px;
+                      font-weight: 300;
+                      letter-spacing: -0.8px;
+                      color: #232323;
                     ">
-                      WikiStudy
+                      <span style="
+                        color: #3284eb;
+                        font-weight: 700;
+                      ">Wiki</span>Study
                     </span>
                   </td>
                 </tr>
