@@ -1,0 +1,23 @@
+--- a/src/app/api/og/route.tsx
++++ b/src/app/api/og/route.tsx
+@@ -17,10 +17,19 @@
+   const themeName = isOgThemeName(requested) ? requested : DEFAULT_OG_THEME;
+ 
+   try {
+-    return new ImageResponse(<OgCard themeName={themeName} />, {
++    const image = new ImageResponse(<OgCard themeName={themeName} />, {
+       width: OG_WIDTH,
+       height: OG_HEIGHT,
++    });
++
++    // Resposta com `Content-Length` (sem transferência em pedaços): alguns
++    // rastreadores, como o do Twitter/X, falham com imagens em streaming.
++    const png = await image.arrayBuffer();
++
++    return new Response(png, {
+       headers: {
++        "Content-Type": "image/png",
++        "Content-Length": String(png.byteLength),
+         "Cache-Control":
+           "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+       },
