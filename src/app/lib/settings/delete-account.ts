@@ -14,13 +14,19 @@ import {
 } from "@/app/lib/rate-limit/rate-limit";
 import { getUser } from "../authorization/dal";
 import { mergeAndDeleteMediaWikiAccount } from "../mediawiki/manage-account/wikistudy-merge";
+import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
+import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
+import {
+  assertLeaseTokenActiveInTx,
+  postgresClock,
+} from "@/app/lib/mediawiki/create-account/account-fetch";
 
 /** Texto que contas sem senha (Google) precisam digitar para confirmar. */
 const CONFIRMATION_WORD = "excluir";
 
-// Tipo "plano": com `strict: false` o TypeScript não estreita uniões por
-// boolean, e o formulário precisa ler `error` sem erro de compilação.
 type Result = { ok: boolean; error?: string };
+
+type LeaseResult = { ok: true } | { ok: false; error: string };
 
 /**
  * Exclui a conta do usuário autenticado.
@@ -86,64 +92,112 @@ export async function deleteAccount(input: {
     };
   }
 
-  // Consulta a conta MediaWiki somente após validar a confirmação.
-  const [mediaWikiAccount] = await db
-    .select({
-      mwUsername: mediawikiAccounts.mwUsername,
-    })
-    .from(mediawikiAccounts)
-    .where(eq(mediawikiAccounts.userId, currentUser.id))
-    .limit(1);
+  let leaseResult: LeaseResult;
 
-  // A conta externa precisa ser mesclada e excluída antes da conta WikiStudy.
-  if (mediaWikiAccount) {
-    type MergeResult = Awaited<
-      ReturnType<typeof mergeAndDeleteMediaWikiAccount>
-    >;
-    let mergeResult: MergeResult;
+  try {
+    leaseResult = await withAccountLease(
+      currentUser.id,
+      async (lease): Promise<LeaseResult> => {
+        lease.throwIfLostLocally();
 
-    try {
-      mergeResult = await mergeAndDeleteMediaWikiAccount(
-        mediaWikiAccount.mwUsername,
-      );
-    } catch (error) {
-      console.error("[DeleteAccount] Erro inesperado no WikiStudyMerge:", {
-        userId: currentUser.id,
-        mwUsername: mediaWikiAccount.mwUsername,
-        error,
-      });
+        // Consulta a associação MediaWiki dentro da lease.
+        const [mediaWikiAccount] = await db
+          .select({
+            mwUsername: mediawikiAccounts.mwUsername,
+          })
+          .from(mediawikiAccounts)
+          .where(eq(mediawikiAccounts.userId, currentUser.id))
+          .limit(1);
 
+        // A operação externa precisa terminar antes da exclusão local.
+        if (mediaWikiAccount) {
+          let mergeResult: Awaited<
+            ReturnType<typeof mergeAndDeleteMediaWikiAccount>
+          >;
+
+          try {
+            mergeResult = await mergeAndDeleteMediaWikiAccount(
+              mediaWikiAccount.mwUsername,
+            );
+          } catch (error) {
+            console.error(
+              "[DeleteAccount] Erro inesperado no WikiStudyMerge:",
+              {
+                userId: currentUser.id,
+                mwUsername: mediaWikiAccount.mwUsername,
+                error,
+              },
+            );
+
+            return {
+              ok: false,
+              error:
+                "Não foi possível concluir a operação na MediaWiki. Sua conta WikiStudy foi mantida.",
+            };
+          }
+
+          if (mergeResult.ok === false) {
+            console.error("[DeleteAccount] Falha no WikiStudyMerge:", {
+              userId: currentUser.id,
+              mwUsername: mediaWikiAccount.mwUsername,
+              code: mergeResult.code,
+              error: mergeResult.error,
+            });
+
+            return {
+              ok: false,
+              error:
+                "Não foi possível mesclar e excluir sua conta MediaWiki. Sua conta WikiStudy foi mantida.",
+            };
+          }
+        }
+
+        lease.throwIfLostLocally();
+
+        // Confirma a lease no PostgreSQL e exclui o usuário na mesma transação.
+        const deleted = await db.transaction(async (tx) => {
+          await assertLeaseTokenActiveInTx(tx, currentUser.id, lease);
+
+          return tx
+            .delete(users)
+            .where(eq(users.id, currentUser.id))
+            .returning({ id: users.id });
+        });
+
+        if (deleted.length === 0) {
+          return {
+            ok: false,
+            error: "Usuário não encontrado.",
+          };
+        }
+
+        return { ok: true };
+      },
+      postgresClock,
+    );
+  } catch (error) {
+    if (error instanceof LockNotAcquiredError) {
       return {
         ok: false,
         error:
-          "Não foi possível concluir a operação na MediaWiki. Sua conta WikiStudy foi mantida.",
+          "Já existe uma operação de gerenciamento da sua conta em andamento. Tente novamente em instantes.",
       };
     }
 
-    if (mergeResult.ok === false) {
-      console.error("[DeleteAccount] Falha no WikiStudyMerge:", {
-        userId: currentUser.id,
-        mwUsername: mediaWikiAccount.mwUsername,
-        code: mergeResult.code,
-        error: mergeResult.error,
-      });
+    console.error("[DeleteAccount] Falha durante a exclusão:", {
+      userId: currentUser.id,
+      error,
+    });
 
-      return {
-        ok: false,
-        error:
-          "Não foi possível mesclar e excluir sua conta MediaWiki. Sua conta WikiStudy foi mantida.",
-      };
-    }
+    return {
+      ok: false,
+      error:
+        "Não foi possível concluir a exclusão da sua conta. Verifique novamente em instantes.",
+    };
   }
 
-  // A exclusão local só acontece após a confirmação da operação externa.
-  const deleted = await db
-    .delete(users)
-    .where(eq(users.id, currentUser.id))
-    .returning({ id: users.id });
-
-  if (deleted.length === 0) {
-    return { ok: false, error: "Usuário não encontrado." };
+  if (leaseResult.ok === false) {
+    return leaseResult;
   }
 
   const cookieStore = await cookies();
