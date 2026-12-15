@@ -1,8 +1,10 @@
 /**
  * Cartão da imagem Open Graph (1200x630).
  *
- * A identidade repete a marca do cabeçalho da sidebar: "Wiki" em negrito na cor
- * de destaque e "Study" em peso leve na cor secundária (Plus Jakarta Sans).
+ * Hierarquia: a marca (WikiStudy) é o elemento principal; "De estudante para
+ * estudante" é o subtítulo; "100% gratuito" é o selo de destaque.
+ * A marca repete a do cabeçalho da sidebar: "Wiki" em negrito na cor de
+ * destaque e "Study" em peso leve (fonte padrão do ImageResponse, sem arquivos de fonte).
  *
  * As cores espelham os tokens de `src/app/globals.css` (`--color-*-<tema>`).
  */
@@ -95,13 +97,11 @@ export function isOgThemeName(value: unknown): value is OgThemeName {
 export const OG_TEXT = {
   wiki: "Wiki",
   study: "Study",
-  badge: "Vídeos Grátis • YouTube",
-  headlineTop: "De estudante",
-  headlineBottomPlain: "para",
-  headlineBottomAccent: "estudante.",
-  subline: "Estudo, organização e cronograma com vídeos gratuitos do YouTube.",
+  subtitlePlain: "De estudante para",
+  subtitleAccent: "estudante.",
+  free: "100% gratuito",
+  freeNote: "Sem planos pagos.",
   domain: "wikistudy.vercel.app",
-  footerTag: "Estudo • Organização • Cronograma",
 } as const;
 
 export function OgCard({ themeName }: { themeName: OgThemeName }) {
@@ -117,15 +117,13 @@ export function OgCard({ themeName }: { themeName: OgThemeName }) {
         flexDirection: "column",
         backgroundColor: t.background,
         color: t.text,
-        fontFamily: "Plus Jakarta Sans",
       }}
     >
-      {/* Faixa superior sólida na cor de destaque do tema (sem degradê) */}
       <div
         style={{
           display: "flex",
           width: "100%",
-          height: 16,
+          height: 18,
           backgroundColor: t.accent,
         }}
       />
@@ -136,37 +134,53 @@ export function OgCard({ themeName }: { themeName: OgThemeName }) {
           flexDirection: "column",
           justifyContent: "space-between",
           flex: 1,
-          padding: "52px 80px 56px",
+          padding: "40px 80px 48px",
         }}
       >
-        {/* Cabeçalho: Marca WikiStudy + Badge sólido */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-          }}
-        >
+        {/* Selo 100% gratuito */}
+        <div style={{ display: "flex", alignItems: "center" }}>
           <div
-            style={{ display: "flex", alignItems: "baseline", fontSize: 52 }}
+            style={{
+              display: "flex",
+              backgroundColor: t.accent,
+              color: t.background,
+              padding: "12px 28px",
+              borderRadius: 999,
+              fontSize: 34,
+              fontWeight: 700,
+              letterSpacing: "-0.01em",
+            }}
           >
-            <span
-              style={{
-                color: t.accent,
-                fontWeight: 700,
-                letterSpacing: "-0.02em",
-              }}
-            >
+            {OG_TEXT.free}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginLeft: 24,
+              fontSize: 26,
+              fontWeight: 400,
+              color: t.textSecondary,
+            }}
+          >
+            {OG_TEXT.freeNote}
+          </div>
+        </div>
+
+        {/* Marca (principal) + subtítulo */}
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              fontSize: 220,
+              lineHeight: 1,
+              letterSpacing: "-0.045em",
+            }}
+          >
+            <span style={{ color: t.accent, fontWeight: 700 }}>
               {OG_TEXT.wiki}
             </span>
-            <span
-              style={{
-                color: t.textSecondary,
-                fontWeight: 300,
-                letterSpacing: "-0.02em",
-              }}
-            >
+            <span style={{ color: t.textSecondary, fontWeight: 400 }}>
               {OG_TEXT.study}
             </span>
           </div>
@@ -174,92 +188,56 @@ export function OgCard({ themeName }: { themeName: OgThemeName }) {
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              backgroundColor: t.surface,
-              border: `2px solid ${t.border}`,
-              padding: "10px 18px",
-              fontSize: 18,
+              marginTop: 18,
+              fontSize: 52,
               fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: t.accent,
-            }}
-          >
-            {OG_TEXT.badge}
-          </div>
-        </div>
-
-        {/* Conteúdo Principal */}
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              fontSize: 108,
-              fontWeight: 700,
-              lineHeight: 1.02,
-              letterSpacing: "-0.04em",
+              letterSpacing: "-0.02em",
               color: t.text,
             }}
           >
-            <div style={{ display: "flex" }}>{OG_TEXT.headlineTop}</div>
-            <div style={{ display: "flex" }}>
-              <span style={{ marginRight: 26 }}>
-                {OG_TEXT.headlineBottomPlain}
-              </span>
-              <span style={{ color: t.accent }}>
-                {OG_TEXT.headlineBottomAccent}
-              </span>
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              marginTop: 26,
-              fontSize: 28,
-              fontWeight: 300,
-              lineHeight: 1.35,
-              color: t.textSecondary,
-            }}
-          >
-            {OG_TEXT.subline}
+            <span style={{ marginRight: 14 }}>{OG_TEXT.subtitlePlain}</span>
+            <span style={{ color: t.accent }}>{OG_TEXT.subtitleAccent}</span>
           </div>
         </div>
 
-        {/* Rodapé limpo (sem bolinhas) */}
+        {/* Rodapé */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            paddingTop: 24,
+            paddingTop: 20,
             borderTop: `2px solid ${t.border}`,
           }}
         >
           <div
             style={{
               display: "flex",
-              fontSize: 22,
+              fontSize: 24,
               fontWeight: 700,
               color: t.textSecondary,
-              letterSpacing: "-0.01em",
             }}
           >
             {OG_TEXT.domain}
           </div>
-
-          <div
-            style={{
-              display: "flex",
-              fontSize: 18,
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              color: t.accent,
-            }}
-          >
-            {OG_TEXT.footerTag}
+          <div style={{ display: "flex", alignItems: "center" }}>
+            {(Object.keys(OG_THEMES) as OgThemeName[]).map((name) => (
+              <div
+                key={name}
+                style={{
+                  display: "flex",
+                  width: 28,
+                  height: 28,
+                  marginLeft: 12,
+                  borderRadius: 999,
+                  backgroundColor: OG_THEMES[name].accent,
+                  border:
+                    name === themeName
+                      ? `4px solid ${t.text}`
+                      : `2px solid ${t.border}`,
+                }}
+              />
+            ))}
           </div>
         </div>
       </div>
