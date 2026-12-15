@@ -34,8 +34,25 @@ import {
   lookupMediaWikiUser,
 } from "../auth-account/mw-bureau";
 import { loginBureaucratSession } from "../auth-account/mw-auth";
+import {
+  checkRateLimit,
+  formatRetryAfter,
+  peekRateLimit,
+} from "@/app/lib/rate-limit/rate-limit";
 
 const AUTO_GRANT_SYSOP = false;
+
+/**
+ * Limite de contas MediaWiki NOVAS por usuário. Conta só quando uma conta é
+ * de fato criada (não recuperações nem autenticações), e é consultado antes
+ * de iniciar uma criação.
+ */
+const DAILY_ACCOUNT_LIMIT = {
+  action: "wiki-created-daily",
+  scope: "user",
+  max: 3,
+  windowSeconds: 24 * 60 * 60,
+} as const;
 
 type InFlightEntry = {
   fencingToken: bigint;
@@ -451,6 +468,26 @@ export async function executeCreateAccountFlow(
         (parsedPendingStatus === "CREATED" && !hasCompleteCreatedCredentials) ||
         (parsedPendingStatus === "CREATING" && creatingIsStale));
 
+    // Limite diário de contas novas. Não se aplica quando o fluxo apenas
+    // reconcilia uma conta que já foi criada na MediaWiki.
+    if (!shouldDelegateReconcileToCreation) {
+      const dailyLimit = await peekRateLimit({
+        ...DAILY_ACCOUNT_LIMIT,
+        identifier: userId,
+      });
+
+      if (!dailyLimit.allowed) {
+        return {
+          status: 429,
+          body: {
+            ok: false,
+            code: "DAILY_ACCOUNT_LIMIT",
+            error: `Limite de ${DAILY_ACCOUNT_LIMIT.max} contas MediaWiki por dia atingido. Tente novamente em ${formatRetryAfter(dailyLimit.retryAfterSeconds)}.`,
+          },
+        };
+      }
+    }
+
     const prepared = shouldDelegateReconcileToCreation
       ? undefined
       : await runWithLease(
@@ -500,6 +537,16 @@ export async function executeCreateAccountFlow(
     }
 
     const { username, password, alreadyVerified, recovered } = created.account;
+
+    // Conta a criação logo após o sucesso na MediaWiki, antes das etapas
+    // seguintes: se alguma delas falhar, a conta já existe e não pode ficar
+    // fora da contagem. Recuperações de conta existente não contam.
+    if (!recovered) {
+      await checkRateLimit({
+        ...DAILY_ACCOUNT_LIMIT,
+        identifier: userId,
+      });
+    }
     const resolvedMwUserId =
       normalizePositiveMwUserId(created.account.mwUserId) ??
       (await fetchMediaWikiUserIdBestEffort(

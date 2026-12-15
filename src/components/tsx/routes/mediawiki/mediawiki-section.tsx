@@ -29,6 +29,7 @@ interface MediawikiSectionContentProps {
     confirmation: string;
   }) => Promise<{ ok: boolean; error?: string }>;
   canSkipEmailVerification: boolean;
+  canSkipLinkRestriction: boolean;
 }
 
 type FeedbackState = {
@@ -41,30 +42,55 @@ export function MediawikiSectionContent({
   hasPassword,
   onDeleteMediaWikiAccount,
   canSkipEmailVerification,
+  canSkipLinkRestriction,
 }: MediawikiSectionContentProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authFeedback, setAuthFeedback] = useState<FeedbackState>(null);
+  const [pendingAuthFeedback, setPendingAuthFeedback] =
+    useState<FeedbackState>(null);
+  const [awaitingLinkOnAuth, setAwaitingLinkOnAuth] = useState(false);
   const [linkFeedback, setLinkFeedback] = useState<FeedbackState>(null);
   const [pendingLinkFeedback, setPendingLinkFeedback] =
     useState<FeedbackState>(null);
   const [isUpdatingLink, setIsUpdatingLink] = useState(false);
   const prevIsLinkedRef = useRef<boolean>(data.isLinked);
+  const effectiveCanReactivate =
+    !data.isLinked && (data.canReactivate || canSkipLinkRestriction);
 
   useEffect(() => {
-    if (!isUpdatingLink) {
-      prevIsLinkedRef.current = data.isLinked;
-      return;
-    }
+    const linkChanged = data.isLinked !== prevIsLinkedRef.current;
 
-    if (data.isLinked !== prevIsLinkedRef.current) {
+    if (linkChanged) {
       prevIsLinkedRef.current = data.isLinked;
-      if (pendingLinkFeedback) {
-        setLinkFeedback(pendingLinkFeedback);
-        setPendingLinkFeedback(null);
+
+      if (awaitingLinkOnAuth && data.isLinked) {
+        setIsAuthenticated(true);
+        if (pendingAuthFeedback) {
+          setAuthFeedback(pendingAuthFeedback);
+          setPendingAuthFeedback(null);
+        }
+        setAwaitingLinkOnAuth(false);
       }
-      setIsUpdatingLink(false);
+
+      if (isUpdatingLink) {
+        if (pendingLinkFeedback) {
+          setLinkFeedback(pendingLinkFeedback);
+          setPendingLinkFeedback(null);
+        }
+        setIsUpdatingLink(false);
+      }
     }
-  }, [data, isUpdatingLink, pendingLinkFeedback]);
+  }, [
+    data.isLinked,
+    awaitingLinkOnAuth,
+    pendingAuthFeedback,
+    isUpdatingLink,
+    pendingLinkFeedback,
+  ]);
+
+  const showAuthState = data.hasAccount && data.isLinked && !awaitingLinkOnAuth;
+  const shouldShowAuthFeedback =
+    Boolean(authFeedback) && (authFeedback?.type === "error" || showAuthState);
 
   return (
     <>
@@ -122,7 +148,7 @@ export function MediawikiSectionContent({
                   Acesso e autenticação
                 </h2>
 
-                {isAuthenticated && (
+                {showAuthState && isAuthenticated && (
                   <StatusBadge text="Autenticado" color="blue" />
                 )}
               </div>
@@ -133,7 +159,7 @@ export function MediawikiSectionContent({
               </p>
             </div>
             <div className={styles.mediawiki_article_footer_between}>
-              {authFeedback ? (
+              {shouldShowAuthFeedback && authFeedback ? (
                 <p
                   role={authFeedback.type === "error" ? "alert" : "status"}
                   className={
@@ -149,19 +175,36 @@ export function MediawikiSectionContent({
               )}
 
               <CreateWikiAccountButton
+                key={data.mwUsername ?? "no-account"}
                 initialMwUsername={data.hasAccount ? data.mwUsername : null}
+                isSyncing={awaitingLinkOnAuth}
                 onStartAction={() => {
+                  prevIsLinkedRef.current = data.isLinked;
                   setIsAuthenticated(false);
                   setAuthFeedback(null);
+                  setPendingAuthFeedback(null);
+                  setLinkFeedback(null);
                 }}
                 onAuthenticated={(message) => {
-                  setIsAuthenticated(true);
-                  setAuthFeedback({
+                  const nextFeedback: FeedbackState = {
                     type: "success",
                     message:
                       message?.trim() ||
                       "Conta MediaWiki autenticada e vinculada.",
-                  });
+                  };
+                  setLinkFeedback(null);
+                  setPendingLinkFeedback(null);
+                  setIsUpdatingLink(false);
+
+                  if (!data.isLinked) {
+                    setPendingAuthFeedback(nextFeedback);
+                    setAwaitingLinkOnAuth(true);
+                    return;
+                  }
+
+                  setIsAuthenticated(true);
+                  setAuthFeedback(nextFeedback);
+                  setAwaitingLinkOnAuth(false);
                 }}
                 onError={(message) => {
                   setIsAuthenticated(false);
@@ -169,6 +212,8 @@ export function MediawikiSectionContent({
                     type: "error",
                     message,
                   });
+                  setPendingAuthFeedback(null);
+                  setAwaitingLinkOnAuth(false);
                 }}
               />
             </div>
@@ -227,17 +272,21 @@ export function MediawikiSectionContent({
             ) : (
               <span />
             )}
-
             <DisconnectWikiAccountButton
               mwUsername={data.mwUsername}
               isLinked={data.isLinked}
-              canReactivate={data.canReactivate}
+              canReactivate={effectiveCanReactivate}
+              canSkipLinkRestriction={canSkipLinkRestriction}
               isSyncing={isUpdatingLink}
               onStartAction={() => {
                 prevIsLinkedRef.current = data.isLinked;
                 setIsUpdatingLink(true);
                 setLinkFeedback(null);
                 setPendingLinkFeedback(null);
+                setIsAuthenticated(false);
+                setAuthFeedback(null);
+                setPendingAuthFeedback(null);
+                setAwaitingLinkOnAuth(false);
               }}
               onFeedbackAction={(feedback) => {
                 if (feedback.type === "error") {

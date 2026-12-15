@@ -84,3 +84,121 @@
   color: var(--text-secondary);
   border: 1px solid color-mix(in srgb, var(--border-button) 80%, transparent);
 }
+
+/*************************************************/
+/*****************DELETE ACCOUNT******************/
+/*************************************************/
+
+.delete_article {
+  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_header {
+  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_title {
+  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_title_h2 {
+  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
+}
+
+.delete_article_p {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+}
+
+.delete_article_body {
+  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+  flex-direction: column;
+}
+
+.delete_article_footer {
+  composes: page_article_footer from "../../../../app/dashboard/dashboard.module.css";
+  background-color: color-mix(in srgb, var(--error) 14%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+}
+
+.delete_article_footer_between {
+  composes: page_article_footer page_article_footer_between from "../../../../app/dashboard/dashboard.module.css";
+  background-color: color-mix(in srgb, var(--error) 14%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+}
+
+.delete_article_footer_between > :last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.delete_error {
+  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  color: var(--error);
+}
+
+.delete_article_footer_between_buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.delete_danger_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--error);
+  background-color: var(--error);
+  color: var(--on-error);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete_danger_button_process {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.delete_danger_button:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--error) 88%, black);
+}
+
+.delete_danger_button:focus-visible,
+.delete_secondary_button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.delete_danger_button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.delete_secondary_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-button);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.delete_secondary_button:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}

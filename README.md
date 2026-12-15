@@ -105,6 +105,7 @@ normalizado para o prefixo /64. Se o banco falhar, o limite deixa passar
 | `reactivate`          | Reativar conta da wiki     | 10 por usuário, em 1 h                                     |
 | `unlink`              | Desvincular conta da wiki  | 10 por usuário, em 1 h                                     |
 | `delete-account`      | Excluir conta              | 5 por usuário, em 15 min                                   |
+| `wiki-created-daily`  | Contas MediaWiki novas     | 3 por usuário, em 24 h (conta só quando a conta é criada)  |
 
 A troca de senha em Configurações tem um limite próprio (5 erros em 15 min), nas
 colunas `password_attempts*` da tabela `users`.

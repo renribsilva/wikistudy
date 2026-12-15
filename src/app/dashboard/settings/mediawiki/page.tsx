@@ -17,6 +17,10 @@ export default async function ColabPage({
     process.env.NODE_ENV === "development" &&
     process.env.SKIP_MEDIAWIKI_EMAIL_VERIFICATION === "true";
 
+  const canSkipLinkRestriction =
+    process.env.NODE_ENV === "development" &&
+    process.env.SKIP_MEDIAWIKI_LINK_RESTRICTION === "true";
+
   if (!user) {
     return null;
   }
@@ -40,6 +44,7 @@ export default async function ColabPage({
           hasPassword={user.hasPassword}
           onDeleteMediaWikiAccount={deleteMediaWikiAccount}
           canSkipEmailVerification={canSkipEmailVerification}
+          canSkipLinkRestriction={canSkipLinkRestriction}
         />
       </section>
     </div>

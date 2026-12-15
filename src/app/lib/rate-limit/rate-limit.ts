@@ -4,7 +4,7 @@ import { eq, lt, sql } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { rateLimits } from "@/app/lib/database/schema";
 
-/** Linhas sem atividade há mais que isto são apagadas (maior janela < 24h). */
+/** Linhas sem atividade há mais que isto são apagadas (maior janela: 24h). */
 const STALE_AFTER_HOURS = 24;
 
 /** Chance de limpar linhas antigas a cada chamada. */
@@ -53,7 +53,10 @@ export function rateLimitKey(
  */
 export function formatRetryAfter(seconds: number): string {
   if (seconds <= 60) return "1 minuto";
-  return `${Math.ceil(seconds / 60)} minutos`;
+  if (seconds < 3600) return `${Math.ceil(seconds / 60)} minutos`;
+
+  const hours = Math.ceil(seconds / 3600);
+  return hours === 1 ? "1 hora" : `${hours} horas`;
 }
 
 /**
@@ -70,6 +73,54 @@ export async function resetRateLimit(params: {
     await db.delete(rateLimits).where(eq(rateLimits.key, key));
   } catch (err) {
     console.error("[rate-limit] falha ao zerar contador:", err);
+  }
+}
+
+/**
+ * Consulta o contador de uma chave SEM contar uma tentativa.
+ *
+ * Serve para limites que só devem ser consumidos quando algo de fato
+ * acontece (por exemplo, uma conta criada), e não a cada tentativa:
+ * consulte antes com esta função e conte depois com `checkRateLimit`.
+ *
+ * `allowed` é `true` enquanto ainda couber mais uma ocorrência na janela.
+ * Se o banco falhar, libera e registra o erro (como `checkRateLimit`).
+ */
+export async function peekRateLimit(params: {
+  action: string;
+  scope: RateLimitScope;
+  identifier: string;
+  max: number;
+  windowSeconds: number;
+}): Promise<RateLimitResult> {
+  const { action, scope, identifier, max, windowSeconds } = params;
+
+  try {
+    const key = rateLimitKey(action, scope, identifier);
+    const windowInterval = sql`(${windowSeconds}::int * interval '1 second')`;
+    const expired = sql`${rateLimits.windowStart} < now() - ${windowInterval}`;
+
+    const [row] = await db
+      .select({
+        count: sql<number>`CASE WHEN ${expired} THEN 0 ELSE ${rateLimits.count} END`,
+        retryAfter: sql<number>`greatest(0, ceil(extract(epoch from (${rateLimits.windowStart} + ${windowInterval} - now()))))::int`,
+      })
+      .from(rateLimits)
+      .where(eq(rateLimits.key, key))
+      .limit(1);
+
+    if (!row) {
+      return { allowed: true, count: 0, retryAfterSeconds: 0 };
+    }
+
+    return {
+      allowed: row.count < max,
+      count: row.count,
+      retryAfterSeconds: row.retryAfter,
+    };
+  } catch (err) {
+    console.error("[rate-limit] falha ao consultar contador:", err);
+    return { allowed: true, count: 0, retryAfterSeconds: 0 };
   }
 }
 

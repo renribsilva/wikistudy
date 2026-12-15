@@ -3,6 +3,8 @@
 import { useState } from "react";
 import styles from "./account.module.css";
 import PrimaryInput from "../../inputs/primary/primary-input";
+import { PasswordInput } from "../../inputs/password-input";
+import ButtonSpinner from "../../snacks/button-spiner";
 
 interface DeleteAccountCardProps {
   hasPassword: boolean;
@@ -99,14 +101,24 @@ export function DeleteAccountCard({
                 : 'Digite "excluir" para confirmar'}
             </label>
 
-            <PrimaryInput
-              id="delete-confirmation"
-              type={hasPassword ? "password" : "text"}
-              autoComplete={hasPassword ? "current-password" : "off"}
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-              disabled={deleting}
-            />
+            {hasPassword ? (
+              <PasswordInput
+                id="delete-confirmation"
+                noAutofill
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                disabled={deleting}
+              />
+            ) : (
+              <PrimaryInput
+                id="delete-confirmation"
+                type="text"
+                autoComplete="off"
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                disabled={deleting}
+              />
+            )}
           </div>
 
           <div className={styles.delete_article_footer_between}>
@@ -123,7 +135,14 @@ export function DeleteAccountCard({
                 onClick={handleConfirmDelete}
                 className={styles.delete_danger_button}
               >
-                {deleting ? "Excluindo..." : "Confirmar exclusão definitiva"}
+                {deleting ? (
+                  <div className={styles.delete_danger_button_process}>
+                    <ButtonSpinner />
+                    Excluindo...
+                  </div>
+                ) : (
+                  "Confirmar exclusão definitiva"
+                )}
               </button>
 
               <button

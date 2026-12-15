@@ -16,6 +16,7 @@ type DisconnectWikiAccountButtonProps = {
   mwUsername?: string | null;
   isLinked: boolean;
   canReactivate?: boolean;
+  canSkipLinkRestriction?: boolean;
   isSyncing?: boolean;
   onStartAction?: () => void;
   onFeedbackAction?: (feedback: DisconnectWikiFeedback) => void;
@@ -109,6 +110,7 @@ export function DisconnectWikiAccountButton({
   mwUsername,
   isLinked,
   canReactivate = false,
+  canSkipLinkRestriction = false,
   isSyncing = false,
   onStartAction,
   onFeedbackAction,
@@ -129,8 +131,10 @@ export function DisconnectWikiAccountButton({
   }
 
   const normalizedUsername = mwUsername?.trim() || null;
+  const effectiveCanReactivate =
+    !isLinked && (canReactivate || canSkipLinkRestriction);
 
-  if ((!isLinked && !canReactivate) || !normalizedUsername) {
+  if ((!isLinked && !effectiveCanReactivate) || !normalizedUsername) {
     return null;
   }
 
@@ -267,7 +271,7 @@ export function DisconnectWikiAccountButton({
   return (
     <div className={styles.unlink_wrapper}>
       <div className={styles.mediawiki_button_control_row}>
-        {canReactivate && (
+        {!isLinked && effectiveCanReactivate && (
           <PrimaryButton
             type="button"
             onClick={handleReactivate}

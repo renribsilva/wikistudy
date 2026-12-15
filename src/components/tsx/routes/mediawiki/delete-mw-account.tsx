@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import styles from "../account/account.module.css";
+import styles from "./mediawiki.module.css";
 import PrimaryInput from "../../inputs/primary/primary-input";
+import { PasswordInput } from "../../inputs/password-input";
+import ButtonSpinner from "../../snacks/button-spiner";
 
 interface DeleteMediaWikiAccountCardProps {
   hasPassword: boolean;
@@ -108,14 +110,24 @@ export function DeleteMediaWikiAccountCard({
                 : 'Digite "excluir" para confirmar'}
             </label>
 
-            <PrimaryInput
-              id="delete-mediawiki-confirmation"
-              type={hasPassword ? "password" : "text"}
-              autoComplete={hasPassword ? "current-password" : "off"}
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-              disabled={deleting}
-            />
+            {hasPassword ? (
+              <PasswordInput
+                id="delete-mediawiki-confirmation"
+                noAutofill
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                disabled={deleting}
+              />
+            ) : (
+              <PrimaryInput
+                id="delete-mediawiki-confirmation"
+                type="text"
+                autoComplete="off"
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                disabled={deleting}
+              />
+            )}
           </div>
 
           <div className={styles.delete_article_footer_between}>
@@ -138,7 +150,14 @@ export function DeleteMediaWikiAccountCard({
                 onClick={handleConfirmDelete}
                 className={styles.delete_danger_button}
               >
-                {deleting ? "Excluindo..." : "Confirmar exclusão"}
+                {deleting ? (
+                  <div className={styles.delete_danger_button_process}>
+                    <ButtonSpinner />
+                    Excluindo...
+                  </div>
+                ) : (
+                  "Confirmar exclusão"
+                )}
               </button>
 
               <button

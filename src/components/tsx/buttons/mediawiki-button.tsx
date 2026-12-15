@@ -12,6 +12,7 @@ type CreateAccountResponse = FlowResult["body"];
 
 interface CreateWikiAccountButtonProps {
   initialMwUsername?: string | null;
+  isSyncing?: boolean;
   onStartAction?: () => void;
   onAuthenticated?: (message?: string) => void;
   onError?: (message: string) => void;
@@ -74,6 +75,12 @@ function resolveFriendlyError(
 
     case "TOO_MANY_ATTEMPTS":
       return "Você realizou muitas tentativas. Aguarde um pouco antes de tentar novamente.";
+
+    case "DAILY_ACCOUNT_LIMIT":
+      // A mensagem do servidor informa o limite e quando tentar de novo.
+      return typeof rawError === "string" && rawError.length > 0
+        ? rawError
+        : "Você atingiu o limite diário de contas MediaWiki. Tente novamente amanhã.";
 
     case "ACCOUNT_CREATION_IN_PROGRESS":
     case "CREATION_IN_PROGRESS":
@@ -152,6 +159,7 @@ function getButtonLabel(params: {
 
 export function CreateWikiAccountButton({
   initialMwUsername = null,
+  isSyncing = false,
   onStartAction,
   onAuthenticated,
   className,
@@ -167,10 +175,18 @@ export function CreateWikiAccountButton({
   const phaseTimersRef = useRef<number[]>([]);
   const [previousInitialMwUsername, setPreviousInitialMwUsername] =
     useState(initialMwUsername);
+  const [prevIsSyncing, setPrevIsSyncing] = useState(isSyncing);
 
   if (initialMwUsername !== previousInitialMwUsername) {
     setPreviousInitialMwUsername(initialMwUsername);
     setMwUsername(initialMwUsername ?? null);
+  }
+
+  if (prevIsSyncing !== isSyncing) {
+    setPrevIsSyncing(isSyncing);
+    if (!isSyncing && !loading) {
+      setPhase("idle");
+    }
   }
 
   function reportError(message: string) {
@@ -209,12 +225,14 @@ export function CreateWikiAccountButton({
   }
 
   async function handleCreateAccount() {
-    if (loading) return;
+    if (loading || isSyncing) return;
 
     setLoading(true);
     setErrorMessage(null);
     onStartAction?.();
     startProgressPhases();
+
+    let shouldHoldSync = false;
 
     try {
       const res = await fetch("/api/mediawiki/create-account", {
@@ -264,6 +282,7 @@ export function CreateWikiAccountButton({
 
       const resolvedUsername = payload.username.trim() || mwUsername;
 
+      clearPhaseTimers();
       setPhase("syncing_session");
 
       if (resolvedUsername) {
@@ -271,6 +290,7 @@ export function CreateWikiAccountButton({
       }
 
       if (payload.authenticated) {
+        shouldHoldSync = true;
         onAuthenticated?.(payload.message);
       }
 
@@ -283,15 +303,20 @@ export function CreateWikiAccountButton({
       );
     } finally {
       clearPhaseTimers();
-      setPhase("idle");
       setLoading(false);
+      if (!shouldHoldSync) {
+        setPhase("idle");
+      }
     }
   }
 
+  const isBusy = loading || isSyncing;
+  const effectivePhase: StepPhase = isSyncing ? "syncing_session" : phase;
+
   const buttonLabel = getButtonLabel({
-    loading,
+    loading: isBusy,
     mwUsername,
-    phase,
+    phase: effectivePhase,
   });
 
   return (
@@ -300,10 +325,10 @@ export function CreateWikiAccountButton({
         <PrimaryButton
           type="button"
           onClick={handleCreateAccount}
-          disabled={loading}
-          aria-busy={loading}
+          disabled={isBusy}
+          aria-busy={isBusy}
         >
-          {loading && <ButtonSpinner />}
+          {isBusy && <ButtonSpinner />}
 
           <span>{buttonLabel}</span>
         </PrimaryButton>

@@ -38,9 +38,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const canSkipEmailVerification =
+      process.env.NODE_ENV === "development" &&
+      process.env.SKIP_MEDIAWIKI_EMAIL_VERIFICATION === "true";
+
     // Exige e-mail confirmado antes de liberar a edição na plataforma.
     const currentUser = await getUser();
-    if (!currentUser.emailVerified) {
+    if (!currentUser.emailVerified && !canSkipEmailVerification) {
       return NextResponse.json(
         {
           ok: false,

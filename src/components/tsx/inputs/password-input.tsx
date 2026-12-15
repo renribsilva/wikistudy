@@ -2,14 +2,35 @@
 
 import Visibility from "@/components/svg/inputs/visibility";
 import VisibilityOff from "@/components/svg/inputs/visibility-off";
-import { useState } from "react";
+import { useState, type ChangeEventHandler } from "react";
 import PrimaryInput from "./primary/primary-input";
 import styles from "./inputs.module.css";
 
+/**
+ * Atributos que pedem a gerenciadores de senha (1Password, Bitwarden,
+ * LastPass) que não preencham o campo.
+ */
+const NO_PASSWORD_MANAGER_ATTRS = {
+  "data-1p-ignore": "true",
+  "data-bwignore": "true",
+  "data-lpignore": "true",
+  "data-form-type": "other",
+} as const;
+
 type PasswordInputProps = {
   id: string;
-  name: string;
+  name?: string;
   autoComplete?: string;
+  /**
+   * Impede o preenchimento automático (navegador e gerenciadores de senha).
+   * Use em confirmações de ação perigosa, em que a senha deve ser digitada.
+   * Ignora `autoComplete`: o navegador respeita `new-password`, mas costuma
+   * ignorar `off` em campos de senha.
+   */
+  noAutofill?: boolean;
+  /** Torna o campo controlado. */
+  value?: string;
+  onChange?: ChangeEventHandler<HTMLInputElement>;
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
@@ -22,6 +43,9 @@ export function PasswordInput({
   id,
   name,
   autoComplete,
+  noAutofill = false,
+  value,
+  onChange,
   required,
   disabled,
   placeholder,
@@ -39,7 +63,10 @@ export function PasswordInput({
         id={id}
         name={name}
         type={showPassword ? "text" : "password"}
-        autoComplete={autoComplete}
+        autoComplete={noAutofill ? "new-password" : autoComplete}
+        {...(noAutofill ? NO_PASSWORD_MANAGER_ATTRS : {})}
+        {...(value !== undefined ? { value } : {})}
+        onChange={onChange}
         required={required}
         disabled={disabled}
         placeholder={placeholder}
