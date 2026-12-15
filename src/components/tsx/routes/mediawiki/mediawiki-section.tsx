@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
 import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
 import { CreateWikiAccountButton } from "@/components/tsx/buttons/mediawiki-button";
@@ -32,6 +32,16 @@ interface MediawikiSectionContentProps {
   canSkipLinkRestriction: boolean;
 }
 
+/**
+ * Tempo máximo de espera pelo estado novo do servidor depois de uma operação
+ * que deu certo. Passado esse tempo, a tela para de esperar e avisa, em vez de
+ * ficar "sincronizando" para sempre.
+ */
+const SYNC_TIMEOUT_MS = 10_000;
+
+const SYNC_TIMEOUT_MESSAGE =
+  "A operação foi concluída, mas a página não conseguiu atualizar o estado. Recarregue a página para conferir.";
+
 type FeedbackState = {
   type: "success" | "error";
   message: string;
@@ -58,7 +68,7 @@ export function MediawikiSectionContent({
   const [pendingLinkFeedback, setPendingLinkFeedback] =
     useState<FeedbackState>(null);
   const [isUpdatingLink, setIsUpdatingLink] = useState(false);
-  const prevIsLinkedRef = useRef<boolean>(data.isLinked);
+  const [prevIsLinked, setPrevIsLinked] = useState(data.isLinked);
   const effectiveCanReactivate =
     !data.isLinked && (data.canReactivate || canSkipLinkRestriction);
 
@@ -67,36 +77,64 @@ export function MediawikiSectionContent({
     setIsEmailFeedbackDismissed(false);
   }
 
-  useEffect(() => {
-    const linkChanged = data.isLinked !== prevIsLinkedRef.current;
+  // Quando `router.refresh()` traz o novo estado do vínculo, aplica os
+  // feedbacks que estavam à espera dele. É um ajuste de estado causado por
+  // uma mudança de prop, então é feito durante a renderização (como o do
+  // e-mail acima), sem efeito e sem ref.
+  if (data.isLinked !== prevIsLinked) {
+    setPrevIsLinked(data.isLinked);
 
-    if (linkChanged) {
-      prevIsLinkedRef.current = data.isLinked;
-
-      if (awaitingLinkOnAuth && data.isLinked) {
-        setIsAuthenticated(true);
-        if (pendingAuthFeedback) {
-          setAuthFeedback(pendingAuthFeedback);
-          setPendingAuthFeedback(null);
-        }
-        setAwaitingLinkOnAuth(false);
-      }
-
-      if (isUpdatingLink) {
-        if (pendingLinkFeedback) {
-          setLinkFeedback(pendingLinkFeedback);
-          setPendingLinkFeedback(null);
-        }
-        setIsUpdatingLink(false);
-      }
+    // Se o estado chegou depois do prazo, o aviso de espera esgotada não vale mais.
+    if (authFeedback?.message === SYNC_TIMEOUT_MESSAGE) {
+      setAuthFeedback(null);
     }
-  }, [
-    data.isLinked,
-    awaitingLinkOnAuth,
-    pendingAuthFeedback,
-    isUpdatingLink,
-    pendingLinkFeedback,
-  ]);
+    if (linkFeedback?.message === SYNC_TIMEOUT_MESSAGE) {
+      setLinkFeedback(null);
+    }
+
+    if (awaitingLinkOnAuth && data.isLinked) {
+      setIsAuthenticated(true);
+      if (pendingAuthFeedback) {
+        setAuthFeedback(pendingAuthFeedback);
+        setPendingAuthFeedback(null);
+      }
+      setAwaitingLinkOnAuth(false);
+    }
+
+    if (isUpdatingLink) {
+      if (pendingLinkFeedback) {
+        setLinkFeedback(pendingLinkFeedback);
+        setPendingLinkFeedback(null);
+      }
+      setIsUpdatingLink(false);
+    }
+  }
+
+  // Prazo de espera: temporizadores são efeitos legítimos (sistema externo).
+  // O `setState` só roda dentro do callback do timer, nunca sincronamente.
+  useEffect(() => {
+    if (!awaitingLinkOnAuth) return;
+
+    const timer = window.setTimeout(() => {
+      setPendingAuthFeedback(null);
+      setAwaitingLinkOnAuth(false);
+      setAuthFeedback({ type: "error", message: SYNC_TIMEOUT_MESSAGE });
+    }, SYNC_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [awaitingLinkOnAuth]);
+
+  useEffect(() => {
+    if (!isUpdatingLink) return;
+
+    const timer = window.setTimeout(() => {
+      setPendingLinkFeedback(null);
+      setIsUpdatingLink(false);
+      setLinkFeedback({ type: "error", message: SYNC_TIMEOUT_MESSAGE });
+    }, SYNC_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [isUpdatingLink]);
 
   const showAuthState = data.hasAccount && data.isLinked && !awaitingLinkOnAuth;
   const shouldShowAuthFeedback =
@@ -186,7 +224,6 @@ export function MediawikiSectionContent({
                 initialMwUsername={data.hasAccount ? data.mwUsername : null}
                 isSyncing={awaitingLinkOnAuth}
                 onStartAction={() => {
-                  prevIsLinkedRef.current = data.isLinked;
                   setIsEmailFeedbackDismissed(true);
                   setIsAuthenticated(false);
                   setAuthFeedback(null);
@@ -289,7 +326,6 @@ export function MediawikiSectionContent({
               canSkipLinkRestriction={canSkipLinkRestriction}
               isSyncing={isUpdatingLink}
               onStartAction={() => {
-                prevIsLinkedRef.current = data.isLinked;
                 setIsUpdatingLink(true);
                 setLinkFeedback(null);
                 setPendingLinkFeedback(null);

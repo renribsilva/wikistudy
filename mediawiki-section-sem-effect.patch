@@ -1,0 +1,93 @@
+diff --git a/src/components/tsx/routes/mediawiki/mediawiki-section.tsx b/src/components/tsx/routes/mediawiki/mediawiki-section.tsx
+index 11970ba..639e58d 100644
+--- a/src/components/tsx/routes/mediawiki/mediawiki-section.tsx
++++ b/src/components/tsx/routes/mediawiki/mediawiki-section.tsx
+@@ -1,6 +1,6 @@
+ "use client";
+ 
+-import { useEffect, useRef, useState } from "react";
++import { useState } from "react";
+ import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
+ import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
+ import { CreateWikiAccountButton } from "@/components/tsx/buttons/mediawiki-button";
+@@ -58,7 +58,7 @@ export function MediawikiSectionContent({
+   const [pendingLinkFeedback, setPendingLinkFeedback] =
+     useState<FeedbackState>(null);
+   const [isUpdatingLink, setIsUpdatingLink] = useState(false);
+-  const prevIsLinkedRef = useRef<boolean>(data.isLinked);
++  const [prevIsLinked, setPrevIsLinked] = useState(data.isLinked);
+   const effectiveCanReactivate =
+     !data.isLinked && (data.canReactivate || canSkipLinkRestriction);
+ 
+@@ -67,36 +67,30 @@ export function MediawikiSectionContent({
+     setIsEmailFeedbackDismissed(false);
+   }
+ 
+-  useEffect(() => {
+-    const linkChanged = data.isLinked !== prevIsLinkedRef.current;
++  // Quando `router.refresh()` traz o novo estado do vínculo, aplica os
++  // feedbacks que estavam à espera dele. É um ajuste de estado causado por
++  // uma mudança de prop, então é feito durante a renderização (como o do
++  // e-mail acima), sem efeito e sem ref.
++  if (data.isLinked !== prevIsLinked) {
++    setPrevIsLinked(data.isLinked);
+ 
+-    if (linkChanged) {
+-      prevIsLinkedRef.current = data.isLinked;
+-
+-      if (awaitingLinkOnAuth && data.isLinked) {
+-        setIsAuthenticated(true);
+-        if (pendingAuthFeedback) {
+-          setAuthFeedback(pendingAuthFeedback);
+-          setPendingAuthFeedback(null);
+-        }
+-        setAwaitingLinkOnAuth(false);
++    if (awaitingLinkOnAuth && data.isLinked) {
++      setIsAuthenticated(true);
++      if (pendingAuthFeedback) {
++        setAuthFeedback(pendingAuthFeedback);
++        setPendingAuthFeedback(null);
+       }
++      setAwaitingLinkOnAuth(false);
++    }
+ 
+-      if (isUpdatingLink) {
+-        if (pendingLinkFeedback) {
+-          setLinkFeedback(pendingLinkFeedback);
+-          setPendingLinkFeedback(null);
+-        }
+-        setIsUpdatingLink(false);
++    if (isUpdatingLink) {
++      if (pendingLinkFeedback) {
++        setLinkFeedback(pendingLinkFeedback);
++        setPendingLinkFeedback(null);
+       }
++      setIsUpdatingLink(false);
+     }
+-  }, [
+-    data.isLinked,
+-    awaitingLinkOnAuth,
+-    pendingAuthFeedback,
+-    isUpdatingLink,
+-    pendingLinkFeedback,
+-  ]);
++  }
+ 
+   const showAuthState = data.hasAccount && data.isLinked && !awaitingLinkOnAuth;
+   const shouldShowAuthFeedback =
+@@ -186,7 +180,6 @@ export function MediawikiSectionContent({
+                 initialMwUsername={data.hasAccount ? data.mwUsername : null}
+                 isSyncing={awaitingLinkOnAuth}
+                 onStartAction={() => {
+-                  prevIsLinkedRef.current = data.isLinked;
+                   setIsEmailFeedbackDismissed(true);
+                   setIsAuthenticated(false);
+                   setAuthFeedback(null);
+@@ -289,7 +282,6 @@ export function MediawikiSectionContent({
+               canSkipLinkRestriction={canSkipLinkRestriction}
+               isSyncing={isUpdatingLink}
+               onStartAction={() => {
+-                prevIsLinkedRef.current = data.isLinked;
+                 setIsUpdatingLink(true);
+                 setLinkFeedback(null);
+                 setPendingLinkFeedback(null);
