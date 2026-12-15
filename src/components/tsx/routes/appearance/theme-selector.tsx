@@ -233,7 +233,6 @@ export function ThemeSelectorCard({
                       >
                         WikiStudy
                       </span>
-
                       <span
                         className={styles.theme_preview_description}
                         style={{ color: colors[3].value }}
@@ -253,11 +252,6 @@ export function ThemeSelectorCard({
                         <span style={{ backgroundColor: colors[8].value }} />
                         <span style={{ backgroundColor: colors[9].value }} />
                       </div>
-
-                      <span
-                        className={styles.theme_preview_accent}
-                        style={{ backgroundColor: colors[5].value }}
-                      />
                     </div>
                   </div>
                 </div>
