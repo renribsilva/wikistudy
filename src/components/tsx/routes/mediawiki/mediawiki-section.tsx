@@ -84,7 +84,6 @@ export function MediawikiSectionContent({
   if (data.isLinked !== prevIsLinked) {
     setPrevIsLinked(data.isLinked);
 
-    // Se o estado chegou depois do prazo, o aviso de espera esgotada não vale mais.
     if (authFeedback?.message === SYNC_TIMEOUT_MESSAGE) {
       setAuthFeedback(null);
     }
