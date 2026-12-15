@@ -49,6 +49,11 @@ export function MediawikiSectionContent({
   const [pendingAuthFeedback, setPendingAuthFeedback] =
     useState<FeedbackState>(null);
   const [awaitingLinkOnAuth, setAwaitingLinkOnAuth] = useState(false);
+  const [isEmailFeedbackDismissed, setIsEmailFeedbackDismissed] =
+    useState(false);
+  const [prevEmailFeedback, setPrevEmailFeedback] = useState(
+    data.emailFeedback,
+  );
   const [linkFeedback, setLinkFeedback] = useState<FeedbackState>(null);
   const [pendingLinkFeedback, setPendingLinkFeedback] =
     useState<FeedbackState>(null);
@@ -56,6 +61,11 @@ export function MediawikiSectionContent({
   const prevIsLinkedRef = useRef<boolean>(data.isLinked);
   const effectiveCanReactivate =
     !data.isLinked && (data.canReactivate || canSkipLinkRestriction);
+
+  if (data.emailFeedback !== prevEmailFeedback) {
+    setPrevEmailFeedback(data.emailFeedback);
+    setIsEmailFeedbackDismissed(false);
+  }
 
   useEffect(() => {
     const linkChanged = data.isLinked !== prevIsLinkedRef.current;
@@ -153,7 +163,7 @@ export function MediawikiSectionContent({
               </p>
             </div>
             <div className={styles.mediawiki_article_footer_between}>
-              {data.emailFeedback ? (
+              {data.emailFeedback && !isEmailFeedbackDismissed ? (
                 <p role="status" className={styles.mediawiki_status}>
                   {data.emailFeedback}
                 </p>
@@ -177,6 +187,7 @@ export function MediawikiSectionContent({
                 isSyncing={awaitingLinkOnAuth}
                 onStartAction={() => {
                   prevIsLinkedRef.current = data.isLinked;
+                  setIsEmailFeedbackDismissed(true);
                   setIsAuthenticated(false);
                   setAuthFeedback(null);
                   setPendingAuthFeedback(null);
@@ -189,6 +200,7 @@ export function MediawikiSectionContent({
                       message?.trim() ||
                       "Conta MediaWiki autenticada e vinculada.",
                   };
+                  setIsEmailFeedbackDismissed(true);
                   setLinkFeedback(null);
                   setPendingLinkFeedback(null);
                   setIsUpdatingLink(false);
@@ -204,6 +216,7 @@ export function MediawikiSectionContent({
                   setAwaitingLinkOnAuth(false);
                 }}
                 onError={(message) => {
+                  setIsEmailFeedbackDismissed(true);
                   setIsAuthenticated(false);
                   setAuthFeedback({
                     type: "error",
