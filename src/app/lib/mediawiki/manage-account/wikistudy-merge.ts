@@ -12,7 +12,8 @@ import {
 import { createCombinedSignal } from "../auth-account/helpers/mw-auth-helpers";
 import { MW_REQUEST_TIMEOUT_MS } from "../times";
 
-const INSTITUTIONAL_MW_USERNAME = "WS01a26b63-4f24-7f00-9114-c5e4e2adb4ae";
+const INSTITUTIONAL_MW_USERNAME =
+  process.env.MEDIAWIKI_INSTITUTIONAL_USERNAME?.trim();
 
 export type WikiStudyMergeDeleteResult =
   | {
@@ -63,6 +64,14 @@ export async function mergeAndDeleteMediaWikiAccount(
       500,
       "MEDIAWIKI_URL_MISSING",
       "A URL da MediaWiki não está configurada.",
+    );
+  }
+
+  if (!INSTITUTIONAL_MW_USERNAME) {
+    return failure(
+      500,
+      "INSTITUTIONAL_ACCOUNT_MISSING",
+      "A conta institucional da MediaWiki não está configurada.",
     );
   }
 
@@ -225,6 +234,18 @@ export async function mergeAndDeleteMediaWikiAccount(
   const apiError = getMediaWikiError(parsedMerge.data);
 
   if (apiError) {
+    const errorData = parsedMerge.data.error;
+
+    console.error("[WikiStudyMerge] Erro retornado pela API MediaWiki:", {
+      from,
+      to,
+      code:
+        typeof errorData === "object" && errorData !== null
+          ? (errorData as { code?: unknown }).code
+          : undefined,
+      info: apiError,
+    });
+
     return failure(502, "MERGE_API_ERROR", apiError);
   }
 

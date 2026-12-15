@@ -14,7 +14,7 @@ import {
   encryptEmail,
 } from "./email-crypto";
 import { FormState, LoginFormSchema, SignupFormSchema } from "./definitions";
-import { sendPasswordResetEmail } from "../resend/send-password-to-email";
+import { sendPasswordResetEmail } from "../email/send-password-to-email";
 import { issueEmailVerification } from "./email-verification";
 import {
   checkRateLimit,

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { emailVerificationTokens, users } from "@/app/lib/database/schema";
 import { decryptEmail } from "./email-crypto";
-import { sendEmailVerificationEmail } from "../resend/send-password-to-email";
+import { sendEmailVerificationEmail } from "../email/send-password-to-email";
 
 /** Validade do link de confirmação (24 horas). */
 const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;

@@ -1,4 +1,4 @@
 export {
   sendPasswordResetEmail,
   sendEmailVerificationEmail,
-} from "../email/email-templates";
+} from "./email-templates";
