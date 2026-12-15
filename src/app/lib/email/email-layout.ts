@@ -1,0 +1,94 @@
+interface EmailLayoutInput {
+  content: string;
+}
+
+export function createEmailLayout({ content }: EmailLayoutInput): string {
+  return `
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light" />
+        <meta name="supported-color-schemes" content="light" />
+        <title>WikiStudy</title>
+      </head>
+
+      <body style="
+        margin: 0;
+        padding: 32px 16px;
+        background-color: #fbfbfb;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #232323;
+      ">
+        <table
+          role="presentation"
+          width="100%"
+          cellspacing="0"
+          cellpadding="0"
+          border="0"
+        >
+          <tr>
+            <td align="center">
+              <table
+                role="presentation"
+                width="100%"
+                cellspacing="0"
+                cellpadding="0"
+                border="0"
+                style="
+                  max-width: 480px;
+                  background-color: #ffffff;
+                  border: 1px solid #e5e5e5;
+                  border-radius: 10px;
+                  overflow: hidden;
+                "
+              >
+                <tr>
+                  <td style="
+                    padding: 20px 28px;
+                    border-bottom: 1px solid #e5e5e5;
+                  ">
+                    <span style="
+                      font-size: 24px;
+                      font-weight: 600;
+                      letter-spacing: -0.7px;
+                      color: #555555;
+                    ">
+                      WikiStudy
+                    </span>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td style="
+                    padding: 32px 28px;
+                    font-size: 15px;
+                    line-height: 1.6;
+                    color: #444444;
+                  ">
+                    ${content}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td style="
+                    padding: 16px 28px;
+                    border-top: 1px solid #e5e5e5;
+                    font-size: 12px;
+                    line-height: 1.5;
+                    color: #888888;
+                  ">
+                    Esta mensagem foi enviada automaticamente pelo WikiStudy.
+                    <br />
+                    Se você não solicitou esta ação, pode ignorá-la.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </body>
+    </html>
+  `;
+}
