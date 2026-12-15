@@ -53,11 +53,7 @@ function LoginContent() {
         </div>
 
         <form action={action} className={styles.login_form}>
-          <input
-            type="hidden"
-            name="callbackUrl"
-            value={callbackUrl ?? ""}
-          />
+          <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
           <div className={styles.field_group}>
             <label htmlFor="email" className={styles.field_label}>
               E-mail
@@ -76,9 +72,18 @@ function LoginContent() {
           </div>
 
           <div className={styles.field_group}>
-            <label htmlFor="password" className={styles.field_label}>
-              Senha
-            </label>
+            <div className={styles.field_group_header}>
+              <label htmlFor="password" className={styles.field_label}>
+                Senha
+              </label>
+              <PrimaryInnerLink
+                href="/login/forgot-password"
+                className={styles.forgot_link}
+              >
+                Esqueceu a senha?
+              </PrimaryInnerLink>
+            </div>
+
             <PasswordInput
               id="password"
               name="password"
@@ -88,18 +93,17 @@ function LoginContent() {
             {state?.errors?.password && (
               <p className={styles.field_error}>{state.errors.password[0]}</p>
             )}
-            <PrimaryInnerLink
-              href="/login/forgot-password"
-              className={styles.forgot_link}
-            >
-              Esqueceu a senha?
-            </PrimaryInnerLink>
           </div>
 
           {state?.message && (
             <p className={styles.form_alert}>{state.message}</p>
           )}
-          <PrimaryButton type="submit" disabled={pending} aria-busy={pending}>
+          <PrimaryButton
+            type="submit"
+            disabled={pending}
+            aria-busy={pending}
+            className={styles.submit_button}
+          >
             {pending && <ButtonSpinner />}
             <span>{pending ? "Entrando..." : "Entrar"}</span>
           </PrimaryButton>

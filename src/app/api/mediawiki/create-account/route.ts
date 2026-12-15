@@ -27,7 +27,12 @@ export async function POST(req: NextRequest) {
 
     // Exige e-mail confirmado antes de liberar a edição
     const currentUser = await getUser();
-    if (!currentUser.emailVerified) {
+
+    const skipEmailVerification =
+      process.env.NODE_ENV === "development" &&
+      process.env.SKIP_MEDIAWIKI_EMAIL_VERIFICATION === "true";
+
+    if (!currentUser.emailVerified && !skipEmailVerification) {
       return NextResponse.json(
         {
           ok: false,

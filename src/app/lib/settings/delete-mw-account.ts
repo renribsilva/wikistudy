@@ -17,15 +17,26 @@ import {
   assertLeaseTokenActiveInTx,
   postgresClock,
 } from "@/app/lib/mediawiki/create-account/account-fetch";
+import { updateSession } from "@/app/lib/session/session-cryto";
 
 const CONFIRMATION_WORD = "excluir";
 
 type Result = {
   ok: boolean;
   error?: string;
+  code?: string;
 };
 
-type LeaseResult = { ok: true } | { ok: false; error: string };
+type LeaseResult =
+  | {
+      ok: true;
+      nextRole: "user" | "admin";
+    }
+  | {
+      ok: false;
+      error: string;
+      code?: string;
+    };
 
 /**
  * Exclui a conta MediaWiki vinculada ao usuário autenticado.
@@ -36,6 +47,7 @@ type LeaseResult = { ok: true } | { ok: false; error: string };
  * 3. Executa a mesclagem e exclusão na MediaWiki.
  * 4. Após sucesso externo, remove a associação local.
  * 5. Altera o papel de colab para user.
+ * 6. Atualiza a sessão autenticada.
  *
  * A conta WikiStudy e os demais dados do usuário são preservados.
  */
@@ -110,7 +122,7 @@ export async function deleteMediaWikiAccount(input: {
       async (lease): Promise<LeaseResult> => {
         lease.throwIfLostLocally();
 
-        // A associação é consultada dentro da lease.
+        // Consulta a associação MediaWiki dentro da lease.
         const [mediaWikiAccount] = await db
           .select({
             mwUsername: mediawikiAccounts.mwUsername,
@@ -162,16 +174,31 @@ export async function deleteMediaWikiAccount(input: {
 
           return {
             ok: false,
+            code: mergeResult.code,
             error:
-              "Não foi possível mesclar e excluir sua conta MediaWiki. Sua associação foi mantida.",
+              mergeResult.code === "INVALID_SOURCE_ACCOUNT"
+                ? mergeResult.error
+                : "Não foi possível mesclar e excluir sua conta MediaWiki. Sua associação foi mantida.",
           };
         }
 
         lease.throwIfLostLocally();
 
-        // A alteração local só acontece após a confirmação da operação externa.
-        const updated = await db.transaction(async (tx) => {
+        // Atualiza o banco local somente após sucesso na MediaWiki.
+        const nextRole = await db.transaction(async (tx) => {
           await assertLeaseTokenActiveInTx(tx, currentUser.id, lease);
+
+          const [user] = await tx
+            .select({
+              role: users.role,
+            })
+            .from(users)
+            .where(eq(users.id, currentUser.id))
+            .limit(1);
+
+          if (!user) {
+            throw new Error("Usuário não encontrado.");
+          }
 
           const [deletedAccount] = await tx
             .delete(mediawikiAccounts)
@@ -186,27 +213,22 @@ export async function deleteMediaWikiAccount(input: {
             });
 
           if (!deletedAccount) {
-            return false;
+            return null;
           }
 
-          const [updatedUser] = await tx
-            .update(users)
-            .set({
-              role: "user",
-            })
-            .where(and(eq(users.id, currentUser.id), eq(users.role, "colab")))
-            .returning({
-              id: users.id,
-            });
+          const role = user.role === "colab" ? "user" : user.role;
 
-          if (!updatedUser) {
-            throw new Error("Não foi possível atualizar o papel do usuário.");
+          if (user.role === "colab") {
+            await tx
+              .update(users)
+              .set({ role: "user" })
+              .where(eq(users.id, currentUser.id));
           }
 
-          return true;
+          return role;
         });
 
-        if (!updated) {
+        if (nextRole === null) {
           return {
             ok: false,
             error:
@@ -214,7 +236,10 @@ export async function deleteMediaWikiAccount(input: {
           };
         }
 
-        return { ok: true };
+        return {
+          ok: true,
+          nextRole,
+        };
       },
       postgresClock,
     );
@@ -242,6 +267,9 @@ export async function deleteMediaWikiAccount(input: {
   if (leaseResult.ok === false) {
     return leaseResult;
   }
+
+  // Atualiza o papel armazenado no cookie da sessão.
+  await updateSession(leaseResult.nextRole);
 
   revalidatePath("/", "layout");
 

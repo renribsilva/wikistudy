@@ -6,6 +6,7 @@ import PrimaryInput from "../../inputs/primary/primary-input";
 
 interface DeleteAccountCardProps {
   hasPassword: boolean;
+  isEditor: boolean;
   onDelete?: (input: {
     confirmation: string;
   }) => Promise<{ ok: boolean; error?: string } | void> | void;
@@ -13,6 +14,7 @@ interface DeleteAccountCardProps {
 
 export function DeleteAccountCard({
   hasPassword,
+  isEditor,
   onDelete,
 }: DeleteAccountCardProps) {
   const [confirming, setConfirming] = useState(false);
@@ -25,14 +27,16 @@ export function DeleteAccountCard({
     if (!onDelete) return;
 
     setDeleting(true);
+
     try {
       const result = await onDelete({ confirmation });
+
       if (result && "ok" in result && !result.ok) {
-        setErrorMessage(result.error ?? "Não foi possível excluir a conta.");
+        setErrorMessage(result.error ?? "Não foi possível excluir sua conta.");
         setDeleting(false);
       }
     } catch {
-      setErrorMessage("Erro ao excluir a conta. Tente novamente.");
+      setErrorMessage("Erro ao excluir sua conta. Tente novamente.");
       setDeleting(false);
     }
   }
@@ -41,11 +45,29 @@ export function DeleteAccountCard({
     <article className={styles.delete_article}>
       <div className={styles.delete_article_header}>
         <div className={styles.delete_article_title}>
-          <h2 className={styles.delete_article_title_h2}>Excluir conta</h2>
+          <h2 className={styles.delete_article_title_h2}>
+            Excluir conta WikiStudy
+          </h2>
         </div>
-        <p className={styles.delete_article_p}>
-          Essa ação remove sua conta permanentemente e encerra sua sessão.
-        </p>
+
+        {isEditor ? (
+          <p className={styles.delete_article_p}>
+            Ao excluir sua conta WikiStudy, seu acesso à plataforma e às
+            ferramentas de edição será encerrado permanentemente. Sua conta
+            MediaWiki vinculada também será excluída. Antes disso, suas
+            contribuições serão mescladas à conta institucional do WikiStudy.
+            Sua conta e seu acesso à plataforma não poderão ser recuperados após
+            a exclusão.
+          </p>
+        ) : (
+          <p className={styles.delete_article_p}>
+            Ao excluir sua conta WikiStudy, seu perfil e seu acesso à plataforma
+            serão removidos permanentemente. Se você possuir uma conta MediaWiki
+            vinculada, ela também será excluída, e suas contribuições serão
+            mescladas à conta institucional do WikiStudy. Essa ação é permanente
+            e não poderá ser desfeita.
+          </p>
+        )}
       </div>
 
       {!confirming ? (
@@ -55,6 +77,7 @@ export function DeleteAccountCard({
               {errorMessage}
             </p>
           )}
+
           <button
             type="button"
             disabled={deleting}
@@ -72,15 +95,16 @@ export function DeleteAccountCard({
           <div className={styles.delete_article_body}>
             <label htmlFor="delete-confirmation">
               {hasPassword
-                ? "Digite sua senha para confirmar"
+                ? "Digite sua senha atual para confirmar"
                 : 'Digite "excluir" para confirmar'}
             </label>
+
             <PrimaryInput
               id="delete-confirmation"
               type={hasPassword ? "password" : "text"}
               autoComplete={hasPassword ? "current-password" : "off"}
               value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
+              onChange={(event) => setConfirmation(event.target.value)}
               disabled={deleting}
             />
           </div>
@@ -91,6 +115,7 @@ export function DeleteAccountCard({
                 {errorMessage}
               </p>
             )}
+
             <div className={styles.delete_article_footer_between_buttons}>
               <button
                 type="button"
@@ -100,6 +125,7 @@ export function DeleteAccountCard({
               >
                 {deleting ? "Excluindo..." : "Confirmar exclusão definitiva"}
               </button>
+
               <button
                 type="button"
                 disabled={deleting}

@@ -51,6 +51,7 @@ export default async function AccountSettingsPage() {
         />
         <DeleteAccountCard
           hasPassword={user.hasPassword}
+          isEditor={user.role === "colab" || user.role === "admin"}
           onDelete={deleteAccount}
         />
       </section>

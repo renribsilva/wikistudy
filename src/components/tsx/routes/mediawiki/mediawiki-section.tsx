@@ -7,6 +7,7 @@ import { CreateWikiAccountButton } from "@/components/tsx/buttons/mediawiki-butt
 import { VerifyEmailNotice } from "@/components/tsx/routes/mediawiki/verify-email-notice";
 import { StatusBadge } from "@/components/tsx/snacks/status-badge";
 import styles from "./mediawiki.module.css";
+import { DeleteMediaWikiAccountCard } from "./delete-mw-account";
 
 interface MediawikiSectionContentProps {
   data: {
@@ -23,6 +24,11 @@ interface MediawikiSectionContentProps {
     canReactivate: boolean;
     statusDescription: string;
   };
+  hasPassword: boolean;
+  onDeleteMediaWikiAccount: (input: {
+    confirmation: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  canSkipEmailVerification: boolean;
 }
 
 type FeedbackState = {
@@ -32,6 +38,9 @@ type FeedbackState = {
 
 export function MediawikiSectionContent({
   data,
+  hasPassword,
+  onDeleteMediaWikiAccount,
+  canSkipEmailVerification,
 }: MediawikiSectionContentProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authFeedback, setAuthFeedback] = useState<FeedbackState>(null);
@@ -87,13 +96,15 @@ export function MediawikiSectionContent({
           <p className={styles.mediawiki_article_p}>{data.statusDescription}</p>
         </div>
         {data.mwUsername && (
-          <div className={styles.mediawiki_article_body}>
-            <CopyAccountId value={data.mwUsername} />
-          </div>
+          <>
+            <div className={styles.mediawiki_article_body}>
+              <CopyAccountId value={data.mwUsername} />
+            </div>
+            <div className={styles.mediawiki_article_footer_start}>
+              Usado para interagir com a MediaWiki.
+            </div>
+          </>
         )}
-        <div className={styles.mediawiki_article_footer_start}>
-          Usado para interagir com a MediaWiki.
-        </div>
       </article>
 
       <article className={styles.mediawiki_article}>
@@ -103,7 +114,7 @@ export function MediawikiSectionContent({
           </p>
         )}
 
-        {data.emailVerified ? (
+        {data.emailVerified || canSkipEmailVerification ? (
           <>
             <div className={styles.mediawiki_article_header}>
               <div className={styles.mediawiki_article_title}>
@@ -241,6 +252,12 @@ export function MediawikiSectionContent({
             />
           </div>
         </article>
+      )}
+      {data.hasAccount && data.mwUsername && (
+        <DeleteMediaWikiAccountCard
+          hasPassword={hasPassword}
+          onDelete={onDeleteMediaWikiAccount}
+        />
       )}
     </>
   );

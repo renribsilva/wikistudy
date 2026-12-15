@@ -36,10 +36,28 @@
   min-width: 0;
 }
 
+.field_group_header {
+  display: flex;
+  justify-content: space-between;
+}
+
 .field_label {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.submit_button {
+  margin-top: 0.5rem;
+}
+
+.forgot_link {
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 .form_alert {
@@ -77,16 +95,6 @@
   flex: 1;
   height: 1px;
   background-color: var(--border-button);
-}
-
-.forgot_link {
-  align-self: flex-end;
-  margin-top: 0.1rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: color 0.15s ease;
 }
 
 .forgot_link:hover,

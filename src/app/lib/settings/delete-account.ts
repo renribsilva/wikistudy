@@ -147,7 +147,9 @@ export async function deleteAccount(input: {
             return {
               ok: false,
               error:
-                "Não foi possível mesclar e excluir sua conta MediaWiki. Sua conta WikiStudy foi mantida.",
+                mergeResult.code === "INVALID_SOURCE_ACCOUNT"
+                  ? mergeResult.error
+                  : "Não foi possível mesclar e excluir sua conta MediaWiki. Sua conta WikiStudy foi mantida.",
             };
           }
         }

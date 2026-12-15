@@ -1,6 +1,8 @@
+import { getUser } from "@/app/lib/authorization/dal";
 import { getMediawikiPageData } from "@/app/lib/settings/mediawiki-status";
 import styles from "./mediawiki.module.css";
 import { MediawikiSectionContent } from "@/components/tsx/routes/mediawiki/mediawiki-section";
+import { deleteMediaWikiAccount } from "@/app/lib/settings/delete-mw-account";
 
 export default async function ColabPage({
   searchParams,
@@ -8,6 +10,17 @@ export default async function ColabPage({
   searchParams: Promise<{ email?: string }>;
 }) {
   const { email } = await searchParams;
+
+  const user = await getUser();
+
+  const canSkipEmailVerification =
+    process.env.NODE_ENV === "development" &&
+    process.env.SKIP_MEDIAWIKI_EMAIL_VERIFICATION === "true";
+
+  if (!user) {
+    return null;
+  }
+
   const data = await getMediawikiPageData(email);
 
   return (
@@ -20,8 +33,14 @@ export default async function ColabPage({
           o mesmo software que faz a Wikipédia funcionar na web.
         </p>
       </header>
+
       <section className={styles.mediawiki_section}>
-        <MediawikiSectionContent data={data} />
+        <MediawikiSectionContent
+          data={data}
+          hasPassword={user.hasPassword}
+          onDeleteMediaWikiAccount={deleteMediaWikiAccount}
+          canSkipEmailVerification={canSkipEmailVerification}
+        />
       </section>
     </div>
   );
