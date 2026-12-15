@@ -134,12 +134,6 @@ export function MediawikiSectionContent({
       </article>
 
       <article className={styles.mediawiki_article}>
-        {data.emailFeedback && (
-          <p role="status" className={styles.mediawiki_article_p}>
-            {data.emailFeedback}
-          </p>
-        )}
-
         {data.emailVerified || canSkipEmailVerification ? (
           <>
             <div className={styles.mediawiki_article_header}>
@@ -159,7 +153,11 @@ export function MediawikiSectionContent({
               </p>
             </div>
             <div className={styles.mediawiki_article_footer_between}>
-              {shouldShowAuthFeedback && authFeedback ? (
+              {data.emailFeedback ? (
+                <p role="status" className={styles.mediawiki_status}>
+                  {data.emailFeedback}
+                </p>
+              ) : shouldShowAuthFeedback && authFeedback ? (
                 <p
                   role={authFeedback.type === "error" ? "alert" : "status"}
                   className={
@@ -173,7 +171,6 @@ export function MediawikiSectionContent({
               ) : (
                 <span />
               )}
-
               <CreateWikiAccountButton
                 key={data.mwUsername ?? "no-account"}
                 initialMwUsername={data.hasAccount ? data.mwUsername : null}
