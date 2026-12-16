@@ -1,25 +1,43 @@
-interface EmailLayoutInput {
-  content: string;
-  origin: string;
+export interface AccentColor {
+  background: string;
+  foreground: string;
 }
 
-const accentColors = [
-  "#3284eb",
-  "#f97316",
-  "#7aa2f7",
-  "#596333",
-  "#e09f3e",
-  "#c84b31",
+const accentColors: AccentColor[] = [
+  {
+    background: "#3284eb",
+    foreground: "#ffffff",
+  },
+  {
+    background: "#f97316",
+    foreground: "#232323",
+  },
+  {
+    background: "#7aa2f7",
+    foreground: "#232323",
+  },
+  {
+    background: "#596333",
+    foreground: "#ffffff",
+  },
+  {
+    background: "#e09f3e",
+    foreground: "#232323",
+  },
+  {
+    background: "#c84b31",
+    foreground: "#ffffff",
+  },
 ];
 
-export function getRandomAccentColor(): string {
+export function getRandomAccentColor(): AccentColor {
   return accentColors[Math.floor(Math.random() * accentColors.length)];
 }
 
 interface EmailLayoutInput {
   content: string;
   origin: string;
-  accentColor: string;
+  accentColor: AccentColor;
 }
 
 export function createEmailLayout({
@@ -96,7 +114,7 @@ export function createEmailLayout({
                       color: #232323;
                     ">
                       <span style="
-                        color: ${accentColor};
+                        color: ${accentColor.background};
                         font-weight: 700;
                       ">Wiki</span>Study
                     </span>

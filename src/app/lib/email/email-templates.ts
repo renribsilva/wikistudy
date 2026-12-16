@@ -1,7 +1,11 @@
 import "server-only";
 
 import { sendEmail } from "./email-service";
-import { createEmailLayout, getRandomAccentColor } from "./email-layout";
+import {
+  AccentColor,
+  createEmailLayout,
+  getRandomAccentColor,
+} from "./email-layout";
 
 function escapeHtml(value: string): string {
   return value
@@ -12,7 +16,11 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#039;");
 }
 
-function createActionButton(url: string, label: string, color: string): string {
+function createActionButton(
+  url: string,
+  label: string,
+  color: AccentColor,
+): string {
   return `
     <table
       role="presentation"
@@ -24,7 +32,7 @@ function createActionButton(url: string, label: string, color: string): string {
       <tr>
         <td
           align="center"
-          bgcolor="${color}"
+          bgcolor="${color.background}"
           style="border-radius: 6px;"
         >
           <a
@@ -32,7 +40,7 @@ function createActionButton(url: string, label: string, color: string): string {
             style="
               display: inline-block;
               padding: 12px 24px;
-              color: #ffffff;
+              color: ${color.foreground};
               font-size: 14px;
               font-weight: 600;
               text-decoration: none;
@@ -55,8 +63,6 @@ function createTextLink(url: string): string {
   `;
 }
 
-const accentColor = getRandomAccentColor();
-
 export async function sendPasswordResetEmail({
   to,
   resetUrl,
@@ -65,6 +71,7 @@ export async function sendPasswordResetEmail({
   resetUrl: string;
 }): Promise<void> {
   const origin = new URL(resetUrl).origin;
+  const accentColor = getRandomAccentColor();
 
   const html = createEmailLayout({
     origin,
@@ -131,6 +138,7 @@ export async function sendEmailVerificationEmail({
   verifyUrl: string;
 }): Promise<void> {
   const origin = new URL(verifyUrl).origin;
+  const accentColor = getRandomAccentColor();
 
   const html = createEmailLayout({
     origin,
