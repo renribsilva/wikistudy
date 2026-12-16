@@ -5,78 +5,26 @@ import { createEmailLayout } from "./email-layout";
 
 export async function sendPasswordResetEmail({
   to,
-  resetUrl,
 }: {
   to: string;
-  resetUrl: string;
 }): Promise<void> {
-  const html = createEmailLayout({
-    content: `
-      <h1 style="
-        margin: 0 0 16px;
-        font-size: 21px;
-        font-weight: 600;
-        color: #232323;
-      ">
-        Redefinição de senha
-      </h1>
+  const content = `
+    <h1>Redefinição de senha</h1>
 
-      <p>
-        Você solicitou a redefinição da sua senha no WikiStudy.
-      </p>
+    <p>
+      Você solicitou a redefinição da sua senha no WikiStudy.
+    </p>
 
-      <p>
-        Para continuar, utilize o botão abaixo:
-      </p>
+    <p>
+      Estamos realizando um teste de entrega de e-mail.
+    </p>
 
-      <table
-        role="presentation"
-        cellspacing="0"
-        cellpadding="0"
-        border="0"
-        style="margin: 28px 0;"
-      >
-        <tr>
-          <td
-            align="center"
-            bgcolor="#3284eb"
-            style="border-radius: 6px;"
-          >
-            <a
-              href="${resetUrl}"
-              style="
-                display: inline-block;
-                padding: 12px 22px;
-                color: #ffffff;
-                font-size: 14px;
-                font-weight: 600;
-                text-decoration: none;
-              "
-            >
-              Redefinir senha
-            </a>
-          </td>
-        </tr>
-      </table>
+    <p>
+      Se você não solicitou esta ação, ignore este e-mail.
+    </p>
+  `;
 
-      <p style="font-size: 13px; color: #777777;">
-        O link é válido por 30 minutos.
-      </p>
-
-      <p style="font-size: 13px; color: #777777;">
-        Se o botão não funcionar, copie e cole este endereço no navegador:
-      </p>
-
-      <p style="
-        font-size: 12px;
-        line-height: 1.5;
-        word-break: break-all;
-        color: #3284eb;
-      ">
-        ${resetUrl}
-      </p>
-    `,
-  });
+  const html = createEmailLayout({ content });
 
   const text = [
     "WikiStudy",
@@ -85,9 +33,7 @@ export async function sendPasswordResetEmail({
     "",
     "Você solicitou a redefinição da sua senha no WikiStudy.",
     "",
-    `Para continuar, acesse: ${resetUrl}`,
-    "",
-    "O link é válido por 30 minutos.",
+    "Estamos realizando um teste de entrega de e-mail.",
     "",
     "Se você não solicitou esta ação, ignore este e-mail.",
   ].join("\n");
