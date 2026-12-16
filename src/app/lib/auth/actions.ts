@@ -51,6 +51,11 @@ const ResetPasswordSchema = z
     password: z
       .string()
       .min(8, { error: "Deve ter pelo menos 8 caracteres." })
+      .max(72, { error: "Deve ter no máximo 72 caracteres." })
+      // O bcrypt ignora tudo após 72 bytes; acentos e emojis ocupam mais de 1.
+      .refine((value) => new TextEncoder().encode(value).length <= 72, {
+        error: "Senha longa demais: reduza o tamanho ou o número de acentos e símbolos.",
+      })
       .regex(/[a-zA-Z]/, { error: "Deve conter pelo menos uma letra." })
       .regex(/[0-9]/, { error: "Deve conter pelo menos um número." })
       .regex(/[^a-zA-Z0-9]/, {
