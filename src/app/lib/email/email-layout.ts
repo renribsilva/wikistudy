@@ -3,10 +3,22 @@ interface EmailLayoutInput {
   origin: string;
 }
 
+const accentColors = [
+  "#3284eb", // Light
+  "#f97316", // Dark
+  "#7aa2f7", // TokyoNight
+  "#596333", // Cafeteria
+  "#e09f3e", // Savana
+  "#c84b31", // Terracota
+];
+
 export function createEmailLayout({
   content,
   origin,
 }: EmailLayoutInput): string {
+  const wikiColor =
+    accentColors[Math.floor(Math.random() * accentColors.length)];
+
   const legalLinks = [
     { label: "Termos de Uso", path: "/tos" },
     { label: "Privacidade", path: "/privicy" },
@@ -76,7 +88,7 @@ export function createEmailLayout({
                       color: #232323;
                     ">
                       <span style="
-                        color: #3284eb;
+                        color: ${wikiColor};
                         font-weight: 700;
                       ">Wiki</span>Study
                     </span>
