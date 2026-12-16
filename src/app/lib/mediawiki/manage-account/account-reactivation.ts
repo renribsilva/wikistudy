@@ -4,11 +4,13 @@ import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { mediawikiAccounts, users } from "@/app/lib/database/schema";
 import { verifyMediaWikiAccount } from "../create-account/helpers/account-flow-helpers";
-import { ReactivateResult } from "./classes-types";
+import type { ReactivateResult } from "./classes-types";
+import type { LeaseGuard } from "../lock-lease/classes-types";
+import { assertLeaseTokenActiveInTx } from "../create-account/account-fetch";
 
 export async function reactivateMediaWikiAccount(
   userId: string,
-  signal?: AbortSignal,
+  lease: LeaseGuard,
 ): Promise<ReactivateResult> {
   const [existingAccount] = await db
     .select({
@@ -35,7 +37,7 @@ export async function reactivateMediaWikiAccount(
     mwPasswordEncrypted,
     {
       encrypted: true,
-      signal: signal,
+      signal: lease.signal,
     },
   );
 
@@ -47,10 +49,14 @@ export async function reactivateMediaWikiAccount(
     };
   }
 
-  await db
-    .update(users)
-    .set({ role: "colab" })
-    .where(and(eq(users.id, userId), ne(users.role, "admin")));
+  await db.transaction(async (tx) => {
+    await assertLeaseTokenActiveInTx(tx, userId, lease);
+
+    await tx
+      .update(users)
+      .set({ role: "colab" })
+      .where(and(eq(users.id, userId), ne(users.role, "admin")));
+  });
 
   return {
     ok: true,

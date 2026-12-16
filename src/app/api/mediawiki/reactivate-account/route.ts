@@ -9,6 +9,10 @@ import {
 } from "@/app/lib/rate-limit/rate-limit";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
+import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
+import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
+import { postgresClock } from "@/app/lib/mediawiki/create-account/account-fetch";
+
 // Limite de execução da função na Vercel. O fluxo faz várias chamadas ao
 // MediaWiki em sequência; sem isto, vale o padrão do plano.
 export const maxDuration = 60;
@@ -56,7 +60,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await reactivateMediaWikiAccount(userId);
+    const result = await withAccountLease(
+      userId,
+      (lease) => reactivateMediaWikiAccount(userId, lease),
+      postgresClock,
+    );
 
     if (result.ok === false) {
       return NextResponse.json(
@@ -79,6 +87,18 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     if (isRedirectError(err)) {
       throw err;
+    }
+
+    if (err instanceof LockNotAcquiredError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "ACCOUNT_CREATION_IN_PROGRESS",
+          error:
+            "Outra operação está sendo realizada nesta conta. Tente novamente.",
+        },
+        { status: 409 },
+      );
     }
 
     console.error("[POST /api/mediawiki/reactivate-account]", err);
