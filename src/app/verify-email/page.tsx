@@ -3,7 +3,7 @@ import { confirmEmailVerification } from "@/app/lib/auth/verification-actions";
 import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
 import PrimaryInnerLink from "@/components/tsx/links/primary/primary-inner-link";
 import { Card } from "@/components/tsx/snacks/card";
-import styles from "@/app/login/login.module.css";
+import styles from "./verify-email.module.css";
 
 export const metadata: Metadata = {
   title: "Confirmar e-mail",
@@ -26,23 +26,29 @@ export default async function VerifyEmailPage({
   const rawToken = typeof token === "string" ? token.trim() : "";
 
   return (
-    <div className={styles.login_wrapper}>
-      <Card className={styles.login_card}>
-        <h1 className={styles.login_title}>Confirmar e-mail</h1>
+    <div className={styles.verify_wrapper}>
+      <Card className={styles.verify_card}>
+        <h1 className={styles.verify_title}>Confirmar e-mail</h1>
 
         {rawToken ? (
-          <form action={confirmEmailVerification} className={styles.login_form}>
+          <form
+            action={confirmEmailVerification}
+            className={styles.verify_form}
+          >
             <p>Clique no botão para confirmar o seu e-mail no WikiStudy.</p>
             <input type="hidden" name="token" value={rawToken} />
             <PrimaryButton type="submit">Confirmar e-mail</PrimaryButton>
           </form>
         ) : (
           <>
-            <p role="alert" className={styles.form_alert}>
+            <p role="alert" className={styles.verify_form_alert}>
               Link de confirmação inválido. Peça um novo na página de
               colaborador.
             </p>
-            <PrimaryInnerLink href="/dashboard/settings/mediawiki">
+            <PrimaryInnerLink
+              href="/dashboard/settings/mediawiki"
+              className={styles.verify_link}
+            >
               Ir para a página de colaborador
             </PrimaryInnerLink>
           </>

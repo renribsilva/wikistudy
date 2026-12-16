@@ -31,10 +31,9 @@ export function VerifyEmailNotice() {
         </div>
 
         <p className={styles.mediawiki_article_p}>
-          Para começar a criar e editar conteúdos no WikiStudy, confirme
-          primeiro que o e-mail da sua conta é seu. Enviamos um link de
-          confirmação quando você se cadastrou. Se não encontrar, verifique o
-          spam ou peça um novo abaixo.
+          Para criar a sua conta de colaborador, confirme primeiro que o
+          e-mail da sua conta é seu. Peça o link de confirmação abaixo e, se
+          não o encontrar, verifique o spam.
         </p>
       </div>
       <div className={styles.mediawiki_article_footer_between}>
@@ -56,7 +55,7 @@ export function VerifyEmailNotice() {
               Enviando...
             </div>
           ) : (
-            "Reenviar e-mail de confirmação"
+            "Enviar e-mail de confirmação"
           )}
         </PrimaryButton>
       </div>

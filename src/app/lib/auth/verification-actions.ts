@@ -13,7 +13,7 @@ import { checkRateLimit, formatRetryAfter } from "../rate-limit/rate-limit";
 import { getClientIp } from "../rate-limit/client-ip";
 
 /**
- * Server Action do botão "Reenviar e-mail de confirmação".
+ * Server Action do botão "Enviar e-mail de confirmação".
  */
 export async function resendVerificationEmail(): Promise<{
   ok: boolean;
@@ -61,7 +61,7 @@ export async function resendVerificationEmail(): Promise<{
     if (result.ok) {
       return {
         ok: true,
-        message: "Enviamos um novo link de confirmação para o seu e-mail.",
+        message: "Enviamos o link de confirmação para o seu e-mail.",
       };
     }
 

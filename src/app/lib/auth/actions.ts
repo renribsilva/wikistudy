@@ -15,7 +15,6 @@ import {
 } from "./email-crypto";
 import { FormState, LoginFormSchema, SignupFormSchema } from "./definitions";
 import { sendPasswordResetEmail } from "../email/send-password-to-email";
-import { issueEmailVerification } from "./email-verification";
 import {
   checkRateLimit,
   formatRetryAfter,
@@ -189,18 +188,10 @@ export async function signup(
     };
   }
 
-  // 4. Envia o e-mail de confirmação. Uma falha aqui não impede o
-  // cadastro: o usuário pode pedir um novo link na página de colaborador.
-  try {
-    await issueEmailVerification(user.id);
-  } catch (err) {
-    console.error("[signup] Falha ao enviar e-mail de confirmação:", err);
-  }
-
-  // 5. Cria a sessão do usuário recém-cadastrado (ID UUIDv7)
+  // 4. Cria a sessão do usuário recém-cadastrado (ID UUIDv7)
   await createSession(user.id, user.sessionVersion);
 
-  // 6. Redireciona para a área autenticada (chamado fora do
+  // 5. Redireciona para a área autenticada (chamado fora do
   // try/catch pois lança erro interno do Next.js)
   redirect("/dashboard");
 }

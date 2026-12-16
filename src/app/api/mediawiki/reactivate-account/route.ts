@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
           ok: false,
           code: "EMAIL_NOT_VERIFIED",
           error:
-            "Confirme seu e-mail antes de se tornar colaborador. Use o link que enviamos ou peça um novo nesta página.",
+            "Confirme seu e-mail antes de se tornar colaborador. Peça o link de confirmação nesta página.",
         },
         { status: 403 },
       );
