@@ -21,7 +21,7 @@
     "lint:fix": "eslint --fix",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "test": "node --import tsx --test \"test/**/*.test.ts\""
+    "test": "node --import tsx --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.30.8",
