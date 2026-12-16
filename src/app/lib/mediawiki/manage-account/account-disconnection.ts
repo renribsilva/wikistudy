@@ -9,14 +9,25 @@ import {
   users,
 } from "@/app/lib/database/schema";
 import { DisconnectResult } from "./classes-types";
+import {
+  DistributedLockLostError,
+  type LeaseGuard,
+} from "../lock-lease/classes-types";
+import { assertLeaseTokenActiveInTx } from "../create-account/account-fetch";
 
 /**
  * Desativa o acesso de colaborador no WikiStudy mantendo o registro da conta
  * MediaWiki para permitir reativação futura sem criar outro usuário na
  * plataforma.
+ *
+ * @remarks
+ * Roda sob o lease por usuário (o mesmo de criar e reativar), então não
+ * concorre com essas operações. A confirmação do lease é refeita dentro da
+ * transação que grava.
  */
 export async function disconnectMediaWikiAccount(
   userId: string,
+  lease: LeaseGuard,
 ): Promise<DisconnectResult> {
   const [currentUser] = await db
     .select({
@@ -57,6 +68,8 @@ export async function disconnectMediaWikiAccount(
 
   try {
     await db.transaction(async (tx) => {
+      await assertLeaseTokenActiveInTx(tx, userId, lease);
+
       await tx
         .delete(mediawikiAccountPending)
         .where(eq(mediawikiAccountPending.userId, userId));
@@ -71,6 +84,9 @@ export async function disconnectMediaWikiAccount(
       }
     });
   } catch (dbErr) {
+    // Lease perdido não é falha de banco: a rota responde 409.
+    if (dbErr instanceof DistributedLockLostError) throw dbErr;
+
     console.error("[MediaWiki] Falha ao desativar modo colaborador:", {
       userId,
       mwUsername,

@@ -10,7 +10,10 @@ import {
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
-import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
+import {
+  DistributedLockLostError,
+  LockNotAcquiredError,
+} from "@/app/lib/mediawiki/lock-lease/classes-types";
 import { postgresClock } from "@/app/lib/mediawiki/create-account/account-fetch";
 
 // Limite de execução da função na Vercel. O fluxo faz várias chamadas ao
@@ -96,6 +99,17 @@ export async function POST(req: NextRequest) {
           code: "ACCOUNT_CREATION_IN_PROGRESS",
           error:
             "Outra operação está sendo realizada nesta conta. Tente novamente.",
+        },
+        { status: 409 },
+      );
+    }
+
+    if (err instanceof DistributedLockLostError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "ACCOUNT_OPERATION_INTERRUPTED",
+          error: "A operação foi interrompida. Tente novamente.",
         },
         { status: 409 },
       );
