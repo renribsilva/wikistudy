@@ -68,6 +68,14 @@ const ResetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
+/**
+ * Hash bcrypt (custo 10) de uma senha descartável. O login o compara quando o
+ * e-mail não existe, para gastar o mesmo tempo de quando existe e não revelar,
+ * pela demora da resposta, quais e-mails têm conta.
+ */
+const DUMMY_PASSWORD_HASH =
+  "$2b$10$eOVCz595ZFgkx5MednvNHeC5f6NXsdb9.KaCyFg1M0HPuIhhcnci6";
+
 function hashResetToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
 }
@@ -277,6 +285,7 @@ export async function login(
 
     const user = data[0];
     if (!user) {
+      await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
       return {
         message: "E-mail ou senha inválidos.",
       };

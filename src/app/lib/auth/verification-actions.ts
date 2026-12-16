@@ -1,7 +1,14 @@
 "use server";
 
+import { and, eq, gt, isNull } from "drizzle-orm";
+import { redirect } from "next/navigation";
 import { getUser } from "@/app/lib/authorization/dal";
-import { issueEmailVerification } from "./email-verification";
+import { db } from "@/app/lib/database/db";
+import { emailVerificationTokens, users } from "@/app/lib/database/schema";
+import {
+  hashVerificationToken,
+  issueEmailVerification,
+} from "./email-verification";
 import { checkRateLimit, formatRetryAfter } from "../rate-limit/rate-limit";
 import { getClientIp } from "../rate-limit/client-ip";
 
@@ -74,4 +81,54 @@ export async function resendVerificationEmail(): Promise<{
     console.error("[resendVerificationEmail]", err);
     return { ok: false, message: "Não foi possível enviar o e-mail." };
   }
+}
+
+/**
+ * Server Action do botão da página `/verify-email`.
+ *
+ * Marca o token como usado de forma atômica (só uma requisição consegue
+ * consumi-lo) e grava `email_verified_at` se ainda estiver vazio. Depois
+ * redireciona para a página de colaborador com `?email=ok` ou
+ * `?email=invalido`.
+ */
+export async function confirmEmailVerification(
+  formData: FormData,
+): Promise<void> {
+  const rawToken = formData.get("token");
+  let ok = false;
+
+  if (typeof rawToken === "string" && rawToken.trim()) {
+    const now = new Date();
+
+    try {
+      const [consumed] = await db
+        .update(emailVerificationTokens)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(
+              emailVerificationTokens.tokenHash,
+              hashVerificationToken(rawToken.trim()),
+            ),
+            isNull(emailVerificationTokens.usedAt),
+            gt(emailVerificationTokens.expiresAt, now),
+          ),
+        )
+        .returning({ userId: emailVerificationTokens.userId });
+
+      if (consumed) {
+        await db
+          .update(users)
+          .set({ emailVerifiedAt: now })
+          .where(
+            and(eq(users.id, consumed.userId), isNull(users.emailVerifiedAt)),
+          );
+        ok = true;
+      }
+    } catch (err) {
+      console.error("[confirmEmailVerification]", err);
+    }
+  }
+
+  redirect(`/dashboard/settings/mediawiki?email=${ok ? "ok" : "invalido"}`);
 }

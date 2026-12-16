@@ -77,7 +77,7 @@ export async function issueEmailVerification(
     });
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  const verifyUrl = `${appUrl}/api/auth/verify-email?token=${rawToken}`;
+  const verifyUrl = `${appUrl}/verify-email?token=${rawToken}`;
 
   await sendEmailVerificationEmail({
     to: decryptEmail(user.emailEncrypted),
