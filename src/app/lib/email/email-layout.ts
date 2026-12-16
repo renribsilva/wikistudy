@@ -114,8 +114,23 @@ export function createEmailLayout({
                     line-height: 1.7;
                     color: #888888;
                   ">
-                    Esta mensagem foi enviada automaticamente pelo WikiStudy.
-                    ${links}
+                    <table
+                      role="presentation"
+                      cellspacing="0"
+                      cellpadding="0"
+                      border="0"
+                    >
+                      <tr>
+                        <td style="padding-bottom: 8px;">
+                          Esta mensagem foi enviada automaticamente pelo WikiStudy.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          ${links}
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>
               </table>
