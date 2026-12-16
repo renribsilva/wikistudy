@@ -130,6 +130,11 @@ export function PasswordFormCard({
               {errorMessage}
             </p>
           )}
+          {!savedMessage && !errorMessage && (
+            <p className={styles.password_article_p}>
+              Use de 8 a 72 caracteres, com letra, número e caractere especial.
+            </p>
+          )}
         </div>
         <PrimaryButton type="submit" form={formId} disabled={saving}>
           {saving ? <ButtonSpinner /> : ""}

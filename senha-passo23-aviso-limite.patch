@@ -1,0 +1,14 @@
+diff --git a/src/components/tsx/routes/account/password-form.tsx b/src/components/tsx/routes/account/password-form.tsx
+index fceb2e5..04353b2 100644
+--- a/src/components/tsx/routes/account/password-form.tsx
++++ b/src/components/tsx/routes/account/password-form.tsx
+@@ -131,4 +131,9 @@ export function PasswordFormCard({
+             </p>
+           )}
++          {!savedMessage && !errorMessage && (
++            <p className={styles.password_article_p}>
++              Use de 8 a 72 caracteres, com letra, número e caractere especial.
++            </p>
++          )}
+         </div>
+         <PrimaryButton type="submit" form={formId} disabled={saving}>

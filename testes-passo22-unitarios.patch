@@ -1,0 +1,141 @@
+diff --git a/package.json b/package.json
+index a05dfa4..82b583b 100644
+--- a/package.json
++++ b/package.json
+@@ -21,5 +21,6 @@
+     "lint:fix": "eslint --fix",
+     "db:generate": "drizzle-kit generate",
+-    "db:migrate": "drizzle-kit migrate"
++    "db:migrate": "drizzle-kit migrate",
++    "test": "node --import tsx --test \"src/**/*.test.ts\""
+   },
+   "devDependencies": {
+diff --git a/src/app/lib/auth/safe-redirect.test.ts b/src/app/lib/auth/safe-redirect.test.ts
+new file mode 100644
+index 0000000..07e9531
+--- /dev/null
++++ b/src/app/lib/auth/safe-redirect.test.ts
+@@ -0,0 +1,76 @@
++import assert from "node:assert/strict";
++import { describe, it } from "node:test";
++import { DEFAULT_LOGIN_REDIRECT, getSafeCallbackUrl } from "./safe-redirect";
++
++describe("getSafeCallbackUrl", () => {
++  it("aceita caminhos internos de /dashboard, com query", () => {
++    assert.equal(getSafeCallbackUrl("/dashboard"), "/dashboard");
++    assert.equal(
++      getSafeCallbackUrl("/dashboard/settings/account"),
++      "/dashboard/settings/account",
++    );
++    assert.equal(
++      getSafeCallbackUrl("/dashboard/settings?tab=1"),
++      "/dashboard/settings?tab=1",
++    );
++  });
++
++  it("ignora espaços nas pontas", () => {
++    assert.equal(getSafeCallbackUrl("  /dashboard  "), "/dashboard");
++  });
++
++  it("rejeita valores que não são texto ou estão vazios", () => {
++    for (const value of [undefined, null, 42, {}, [], "", "   "]) {
++      assert.equal(getSafeCallbackUrl(value), DEFAULT_LOGIN_REDIRECT);
++    }
++  });
++
++  it("rejeita outros sites e URLs absolutas", () => {
++    for (const value of [
++      "https://evil.com",
++      "http://evil.com/dashboard",
++      "//evil.com",
++      "//evil.com/dashboard",
++      "javascript:alert(1)",
++      "dashboard",
++    ]) {
++      assert.equal(getSafeCallbackUrl(value), DEFAULT_LOGIN_REDIRECT, value);
++    }
++  });
++
++  it("rejeita barra invertida e caracteres de controle", () => {
++    for (const value of [
++      "/\\evil.com",
++      "/dashboard\\..\\x",
++      "/dashboard\nSet-Cookie: a=b",
++      "/dashboard\r\n",
++      "/dashboard\u0000",
++      "/dashboard\u007f",
++    ]) {
++      assert.equal(getSafeCallbackUrl(value), DEFAULT_LOGIN_REDIRECT);
++    }
++  });
++
++  it("rejeita rotas fora de /dashboard", () => {
++    for (const value of [
++      "/",
++      "/login",
++      "/api/auth/google",
++      "/dashboardx",
++      "/dashboard-evil",
++    ]) {
++      assert.equal(getSafeCallbackUrl(value), DEFAULT_LOGIN_REDIRECT, value);
++    }
++  });
++
++  it("rejeita valores com mais de 300 caracteres", () => {
++    assert.equal(
++      getSafeCallbackUrl(`/dashboard/${"a".repeat(300)}`),
++      DEFAULT_LOGIN_REDIRECT,
++    );
++  });
++
++  it("normaliza segmentos com ponto antes de checar a rota", () => {
++    assert.equal(getSafeCallbackUrl("/dashboard/../login"), DEFAULT_LOGIN_REDIRECT);
++  });
++});
+diff --git a/src/app/lib/rate-limit/ip-utils.test.ts b/src/app/lib/rate-limit/ip-utils.test.ts
+new file mode 100644
+index 0000000..d620d10
+--- /dev/null
++++ b/src/app/lib/rate-limit/ip-utils.test.ts
+@@ -0,0 +1,41 @@
++import assert from "node:assert/strict";
++import { describe, it } from "node:test";
++import { normalizeIp } from "./ip-utils";
++
++describe("normalizeIp", () => {
++  it("devolve 'unknown' para vazio ou inválido", () => {
++    for (const value of [undefined, null, "", "  ", "abc", "1.2.3", "::1::2"]) {
++      assert.equal(normalizeIp(value), "unknown", String(value));
++    }
++  });
++
++  it("mantém IPv4 e remove espaços", () => {
++    assert.equal(normalizeIp("203.0.113.7"), "203.0.113.7");
++    assert.equal(normalizeIp("  203.0.113.7 "), "203.0.113.7");
++  });
++
++  it("extrai o IPv4 de endereços IPv4 mapeados em IPv6", () => {
++    assert.equal(normalizeIp("::ffff:203.0.113.7"), "203.0.113.7");
++  });
++
++  it("agrupa IPv6 pelo prefixo /64 (4 primeiros grupos)", () => {
++    assert.equal(
++      normalizeIp("2001:db8:aaaa:bbbb:1:2:3:4"),
++      "2001:db8:aaaa:bbbb",
++    );
++    assert.equal(
++      normalizeIp("2001:db8:aaaa:bbbb:ffff:ffff:ffff:ffff"),
++      "2001:db8:aaaa:bbbb",
++    );
++  });
++
++  it("expande '::' e ignora maiúsculas e zeros à esquerda", () => {
++    assert.equal(normalizeIp("2001:DB8::1"), "2001:db8:0:0");
++    assert.equal(normalizeIp("::1"), "0:0:0:0");
++    assert.equal(normalizeIp("2001:0db8:0000:0000::1"), "2001:db8:0:0");
++  });
++
++  it("ignora o identificador de zona (%eth0)", () => {
++    assert.equal(normalizeIp("fe80::1%eth0"), "fe80:0:0:0");
++  });
++});
