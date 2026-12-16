@@ -4,21 +4,29 @@ interface EmailLayoutInput {
 }
 
 const accentColors = [
-  "#3284eb", // Light
-  "#f97316", // Dark
-  "#7aa2f7", // TokyoNight
-  "#596333", // Cafeteria
-  "#e09f3e", // Savana
-  "#c84b31", // Terracota
+  "#3284eb",
+  "#f97316",
+  "#7aa2f7",
+  "#596333",
+  "#e09f3e",
+  "#c84b31",
 ];
+
+export function getRandomAccentColor(): string {
+  return accentColors[Math.floor(Math.random() * accentColors.length)];
+}
+
+interface EmailLayoutInput {
+  content: string;
+  origin: string;
+  accentColor: string;
+}
 
 export function createEmailLayout({
   content,
   origin,
+  accentColor,
 }: EmailLayoutInput): string {
-  const wikiColor =
-    accentColors[Math.floor(Math.random() * accentColors.length)];
-
   const legalLinks = [
     { label: "Termos de Uso", path: "/tos" },
     { label: "Privacidade", path: "/privicy" },
@@ -88,7 +96,7 @@ export function createEmailLayout({
                       color: #232323;
                     ">
                       <span style="
-                        color: ${wikiColor};
+                        color: ${accentColor};
                         font-weight: 700;
                       ">Wiki</span>Study
                     </span>

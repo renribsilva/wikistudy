@@ -1,7 +1,7 @@
 import "server-only";
 
 import { sendEmail } from "./email-service";
-import { createEmailLayout } from "./email-layout";
+import { createEmailLayout, getRandomAccentColor } from "./email-layout";
 
 function escapeHtml(value: string): string {
   return value
@@ -12,7 +12,7 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#039;");
 }
 
-function createActionButton(url: string, label: string): string {
+function createActionButton(url: string, label: string, color: string): string {
   return `
     <table
       role="presentation"
@@ -24,7 +24,7 @@ function createActionButton(url: string, label: string): string {
       <tr>
         <td
           align="center"
-          bgcolor="#3284eb"
+          bgcolor="${color}"
           style="border-radius: 6px;"
         >
           <a
@@ -55,6 +55,8 @@ function createTextLink(url: string): string {
   `;
 }
 
+const accentColor = getRandomAccentColor();
+
 export async function sendPasswordResetEmail({
   to,
   resetUrl,
@@ -66,6 +68,7 @@ export async function sendPasswordResetEmail({
 
   const html = createEmailLayout({
     origin,
+    accentColor,
     content: `
       <p>Oi, ${escapeHtml(to)}.</p>
 
@@ -77,7 +80,7 @@ export async function sendPasswordResetEmail({
         Para continuar, clique no botão abaixo:
       </p>
 
-      ${createActionButton(resetUrl, "Redefinir senha")}
+      ${createActionButton(resetUrl, "Redefinir senha", accentColor)}
 
       <p>
         Se preferir, acesse o endereço diretamente:
@@ -131,18 +134,19 @@ export async function sendEmailVerificationEmail({
 
   const html = createEmailLayout({
     origin,
+    accentColor,
     content: `
       <p>Oi, ${escapeHtml(to)}.</p>
 
       <p>
-        Você solicitou a criação de uma conta no WikiStudy.
+        Você solicitou a verificação de uma conta no WikiStudy.
       </p>
 
       <p>
         Para confirmar seu endereço de e-mail, clique no botão abaixo:
       </p>
 
-      ${createActionButton(verifyUrl, "Confirmar e-mail")}
+      ${createActionButton(verifyUrl, "Confirmar e-mail", accentColor)}
 
       <p>
         Se preferir, acesse o endereço diretamente:
@@ -163,7 +167,7 @@ export async function sendEmailVerificationEmail({
   const text = [
     `Oi, ${to}.`,
     "",
-    "Você solicitou a criação de uma conta no WikiStudy.",
+    "Você solicitou a verificação de uma conta no WikiStudy.",
     "",
     "Para confirmar seu endereço de e-mail, acesse o endereço abaixo:",
     verifyUrl,
