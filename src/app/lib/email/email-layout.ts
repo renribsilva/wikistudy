@@ -70,7 +70,7 @@ export function createEmailLayout({
                     border-bottom: 1px solid #e5e5e5;
                   ">
                     <span style="
-                      font-size: 30px;
+                      font-size: 40px;
                       font-weight: 300;
                       letter-spacing: -0.8px;
                       color: #232323;
@@ -103,9 +103,6 @@ export function createEmailLayout({
                     color: #888888;
                   ">
                     Esta mensagem foi enviada automaticamente pelo WikiStudy.
-
-                    <br /><br />
-
                     ${links}
                   </td>
                 </tr>

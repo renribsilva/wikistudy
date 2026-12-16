@@ -12,6 +12,49 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#039;");
 }
 
+function createActionButton(url: string, label: string): string {
+  return `
+    <table
+      role="presentation"
+      cellspacing="0"
+      cellpadding="0"
+      border="0"
+      style="margin: 24px 0;"
+    >
+      <tr>
+        <td
+          align="center"
+          bgcolor="#3284eb"
+          style="border-radius: 6px;"
+        >
+          <a
+            href="${escapeHtml(url)}"
+            style="
+              display: inline-block;
+              padding: 12px 24px;
+              color: #ffffff;
+              font-size: 14px;
+              font-weight: 600;
+              text-decoration: none;
+              border-radius: 6px;
+            "
+          >${label}</a>
+        </td>
+      </tr>
+    </table>
+  `;
+}
+
+function createTextLink(url: string): string {
+  return `
+    <p style="overflow-wrap: anywhere;">
+      <a href="${escapeHtml(url)}" style="color: #3284eb;">
+        ${escapeHtml(url)}
+      </a>
+    </p>
+  `;
+}
+
 export async function sendPasswordResetEmail({
   to,
   resetUrl,
@@ -19,8 +62,10 @@ export async function sendPasswordResetEmail({
   to: string;
   resetUrl: string;
 }): Promise<void> {
+  const origin = new URL(resetUrl).origin;
+
   const html = createEmailLayout({
-    origin: new URL(resetUrl).origin,
+    origin,
     content: `
       <p>Oi, ${escapeHtml(to)}.</p>
 
@@ -29,15 +74,16 @@ export async function sendPasswordResetEmail({
       </p>
 
       <p>
-        Para continuar, acesse o endereço abaixo:
+        Para continuar, clique no botão abaixo:
       </p>
 
-      <p style="overflow-wrap: anywhere;">
-        <a
-          href="${escapeHtml(resetUrl)}"
-          style="color: #3284eb;"
-        >${escapeHtml(resetUrl)}</a>
+      ${createActionButton(resetUrl, "Redefinir senha")}
+
+      <p>
+        Se preferir, acesse o endereço diretamente:
       </p>
+
+      ${createTextLink(resetUrl)}
 
       <p>
         Este link é válido por 30 minutos.
@@ -48,8 +94,6 @@ export async function sendPasswordResetEmail({
       </p>
     `,
   });
-
-  const origin = new URL(resetUrl).origin;
 
   const text = [
     `Oi, ${to}.`,
@@ -63,9 +107,9 @@ export async function sendPasswordResetEmail({
     "",
     "Se você não solicitou esta alteração, ignore esta mensagem.",
     "",
-    "Termos de Uso: " + origin + "/tos",
-    "Privacidade: " + origin + "/privicy",
-    "Cookies: " + origin + "/cookies",
+    `Termos de Uso: ${origin}/tos`,
+    `Privacidade: ${origin}/privicy`,
+    `Cookies: ${origin}/cookies`,
   ].join("\n");
 
   await sendEmail({
@@ -83,8 +127,10 @@ export async function sendEmailVerificationEmail({
   to: string;
   verifyUrl: string;
 }): Promise<void> {
+  const origin = new URL(verifyUrl).origin;
+
   const html = createEmailLayout({
-    origin: new URL(verifyUrl).origin,
+    origin,
     content: `
       <p>Oi, ${escapeHtml(to)}.</p>
 
@@ -93,15 +139,16 @@ export async function sendEmailVerificationEmail({
       </p>
 
       <p>
-        Para confirmar seu endereço de e-mail, acesse o endereço abaixo:
+        Para confirmar seu endereço de e-mail, clique no botão abaixo:
       </p>
 
-      <p style="overflow-wrap: anywhere;">
-        <a
-          href="${escapeHtml(verifyUrl)}"
-          style="color: #3284eb;"
-        >${escapeHtml(verifyUrl)}</a>
+      ${createActionButton(verifyUrl, "Confirmar e-mail")}
+
+      <p>
+        Se preferir, acesse o endereço diretamente:
       </p>
+
+      ${createTextLink(verifyUrl)}
 
       <p>
         Este link é válido por 24 horas.
@@ -112,8 +159,6 @@ export async function sendEmailVerificationEmail({
       </p>
     `,
   });
-
-  const origin = new URL(verifyUrl).origin;
 
   const text = [
     `Oi, ${to}.`,
@@ -127,9 +172,9 @@ export async function sendEmailVerificationEmail({
     "",
     "Se você não criou uma conta no WikiStudy, ignore esta mensagem.",
     "",
-    "Termos de Uso: " + origin + "/tos",
-    "Privacidade: " + origin + "/privicy",
-    "Cookies: " + origin + "/cookies",
+    `Termos de Uso: ${origin}/tos`,
+    `Privacidade: ${origin}/privicy`,
+    `Cookies: ${origin}/cookies`,
   ].join("\n");
 
   await sendEmail({
