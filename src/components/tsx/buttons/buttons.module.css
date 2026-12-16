@@ -348,16 +348,33 @@
   font-size: 14px;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.settings_face_avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 5px;
 }
 
 .settings_face:hover {
   color: var(--text-primary);
 }
 
+.settings_face > div:first-child {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
 .settings_username {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

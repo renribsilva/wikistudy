@@ -28,12 +28,14 @@ export default function ProfileButton({
       onClick={onClick}
       className={styles.settings_face}
     >
-      <div>
+      <div className={styles.settings_face_avatar}>
         <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
       </div>
 
       {showUsername && (
-        <div className={styles.settings_username}>{userName}</div>
+        <div className={styles.settings_username} title={userName ?? undefined}>
+          {userName}
+        </div>
       )}
     </button>
   );
