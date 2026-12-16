@@ -1,8 +1,28 @@
 interface EmailLayoutInput {
   content: string;
+  origin: string;
 }
 
-export function createEmailLayout({ content }: EmailLayoutInput): string {
+export function createEmailLayout({
+  content,
+  origin,
+}: EmailLayoutInput): string {
+  const legalLinks = [
+    { label: "Termos de Uso", path: "/tos" },
+    { label: "Privacidade", path: "/privicy" },
+    { label: "Cookies", path: "/cookies" },
+  ];
+
+  const links = legalLinks
+    .map(
+      ({ label, path }) =>
+        `<a
+          href="${origin}${path}"
+          style="color: #777777; text-decoration: underline;"
+        >${label}</a>`,
+    )
+    .join(" · ");
+
   return `
     <!DOCTYPE html>
     <html lang="pt-BR">
@@ -79,12 +99,14 @@ export function createEmailLayout({ content }: EmailLayoutInput): string {
                     padding: 16px 28px;
                     border-top: 1px solid #e5e5e5;
                     font-size: 12px;
-                    line-height: 1.5;
+                    line-height: 1.7;
                     color: #888888;
                   ">
                     Esta mensagem foi enviada automaticamente pelo WikiStudy.
-                    <br />
-                    Se você não solicitou esta ação, pode ignorá-la.
+
+                    <br /><br />
+
+                    ${links}
                   </td>
                 </tr>
               </table>

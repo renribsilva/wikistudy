@@ -3,6 +3,15 @@ import "server-only";
 import { sendEmail } from "./email-service";
 import { createEmailLayout } from "./email-layout";
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 export async function sendPasswordResetEmail({
   to,
   resetUrl,
@@ -11,85 +20,52 @@ export async function sendPasswordResetEmail({
   resetUrl: string;
 }): Promise<void> {
   const html = createEmailLayout({
+    origin: new URL(resetUrl).origin,
     content: `
-      <h1 style="
-        margin: 0 0 16px;
-        font-size: 21px;
-        font-weight: 600;
-        color: #232323;
-      ">
-        Redefinição de senha
-      </h1>
+      <p>Oi, ${escapeHtml(to)}.</p>
 
       <p>
         Você solicitou a redefinição da sua senha no WikiStudy.
       </p>
 
       <p>
-        Para continuar, utilize o botão abaixo:
+        Para continuar, acesse o endereço abaixo:
       </p>
 
-      <table
-        role="presentation"
-        cellspacing="0"
-        cellpadding="0"
-        border="0"
-        style="margin: 28px 0;"
-      >
-        <tr>
-          <td
-            align="center"
-            bgcolor="#3284eb"
-            style="border-radius: 6px;"
-          >
-            <a
-              href="${resetUrl}"
-              style="
-                display: inline-block;
-                padding: 12px 22px;
-                color: #ffffff;
-                font-size: 14px;
-                font-weight: 600;
-                text-decoration: none;
-              "
-            >
-              Redefinir senha
-            </a>
-          </td>
-        </tr>
-      </table>
-
-      <p style="font-size: 13px; color: #777777;">
-        O link é válido por 30 minutos.
+      <p style="overflow-wrap: anywhere;">
+        <a
+          href="${escapeHtml(resetUrl)}"
+          style="color: #3284eb;"
+        >${escapeHtml(resetUrl)}</a>
       </p>
 
-      <p style="font-size: 13px; color: #777777;">
-        Se o botão não funcionar, copie e cole este endereço no navegador:
+      <p>
+        Este link é válido por 30 minutos.
       </p>
 
-      <p style="
-        font-size: 12px;
-        line-height: 1.5;
-        word-break: break-all;
-        color: #3284eb;
-      ">
-        ${resetUrl}
+      <p>
+        Se você não solicitou esta alteração, ignore esta mensagem.
       </p>
     `,
   });
 
+  const origin = new URL(resetUrl).origin;
+
   const text = [
-    "WikiStudy",
-    "",
-    "Redefinição de senha",
+    `Oi, ${to}.`,
     "",
     "Você solicitou a redefinição da sua senha no WikiStudy.",
     "",
-    `Para continuar, acesse: ${resetUrl}`,
+    "Para continuar, acesse o endereço abaixo:",
+    resetUrl,
     "",
-    "O link é válido por 30 minutos.",
+    "Este link é válido por 30 minutos.",
     "",
-    "Se você não solicitou esta ação, ignore este e-mail.",
+    "Se você não solicitou esta alteração, ignore esta mensagem.",
+    "",
+    "Termos de Uso: " + origin + "/tos",
+    "Privacidade: " + origin + "/privicy",
+    "Cookies: " + origin + "/cookies",
   ].join("\n");
 
   await sendEmail({
@@ -108,86 +84,52 @@ export async function sendEmailVerificationEmail({
   verifyUrl: string;
 }): Promise<void> {
   const html = createEmailLayout({
+    origin: new URL(verifyUrl).origin,
     content: `
-      <h1 style="
-        margin: 0 0 16px;
-        font-size: 21px;
-        font-weight: 600;
-        color: #232323;
-      ">
-        Confirme seu e-mail
-      </h1>
+      <p>Oi, ${escapeHtml(to)}.</p>
 
       <p>
-        Confirme que este endereço de e-mail pertence a você
-        para concluir seu cadastro no WikiStudy.
+        Você solicitou a criação de uma conta no WikiStudy.
       </p>
 
       <p>
-        Clique no botão abaixo para confirmar:
+        Para confirmar seu endereço de e-mail, acesse o endereço abaixo:
       </p>
 
-      <table
-        role="presentation"
-        cellspacing="0"
-        cellpadding="0"
-        border="0"
-        style="margin: 28px 0;"
-      >
-        <tr>
-          <td
-            align="center"
-            bgcolor="#3284eb"
-            style="border-radius: 6px;"
-          >
-            <a
-              href="${verifyUrl}"
-              style="
-                display: inline-block;
-                padding: 12px 22px;
-                color: #ffffff;
-                font-size: 14px;
-                font-weight: 600;
-                text-decoration: none;
-              "
-            >
-              Confirmar e-mail
-            </a>
-          </td>
-        </tr>
-      </table>
-
-      <p style="font-size: 13px; color: #777777;">
-        O link é válido por 24 horas.
+      <p style="overflow-wrap: anywhere;">
+        <a
+          href="${escapeHtml(verifyUrl)}"
+          style="color: #3284eb;"
+        >${escapeHtml(verifyUrl)}</a>
       </p>
 
-      <p style="font-size: 13px; color: #777777;">
-        Se o botão não funcionar, copie e cole este endereço no navegador:
+      <p>
+        Este link é válido por 24 horas.
       </p>
 
-      <p style="
-        font-size: 12px;
-        line-height: 1.5;
-        word-break: break-all;
-        color: #3284eb;
-      ">
-        ${verifyUrl}
+      <p>
+        Se você não criou uma conta no WikiStudy, ignore esta mensagem.
       </p>
     `,
   });
 
+  const origin = new URL(verifyUrl).origin;
+
   const text = [
-    "WikiStudy",
+    `Oi, ${to}.`,
     "",
-    "Confirme seu e-mail",
+    "Você solicitou a criação de uma conta no WikiStudy.",
     "",
-    "Confirme que este endereço de e-mail pertence a você para concluir seu cadastro no WikiStudy.",
+    "Para confirmar seu endereço de e-mail, acesse o endereço abaixo:",
+    verifyUrl,
     "",
-    `Para confirmar, acesse: ${verifyUrl}`,
+    "Este link é válido por 24 horas.",
     "",
-    "O link é válido por 24 horas.",
+    "Se você não criou uma conta no WikiStudy, ignore esta mensagem.",
     "",
-    "Se você não criou uma conta no WikiStudy, ignore este e-mail.",
+    "Termos de Uso: " + origin + "/tos",
+    "Privacidade: " + origin + "/privicy",
+    "Cookies: " + origin + "/cookies",
   ].join("\n");
 
   await sendEmail({
