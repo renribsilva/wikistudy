@@ -53,7 +53,8 @@ const ResetPasswordSchema = z
       .max(72, { error: "Deve ter no máximo 72 caracteres." })
       // O bcrypt ignora tudo após 72 bytes; acentos e emojis ocupam mais de 1.
       .refine((value) => new TextEncoder().encode(value).length <= 72, {
-        error: "Senha longa demais: reduza o tamanho ou o número de acentos e símbolos.",
+        error:
+          "Senha longa demais: reduza o tamanho ou o número de acentos e símbolos.",
       })
       .regex(/[a-zA-Z]/, { error: "Deve conter pelo menos uma letra." })
       .regex(/[0-9]/, { error: "Deve conter pelo menos um número." })
@@ -415,12 +416,12 @@ export async function requestPasswordReset(
         });
 
       const recipientEmail = decryptEmail(user.emailEncrypted);
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-      const resetUrl = `${appUrl}/login/reset-password?token=${rawToken}`;
+      // const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+      // const resetUrl = `${appUrl}/login/reset-password?token=${rawToken}`;
 
       await sendPasswordResetEmail({
         to: recipientEmail,
-        resetUrl,
+        // resetUrl,
       });
     }
     return { message: neutralMessage };
