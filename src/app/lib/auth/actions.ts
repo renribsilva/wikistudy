@@ -416,12 +416,12 @@ export async function requestPasswordReset(
         });
 
       const recipientEmail = decryptEmail(user.emailEncrypted);
-      // const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-      // const resetUrl = `${appUrl}/login/reset-password?token=${rawToken}`;
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+      const resetUrl = `${appUrl}/login/reset-password?token=${rawToken}`;
 
       await sendPasswordResetEmail({
         to: recipientEmail,
-        // resetUrl,
+        resetUrl,
       });
     }
     return { message: neutralMessage };
