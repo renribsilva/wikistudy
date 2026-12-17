@@ -15,7 +15,10 @@ import {
 import { getUser } from "../authorization/dal";
 import { mergeAndDeleteMediaWikiAccount } from "../mediawiki/manage-account/wikistudy-merge";
 import { withAccountLease } from "@/app/lib/mediawiki/lock-lease/with-account";
-import { LockNotAcquiredError } from "@/app/lib/mediawiki/lock-lease/classes-types";
+import {
+  DistributedLockLostError,
+  LockNotAcquiredError,
+} from "@/app/lib/mediawiki/lock-lease/classes-types";
 import {
   assertLeaseTokenActiveInTx,
   postgresClock,
@@ -94,6 +97,10 @@ export async function deleteAccount(input: {
 
   let leaseResult: LeaseResult;
 
+  // Fica true quando a conta já foi mesclada e excluída na MediaWiki. Serve
+  // para orientar o usuário se o lease se perder antes da exclusão local.
+  let wikiAccountMerged = false;
+
   try {
     leaseResult = await withAccountLease(
       currentUser.id,
@@ -154,6 +161,8 @@ export async function deleteAccount(input: {
           }
         }
 
+        wikiAccountMerged = Boolean(mediaWikiAccount);
+
         lease.throwIfLostLocally();
 
         // Confirma a lease no PostgreSQL e exclui o usuário na mesma transação.
@@ -183,6 +192,20 @@ export async function deleteAccount(input: {
         ok: false,
         error:
           "Já existe uma operação de gerenciamento da sua conta em andamento. Tente novamente em instantes.",
+      };
+    }
+
+    if (error instanceof DistributedLockLostError) {
+      console.error("[DeleteAccount] Lease perdido durante a exclusão:", {
+        userId: currentUser.id,
+        wikiAccountMerged,
+      });
+
+      return {
+        ok: false,
+        error: wikiAccountMerged
+          ? "Sua conta MediaWiki já foi excluída, mas a operação foi interrompida antes de concluir. Tente novamente para finalizar."
+          : "A operação foi interrompida. Tente novamente.",
       };
     }
 
