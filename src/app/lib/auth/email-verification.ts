@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { emailVerificationTokens, users } from "@/app/lib/database/schema";
 import { decryptEmail } from "./email-crypto";
+import { getAppUrl } from "../app-url";
 import { sendEmailVerificationEmail } from "../email/send-password-to-email";
 
 /** Validade do link de confirmação (24 horas). */
@@ -76,7 +77,7 @@ export async function issueEmailVerification(
       },
     });
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const appUrl = getAppUrl();
   const verifyUrl = `${appUrl}/verify-email?token=${rawToken}`;
 
   await sendEmailVerificationEmail({

@@ -5,6 +5,7 @@ import * as z from "zod";
 import bcrypt from "bcryptjs";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { db } from "@/app/lib/database/db";
 import { passwordResetTokens, users } from "@/app/lib/database/schema";
 import { createSession } from "@/app/lib/session/session-cryto";
@@ -22,6 +23,7 @@ import {
 } from "../rate-limit/rate-limit";
 import { getClientIp } from "../rate-limit/client-ip";
 import { getSafeCallbackUrl } from "./safe-redirect";
+import { getAppUrl } from "../app-url";
 
 /** Limites do login por janela de 15 minutos. */
 const LOGIN_WINDOW_SECONDS = 15 * 60;
@@ -416,12 +418,19 @@ export async function requestPasswordReset(
         });
 
       const recipientEmail = decryptEmail(user.emailEncrypted);
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-      const resetUrl = `${appUrl}/login/reset-password?token=${rawToken}`;
+      const resetUrl = `${getAppUrl()}/login/reset-password?token=${rawToken}`;
 
-      await sendPasswordResetEmail({
-        to: recipientEmail,
-        resetUrl,
+      // Envia depois da resposta: a demora (ou falha) do serviço de e-mail não
+      // pode diferenciar e-mails com conta de e-mails sem conta.
+      after(async () => {
+        try {
+          await sendPasswordResetEmail({
+            to: recipientEmail,
+            resetUrl,
+          });
+        } catch (err) {
+          console.error("[forgotPassword] Falha ao enviar e-mail:", err);
+        }
       });
     }
     return { message: neutralMessage };

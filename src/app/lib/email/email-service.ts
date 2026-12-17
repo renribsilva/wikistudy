@@ -3,6 +3,9 @@ import "server-only";
 const EMAIL_SERVICE_URL = process.env.EMAIL_SERVICE_URL?.trim();
 const EMAIL_SERVICE_API_KEY = process.env.EMAIL_SERVICE_API_KEY?.trim();
 
+/** Tempo máximo de espera pelo serviço de e-mail. */
+const EMAIL_REQUEST_TIMEOUT_MS = 10_000;
+
 interface SendEmailInput {
   to: string;
   subject: string;
@@ -39,6 +42,7 @@ export async function sendEmail({
         text,
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(EMAIL_REQUEST_TIMEOUT_MS),
     },
   );
 
