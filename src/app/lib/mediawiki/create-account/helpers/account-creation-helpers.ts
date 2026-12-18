@@ -11,12 +11,17 @@ import {
   hasSysopGroupInMediaWiki,
   lookupMediaWikiUser,
 } from "../../auth-account/mw-bureau";
-import { STALE_CREATING_MS } from "../../times";
+import {
+  RECONCILE_OPERATION_TIMEOUT_MS,
+  RECONCILE_STATEMENT_TIMEOUT_MS,
+  STALE_CREATING_MS,
+} from "../../times";
 import { recordPendingStatusBestEffort } from "../account-pending";
 import { loginBureaucratSession } from "../../auth-account/mw-auth";
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { runWithLease } from "./account-flow-helpers";
 import { MediaWikiAccountCreationResult } from "../../auth-account/helpers/classes-types";
+import { awaitWithAbortSignal } from "../../lock-lease/helpers/lease-helpers";
 
 const AUTO_GRANT_SYSOP = false;
 
@@ -73,7 +78,17 @@ export async function reconcilePendingAccountAsCreatedInTx(
 ): Promise<void> {
   lease.throwIfLostLocally();
 
-  await db.transaction(async (tx) => {
+  const timeoutSignal = AbortSignal.timeout(RECONCILE_OPERATION_TIMEOUT_MS);
+
+  const txPromise = db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT set_config(
+        'statement_timeout',
+        ${String(RECONCILE_STATEMENT_TIMEOUT_MS)},
+        true
+      )`,
+    );
+
     lease.throwIfLostLocally();
 
     const lockRows = await tx
@@ -93,6 +108,7 @@ export async function reconcilePendingAccountAsCreatedInTx(
     lease.throwIfLostLocally();
 
     const activeToken = parseFencingToken(lockRows[0]?.fencingToken);
+
     if (!activeToken || activeToken !== lease.fencingToken) {
       throw new DistributedLockLostError();
     }
@@ -120,6 +136,11 @@ export async function reconcilePendingAccountAsCreatedInTx(
       throw new DistributedLockLostError();
     }
   });
+
+  // Evita rejeição não tratada caso o timeout aconteça primeiro.
+  txPromise.catch(() => {});
+
+  await awaitWithAbortSignal(txPromise, timeoutSignal);
 }
 
 export function isStaleCreatingSnapshot(

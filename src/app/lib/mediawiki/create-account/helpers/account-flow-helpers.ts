@@ -12,7 +12,11 @@ import {
 } from "@/app/lib/database/schema";
 import { db } from "@/app/lib/database/db";
 import { and, eq, sql } from "drizzle-orm";
-import { STALE_CREATING_MS } from "../../times";
+import {
+  PENDING_STALE_CHECK_OPERATION_TIMEOUT_MS,
+  PENDING_STALE_CHECK_STATEMENT_TIMEOUT_MS,
+  STALE_CREATING_MS,
+} from "../../times";
 import {
   grantSysopGroupToColab,
   hasSysopGroupInMediaWiki,
@@ -20,6 +24,7 @@ import {
 } from "../../auth-account/mw-bureau";
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { persistAccountAndSyncRole } from "../account-persistence";
+import { awaitWithAbortSignal } from "../../lock-lease/helpers/lease-helpers";
 
 const AUTO_GRANT_SYSOP = false;
 
@@ -190,9 +195,20 @@ export async function isCreatingStaleWithLease(
   lease.throwIfLostLocally();
 
   const pendingToken = extractPendingFencingToken(pendingAccount);
+  const timeoutSignal = AbortSignal.timeout(
+    PENDING_STALE_CHECK_OPERATION_TIMEOUT_MS,
+  );
 
-  return db.transaction(async (tx) => {
+  const txPromise = db.transaction(async (tx) => {
     lease.throwIfLostLocally();
+
+    await tx.execute(
+      sql`SELECT set_config(
+        'statement_timeout',
+        ${String(PENDING_STALE_CHECK_STATEMENT_TIMEOUT_MS)},
+        true
+      )`,
+    );
 
     const activeLockRows = await tx
       .select({
@@ -246,6 +262,11 @@ export async function isCreatingStaleWithLease(
     // Não existe lock ativo. A recuperação depende da idade do registro.
     return hasExpiredSnapshotAge(pendingAccount);
   });
+
+  // Evita rejeição não tratada caso o timeout operacional ocorra primeiro.
+  txPromise.catch(() => {});
+
+  return awaitWithAbortSignal(txPromise, timeoutSignal);
 }
 
 export async function recoverAlreadyCreatedPendingAccount(

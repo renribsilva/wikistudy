@@ -80,3 +80,13 @@ export const ACQUIRE_STATEMENT_TIMEOUT_MS = 5_000;
 // Limite da operação completa de aquisição,
 // incluindo aquisição de conexão, transação e cleanup.
 export const ACQUIRE_OPERATION_TIMEOUT_MS = 8_000;
+
+// Limite de execução das instruções SQL da reconciliação.
+export const RECONCILE_STATEMENT_TIMEOUT_MS = 5_000;
+
+// Limite da operação completa de reconciliação,
+// incluindo aquisição de conexão e transação.
+export const RECONCILE_OPERATION_TIMEOUT_MS = 8_000;
+
+export const PENDING_STALE_CHECK_STATEMENT_TIMEOUT_MS = 5_000;
+export const PENDING_STALE_CHECK_OPERATION_TIMEOUT_MS = 8_000;
