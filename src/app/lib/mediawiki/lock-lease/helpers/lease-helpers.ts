@@ -8,6 +8,8 @@ import {
 import {
   CREATION_LOCK_GRACE_MARGIN_MS,
   CREATION_LOCK_TTL_MS,
+  LEASE_VERIFY_OPERATION_TIMEOUT_MS,
+  LEASE_VERIFY_STATEMENT_TIMEOUT_MS,
   RENEWAL_CONFIRMATION_TIMEOUT_MS,
   RENEWAL_OPERATION_TIMEOUT_MS,
   RENEWAL_STATEMENT_TIMEOUT_MS,
@@ -378,21 +380,37 @@ export async function verifyLeaseOwnershipInDb(
   ownerToken: string,
   fencingToken: bigint,
 ): Promise<boolean> {
-  const rows = await db
-    .select({
-      ownerToken: mediawikiAccountCreationLocks.ownerToken,
-      fencingToken: mediawikiAccountCreationLocks.fencingToken,
-    })
-    .from(mediawikiAccountCreationLocks)
-    .where(
-      and(
-        eq(mediawikiAccountCreationLocks.userId, userId),
-        sql`${mediawikiAccountCreationLocks.expiresAt} > clock_timestamp()`,
-      ),
-    )
-    .limit(1);
+  const timeoutSignal = AbortSignal.timeout(LEASE_VERIFY_OPERATION_TIMEOUT_MS);
 
-  const current = rows[0];
+  const statementTimeoutMs = Math.max(
+    1,
+    Math.round(LEASE_VERIFY_STATEMENT_TIMEOUT_MS),
+  );
+
+  const txPromise = db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT set_config('statement_timeout', ${String(statementTimeoutMs)}, true)`,
+    );
+
+    const rows = await tx
+      .select({
+        ownerToken: mediawikiAccountCreationLocks.ownerToken,
+        fencingToken: mediawikiAccountCreationLocks.fencingToken,
+      })
+      .from(mediawikiAccountCreationLocks)
+      .where(
+        and(
+          eq(mediawikiAccountCreationLocks.userId, userId),
+          sql`${mediawikiAccountCreationLocks.expiresAt} > clock_timestamp()`,
+        ),
+      )
+      .limit(1);
+
+    return rows[0] ?? null;
+  });
+
+  const current = await awaitWithAbortSignal(txPromise, timeoutSignal);
+
   if (!current) {
     return false;
   }

@@ -174,9 +174,8 @@ export async function signup(
 
     if (code === "23505") {
       return {
-        errors: {
-          email: ["Este e-mail já está cadastrado."],
-        },
+        message:
+          "Não foi possível concluir o cadastro. Verifique os dados informados ou tente entrar na sua conta.",
       };
     }
 
@@ -286,9 +285,9 @@ export async function login(
     }
 
     if (!user.password) {
+      await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
       return {
-        message:
-          'E-mail ou senha inválidos. Se você criou a conta com o Google, entre com o Google ou use "Esqueci a senha" para definir uma senha.',
+        message: "E-mail ou senha inválidos.",
       };
     }
 

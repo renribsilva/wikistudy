@@ -136,24 +136,63 @@ export async function GET(req: NextRequest) {
         .returning({ id: users.id, sessionVersion: users.sessionVersion });
 
       if (claimed) {
-        console.info("[google-oauth-callback] Conta não verificada assumida pelo dono do e-mail:", {
-          userId: claimed.id,
-        });
+        console.info(
+          "[google-oauth-callback] Conta não verificada assumida pelo dono do e-mail:",
+          {
+            userId: claimed.id,
+          },
+        );
+
         sessionUser = claimed;
+      } else {
+        // Outra autenticação pode ter confirmado a conta simultaneamente.
+        // Busca a versão atualizada para não criar uma sessão obsoleta.
+        const [currentUser] = await db
+          .select({ id: users.id, sessionVersion: users.sessionVersion })
+          .from(users)
+          .where(eq(users.id, sessionUser.id))
+          .limit(1);
+
+        sessionUser = currentUser;
       }
     } else {
-      const inserted = await db
-        .insert(users)
-        .values({
-          name: displayName,
-          emailBlindIndex,
-          emailEncrypted,
-          password: null,
-          emailVerifiedAt: new Date(),
-        })
-        .returning({ id: users.id, sessionVersion: users.sessionVersion });
+      try {
+        const inserted = await db
+          .insert(users)
+          .values({
+            name: displayName,
+            emailBlindIndex,
+            emailEncrypted,
+            password: null,
+            emailVerifiedAt: new Date(),
+          })
+          .returning({ id: users.id, sessionVersion: users.sessionVersion });
 
-      sessionUser = inserted[0];
+        sessionUser = inserted[0];
+      } catch (err) {
+        const isUniqueViolation =
+          typeof err === "object" &&
+          err !== null &&
+          "code" in err &&
+          err.code === "23505";
+
+        if (!isUniqueViolation) {
+          throw err;
+        }
+
+        // Outra autenticação pode ter criado a conta simultaneamente.
+        const [createdUser] = await db
+          .select({ id: users.id, sessionVersion: users.sessionVersion })
+          .from(users)
+          .where(eq(users.emailBlindIndex, emailBlindIndex))
+          .limit(1);
+
+        if (!createdUser) {
+          throw err;
+        }
+
+        sessionUser = createdUser;
+      }
     }
 
     if (!sessionUser) {

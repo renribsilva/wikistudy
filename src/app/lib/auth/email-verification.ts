@@ -1,6 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
 import { emailVerificationTokens, users } from "@/app/lib/database/schema";
 import { decryptEmail } from "./email-crypto";
@@ -11,7 +11,7 @@ import { sendEmailVerificationEmail } from "../email/send-password-to-email";
 const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Intervalo mínimo entre dois envios para o mesmo usuário (60 segundos). */
-const RESEND_COOLDOWN_MS = 60 * 1000;
+const EMAIL_VERIFICATION_COOLDOWN_MS = 60 * 1000;
 
 export function hashVerificationToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
@@ -47,26 +47,18 @@ export async function issueEmailVerification(
   if (!user) return { ok: false, reason: "not_found" };
   if (user.emailVerifiedAt) return { ok: false, reason: "already_verified" };
 
-  const [existing] = await db
-    .select({ createdAt: emailVerificationTokens.createdAt })
-    .from(emailVerificationTokens)
-    .where(eq(emailVerificationTokens.userId, userId))
-    .limit(1);
-
-  if (
-    existing &&
-    Date.now() - existing.createdAt.getTime() < RESEND_COOLDOWN_MS
-  ) {
-    return { ok: false, reason: "cooldown" };
-  }
-
   const rawToken = crypto.randomBytes(32).toString("hex");
   const tokenHash = hashVerificationToken(rawToken);
   const expiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
 
-  await db
+  const issued = await db
     .insert(emailVerificationTokens)
-    .values({ userId, tokenHash, expiresAt, createdAt: new Date() })
+    .values({
+      userId,
+      tokenHash,
+      expiresAt,
+      createdAt: new Date(),
+    })
     .onConflictDoUpdate({
       target: emailVerificationTokens.userId,
       set: {
@@ -75,7 +67,16 @@ export async function issueEmailVerification(
         usedAt: null,
         createdAt: new Date(),
       },
-    });
+      setWhere: sql`
+        ${emailVerificationTokens.createdAt}
+        <= now() - (${EMAIL_VERIFICATION_COOLDOWN_MS} * interval '1 millisecond')
+      `,
+    })
+    .returning({ userId: emailVerificationTokens.userId });
+
+  if (issued.length === 0) {
+    return { ok: false, reason: "cooldown" };
+  }
 
   const appUrl = getAppUrl();
   const verifyUrl = `${appUrl}/verify-email?token=${rawToken}`;

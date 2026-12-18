@@ -15,6 +15,7 @@ export type FlowSuccess = {
   alreadyExists: boolean;
   recovered: boolean;
   authenticated: boolean;
+  mwUserId?: number;
 };
 
 export type FlowFailure = {

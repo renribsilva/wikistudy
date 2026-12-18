@@ -65,3 +65,18 @@ export const RELEASE_STATEMENT_TIMEOUT_MS = 5_000;
 // Limite da operação completa de liberação do lease,
 // incluindo aquisição de conexão, execução e cleanup.
 export const RELEASE_OPERATION_TIMEOUT_MS = 8_000;
+
+// Limite de execução da instrução SQL responsável por verificar
+// a propriedade e a validade do lease.
+export const LEASE_VERIFY_STATEMENT_TIMEOUT_MS = 5_000;
+
+// Limite da operação completa de verificação,
+// incluindo aquisição de conexão e execução da transação.
+export const LEASE_VERIFY_OPERATION_TIMEOUT_MS = 8_000;
+
+// Limite de execução das instruções SQL responsáveis pela aquisição do lease.
+export const ACQUIRE_STATEMENT_TIMEOUT_MS = 5_000;
+
+// Limite da operação completa de aquisição,
+// incluindo aquisição de conexão, transação e cleanup.
+export const ACQUIRE_OPERATION_TIMEOUT_MS = 8_000;
