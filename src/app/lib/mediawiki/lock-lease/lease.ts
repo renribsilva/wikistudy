@@ -11,13 +11,13 @@ import {
   StartLockRenewalLoopOptions,
 } from "./classes-types";
 import {
-  awaitWithAbortSignal,
   createLeaseWatchdog,
   hasPendingLockRenewals,
   renewDistributedCreationLock,
   verifyLeaseOwnershipInDb,
   waitForPendingLockRenewals,
 } from "./helpers/lease-helpers";
+import { awaitWithAbortSignal } from "./helpers/await-with-abort-signal";
 
 export function startLockRenewalLoop(
   userId: string,

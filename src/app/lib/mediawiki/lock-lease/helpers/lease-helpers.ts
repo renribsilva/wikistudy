@@ -17,6 +17,7 @@ import {
 } from "../../times";
 import { db } from "@/app/lib/database/db";
 import { mediawikiAccountCreationLocks } from "@/app/lib/database/schema";
+import { awaitWithAbortSignal } from "./await-with-abort-signal";
 
 const pendingRenewalTransactions = new Map<string, Set<Promise<unknown>>>();
 
@@ -97,40 +98,6 @@ function combineAbortSignals(signals: Array<AbortSignal | undefined>): {
       }
     },
   };
-}
-
-export function awaitWithAbortSignal<T>(
-  promise: Promise<T>,
-  abortSignal: AbortSignal,
-): Promise<T> {
-  if (abortSignal.aborted) {
-    return Promise.reject(
-      abortSignal.reason ??
-        new DOMException("Operação abortada.", "AbortError"),
-    );
-  }
-
-  return new Promise<T>((resolve, reject) => {
-    const onAbort = () => {
-      reject(
-        abortSignal.reason ??
-          new DOMException("Operação abortada.", "AbortError"),
-      );
-    };
-
-    abortSignal.addEventListener("abort", onAbort, { once: true });
-
-    promise.then(
-      (value) => {
-        abortSignal.removeEventListener("abort", onAbort);
-        resolve(value);
-      },
-      (err) => {
-        abortSignal.removeEventListener("abort", onAbort);
-        reject(err);
-      },
-    );
-  });
 }
 
 function isTimeoutLikeError(err: unknown): boolean {

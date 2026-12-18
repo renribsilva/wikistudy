@@ -21,7 +21,7 @@ import { loginBureaucratSession } from "../../auth-account/mw-auth";
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { runWithLease } from "./account-flow-helpers";
 import { MediaWikiAccountCreationResult } from "../../auth-account/helpers/classes-types";
-import { awaitWithAbortSignal } from "../../lock-lease/helpers/lease-helpers";
+import { awaitWithAbortSignal } from "../../lock-lease/helpers/await-with-abort-signal";
 
 const AUTO_GRANT_SYSOP = false;
 

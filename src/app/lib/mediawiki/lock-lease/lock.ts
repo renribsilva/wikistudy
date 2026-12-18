@@ -11,7 +11,7 @@ import {
   ACQUIRE_STATEMENT_TIMEOUT_MS,
   CREATION_LOCK_TTL_MS,
 } from "../times";
-import { awaitWithAbortSignal } from "./helpers/lease-helpers";
+import { awaitWithAbortSignal } from "./helpers/await-with-abort-signal";
 
 const EXPIRES_AT_MS_EXPR = sql<
   number | string | bigint

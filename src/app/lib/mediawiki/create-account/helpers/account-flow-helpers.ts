@@ -24,7 +24,7 @@ import {
 } from "../../auth-account/mw-bureau";
 import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
 import { persistAccountAndSyncRole } from "../account-persistence";
-import { awaitWithAbortSignal } from "../../lock-lease/helpers/lease-helpers";
+import { awaitWithAbortSignal } from "../../lock-lease/helpers/await-with-abort-signal";
 
 const AUTO_GRANT_SYSOP = false;
 

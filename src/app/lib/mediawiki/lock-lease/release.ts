@@ -5,7 +5,7 @@ import {
   RELEASE_OPERATION_TIMEOUT_MS,
   RELEASE_STATEMENT_TIMEOUT_MS,
 } from "../times";
-import { awaitWithAbortSignal } from "./helpers/lease-helpers";
+import { awaitWithAbortSignal } from "./helpers/await-with-abort-signal";
 
 export async function releaseDistributedCreationLock(
   userId: string,
