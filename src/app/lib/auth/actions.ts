@@ -28,7 +28,12 @@ import { getAppUrl } from "../app-url";
 /** Limites do login por janela de 15 minutos. */
 const LOGIN_WINDOW_SECONDS = 15 * 60;
 const LOGIN_MAX_PER_IP = 20;
-const LOGIN_MAX_PER_EMAIL = 5;
+// Por par e-mail + IP: quem erra a senha trava só a si mesmo, e não o dono do
+// e-mail que está sendo atacado de outro lugar.
+const LOGIN_MAX_PER_EMAIL_AND_IP = 5;
+// Teto por e-mail, de qualquer IP: limita ataques distribuídos (muitos IPs,
+// um e-mail) sem que 5 requisições bastem para trancar a vítima.
+const LOGIN_MAX_PER_EMAIL_GLOBAL = 30;
 
 /** Limites de cadastro e "esqueci a senha" por janela de 1 hora. */
 const SIGNUP_WINDOW_SECONDS = 60 * 60;
@@ -36,7 +41,10 @@ const SIGNUP_MAX_PER_IP = 5;
 const SIGNUP_MAX_PER_EMAIL = 3;
 const FORGOT_WINDOW_SECONDS = 60 * 60;
 const FORGOT_MAX_PER_IP = 5;
-const FORGOT_MAX_PER_EMAIL = 3;
+const FORGOT_MAX_PER_EMAIL_AND_IP = 3;
+// Teto por e-mail, de qualquer IP: evita encher a caixa da vítima, mas é alto
+// o bastante para que um terceiro não a impeça de pedir a redefinição.
+const FORGOT_MAX_PER_EMAIL_GLOBAL = 10;
 
 const ForgotPasswordSchema = z.object({
   email: z
@@ -238,7 +246,7 @@ export async function login(
   // Vale para qualquer e-mail digitado, exista ele ou não, para a resposta
   // não revelar quais e-mails têm conta. As duas contagens sempre rodam.
   const ip = await getClientIp();
-  const [ipLimit, emailLimit] = await Promise.all([
+  const [ipLimit, pairLimit, globalLimit] = await Promise.all([
     checkRateLimit({
       action: "login",
       scope: "ip",
@@ -249,17 +257,25 @@ export async function login(
     checkRateLimit({
       action: "login",
       scope: "email",
+      identifier: `${email}|${ip}`,
+      max: LOGIN_MAX_PER_EMAIL_AND_IP,
+      windowSeconds: LOGIN_WINDOW_SECONDS,
+    }),
+    checkRateLimit({
+      action: "login-global",
+      scope: "email",
       identifier: email,
-      max: LOGIN_MAX_PER_EMAIL,
+      max: LOGIN_MAX_PER_EMAIL_GLOBAL,
       windowSeconds: LOGIN_WINDOW_SECONDS,
     }),
   ]);
 
-  if (!ipLimit.allowed || !emailLimit.allowed) {
-    const wait = Math.max(
-      ipLimit.allowed ? 0 : ipLimit.retryAfterSeconds,
-      emailLimit.allowed ? 0 : emailLimit.retryAfterSeconds,
-    );
+  const loginBlocked = [ipLimit, pairLimit, globalLimit].filter(
+    (limit) => !limit.allowed,
+  );
+
+  if (loginBlocked.length > 0) {
+    const wait = Math.max(...loginBlocked.map((l) => l.retryAfterSeconds));
     return {
       message: `Muitas tentativas de entrada. Tente novamente em ${formatRetryAfter(wait)}.`,
     };
@@ -301,11 +317,18 @@ export async function login(
 
     // 3.1 Login correto: zera o contador deste e-mail (o do IP continua),
     // para quem entra em vários dispositivos não se bloquear sozinho.
-    await resetRateLimit({
-      action: "login",
-      scope: "email",
-      identifier: email,
-    });
+    await Promise.all([
+      resetRateLimit({
+        action: "login",
+        scope: "email",
+        identifier: `${email}|${ip}`,
+      }),
+      resetRateLimit({
+        action: "login-global",
+        scope: "email",
+        identifier: email,
+      }),
+    ]);
 
     // 4. Cria a sessão do usuário autenticado (ID UUIDv7)
     await createSession(user.id, user.sessionVersion);
@@ -353,28 +376,40 @@ export async function requestPasswordReset(
 
   // Limite aplicado igual exista ou não a conta, para não revelar nada.
   const forgotIp = await getClientIp();
-  const [forgotIpLimit, forgotEmailLimit] = await Promise.all([
-    checkRateLimit({
-      action: "forgot",
-      scope: "ip",
-      identifier: forgotIp,
-      max: FORGOT_MAX_PER_IP,
-      windowSeconds: FORGOT_WINDOW_SECONDS,
-    }),
-    checkRateLimit({
-      action: "forgot",
-      scope: "email",
-      identifier: validatedFields.data.email,
-      max: FORGOT_MAX_PER_EMAIL,
-      windowSeconds: FORGOT_WINDOW_SECONDS,
-    }),
-  ]);
+  const [forgotIpLimit, forgotPairLimit, forgotGlobalLimit] = await Promise.all(
+    [
+      checkRateLimit({
+        action: "forgot",
+        scope: "ip",
+        identifier: forgotIp,
+        max: FORGOT_MAX_PER_IP,
+        windowSeconds: FORGOT_WINDOW_SECONDS,
+      }),
+      checkRateLimit({
+        action: "forgot",
+        scope: "email",
+        identifier: `${validatedFields.data.email}|${forgotIp}`,
+        max: FORGOT_MAX_PER_EMAIL_AND_IP,
+        windowSeconds: FORGOT_WINDOW_SECONDS,
+      }),
+      checkRateLimit({
+        action: "forgot-global",
+        scope: "email",
+        identifier: validatedFields.data.email,
+        max: FORGOT_MAX_PER_EMAIL_GLOBAL,
+        windowSeconds: FORGOT_WINDOW_SECONDS,
+      }),
+    ],
+  );
 
-  if (!forgotIpLimit.allowed || !forgotEmailLimit.allowed) {
-    const wait = Math.max(
-      forgotIpLimit.allowed ? 0 : forgotIpLimit.retryAfterSeconds,
-      forgotEmailLimit.allowed ? 0 : forgotEmailLimit.retryAfterSeconds,
-    );
+  const forgotBlocked = [
+    forgotIpLimit,
+    forgotPairLimit,
+    forgotGlobalLimit,
+  ].filter((limit) => !limit.allowed);
+
+  if (forgotBlocked.length > 0) {
+    const wait = Math.max(...forgotBlocked.map((l) => l.retryAfterSeconds));
     return {
       message: `Muitas solicitações. Tente novamente em ${formatRetryAfter(wait)}.`,
     };
