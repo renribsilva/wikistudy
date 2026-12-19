@@ -86,8 +86,9 @@ function resolveFriendlyError(
     case "CREATION_IN_PROGRESS":
       return "Já existe uma operação de criação de conta em andamento. Aguarde sua conclusão.";
 
+    case "ACCOUNT_OPERATION_INTERRUPTED":
     case "DISTRIBUTED_LOCK_LOST":
-      return "A operação perdeu a autorização para continuar. Tente novamente.";
+      return "A operação foi interrompida. Tente novamente.";
 
     case "ACCOUNT_CREATION_FAILED":
     case "ACCOUNT_VERIFICATION_FAILED":

@@ -8,6 +8,10 @@ import { users } from "@/app/lib/database/schema";
 import { SignupFormSchema } from "@/app/lib/auth/definitions";
 import { createSession } from "@/app/lib/session/session-cryto";
 import { getUser } from "../authorization/dal";
+import {
+  checkRateLimit,
+  formatRetryAfter,
+} from "@/app/lib/rate-limit/rate-limit";
 
 /** Erros seguidos da senha atual que bloqueiam novas tentativas. */
 const MAX_FAILED_ATTEMPTS = 5;
@@ -34,6 +38,21 @@ export async function updatePassword(input: {
   confirmPassword: string;
 }): Promise<Result> {
   const currentUser = await getUser();
+
+  const limit = await checkRateLimit({
+    action: "update-password",
+    scope: "user",
+    identifier: currentUser.id,
+    max: 5,
+    windowSeconds: 15 * 60,
+  });
+
+  if (!limit.allowed) {
+    return {
+      ok: false,
+      error: `Muitas tentativas. Tente novamente em ${formatRetryAfter(limit.retryAfterSeconds)}.`,
+    };
+  }
 
   const { currentPassword, newPassword, confirmPassword } = input;
 

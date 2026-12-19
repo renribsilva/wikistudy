@@ -2,7 +2,11 @@ import "server-only";
 
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/app/lib/database/db";
-import { mediawikiAccounts, users } from "@/app/lib/database/schema";
+import {
+  mediawikiAccounts,
+  users,
+  type UserRole,
+} from "@/app/lib/database/schema";
 import { verifyMediaWikiAccount } from "../create-account/helpers/account-flow-helpers";
 import type { ReactivateResult } from "./classes-types";
 import type { LeaseGuard } from "../lock-lease/classes-types";
@@ -49,18 +53,32 @@ export async function reactivateMediaWikiAccount(
     };
   }
 
-  await db.transaction(async (tx) => {
+  const role = await db.transaction(async (tx): Promise<UserRole> => {
     await assertLeaseTokenActiveInTx(tx, userId, lease);
 
-    await tx
+    const [updated] = await tx
       .update(users)
       .set({ role: "colab" })
-      .where(and(eq(users.id, userId), ne(users.role, "admin")));
+      .where(and(eq(users.id, userId), ne(users.role, "admin")))
+      .returning({ role: users.role });
+
+    if (updated) {
+      return updated.role;
+    }
+
+    // Nenhuma linha atualizada: administradores mantêm o papel atual.
+    const [current] = await tx
+      .select({ role: users.role })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    return current?.role ?? "colab";
   });
 
   return {
     ok: true,
-    role: "colab",
+    role,
     mwUsername,
   };
 }

@@ -14,6 +14,7 @@ const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
 const OAUTH_STATE_COOKIE = "google_oauth_state";
 const OAUTH_CALLBACK_COOKIE = "google_oauth_callback";
+const OAUTH_VERIFIER_COOKIE = "google_oauth_verifier";
 
 interface GoogleTokenResponse {
   access_token?: string;
@@ -31,6 +32,7 @@ function redirectToLogin(origin: string, errorCode: string): NextResponse {
   const res = NextResponse.redirect(loginUrl);
   res.cookies.delete(OAUTH_STATE_COOKIE);
   res.cookies.delete(OAUTH_CALLBACK_COOKIE);
+  res.cookies.delete(OAUTH_VERIFIER_COOKIE);
   return res;
 }
 
@@ -64,6 +66,11 @@ export async function GET(req: NextRequest) {
     return redirectToLogin(origin, "invalid_state");
   }
 
+  const codeVerifier = req.cookies.get(OAUTH_VERIFIER_COOKIE)?.value;
+  if (!codeVerifier) {
+    return redirectToLogin(origin, "invalid_state");
+  }
+
   if (!clientId || !clientSecret || !redirectUri) {
     return redirectToLogin(origin, "oauth_config");
   }
@@ -77,6 +84,7 @@ export async function GET(req: NextRequest) {
         client_id: clientId,
         client_secret: clientSecret,
         redirect_uri: redirectUri,
+        code_verifier: codeVerifier,
         grant_type: "authorization_code",
       }),
       cache: "no-store",
@@ -208,6 +216,7 @@ export async function GET(req: NextRequest) {
     const res = NextResponse.redirect(new URL(destination, origin));
     res.cookies.delete(OAUTH_STATE_COOKIE);
     res.cookies.delete(OAUTH_CALLBACK_COOKIE);
+    res.cookies.delete(OAUTH_VERIFIER_COOKIE);
     return res;
   } catch (err) {
     console.error("[google-oauth-callback]", err);

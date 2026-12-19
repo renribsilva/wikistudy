@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifySession } from "@/app/lib/authorization/dal";
 import { disconnectMediaWikiAccount } from "@/app/lib/mediawiki/manage-account/account-disconnection";
 import { updateSession } from "@/app/lib/session/session-cryto";
-import { validateRequestOrigin } from "../create-account/helpers";
+import { validateRequestOrigin } from "@/app/lib/security/request-origin";
 import {
   checkRateLimit,
   formatRetryAfter,

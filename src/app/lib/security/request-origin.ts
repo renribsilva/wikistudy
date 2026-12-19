@@ -29,7 +29,23 @@ function getAllowedOrigins(): Set<string> {
 }
 
 export function validateRequestOrigin(req: NextRequest): NextResponse | null {
-  const allowedOrigins = getAllowedOrigins();
+  let allowedOrigins: Set<string>;
+
+  try {
+    allowedOrigins = getAllowedOrigins();
+  } catch (err) {
+    console.error("[validateRequestOrigin] Configuração inválida:", err);
+
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "SERVER_MISCONFIGURED",
+        error: "Servidor mal configurado. Tente novamente mais tarde.",
+      },
+      { status: 500 },
+    );
+  }
+
   const origin = req.headers.get("origin");
 
   if (!origin || !allowedOrigins.has(origin)) {

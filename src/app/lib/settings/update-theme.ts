@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/app/lib/database/db";
 import { userPreferences } from "@/app/lib/database/schema";
 import { getUser } from "../authorization/dal";
+import {
+  checkRateLimit,
+  formatRetryAfter,
+} from "@/app/lib/rate-limit/rate-limit";
 import { OPTIONAL_THEMES, OptionalTheme } from "../themes/themes-config";
 
 export async function updateUserTheme(nextTheme: OptionalTheme | null) {
@@ -14,6 +18,21 @@ export async function updateUserTheme(nextTheme: OptionalTheme | null) {
   const currentUser = await getUser();
   if (!currentUser?.id) {
     return { ok: false as const, error: "Não autenticado." };
+  }
+
+  const limit = await checkRateLimit({
+    action: "update-theme",
+    scope: "user",
+    identifier: currentUser.id,
+    max: 30,
+    windowSeconds: 15 * 60,
+  });
+
+  if (!limit.allowed) {
+    return {
+      ok: false as const,
+      error: `Muitas tentativas. Tente novamente em ${formatRetryAfter(limit.retryAfterSeconds)}.`,
+    };
   }
 
   const normalizedTheme: OptionalTheme | null = nextTheme;

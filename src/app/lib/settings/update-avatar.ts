@@ -5,6 +5,10 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/app/lib/database/db";
 import { users } from "@/app/lib/database/schema";
 import { getUser } from "../authorization/dal";
+import {
+  checkRateLimit,
+  formatRetryAfter,
+} from "@/app/lib/rate-limit/rate-limit";
 
 export async function updateAvatarFace(faceId: number) {
   if (
@@ -19,6 +23,21 @@ export async function updateAvatarFace(faceId: number) {
   const currentUser = await getUser();
   if (!currentUser?.id) {
     return { ok: false as const, error: "Não autenticado." };
+  }
+
+  const limit = await checkRateLimit({
+    action: "update-avatar",
+    scope: "user",
+    identifier: currentUser.id,
+    max: 30,
+    windowSeconds: 15 * 60,
+  });
+
+  if (!limit.allowed) {
+    return {
+      ok: false as const,
+      error: `Muitas tentativas. Tente novamente em ${formatRetryAfter(limit.retryAfterSeconds)}.`,
+    };
   }
 
   const updated = await db

@@ -634,9 +634,8 @@ export async function executeCreateAccountFlow(
         status: 409,
         body: {
           ok: false,
-          code: "DISTRIBUTED_LOCK_LOST",
-          error:
-            "A operação perdeu o lock de execução ou foi substituída por outra tentativa.",
+          code: "ACCOUNT_OPERATION_INTERRUPTED",
+          error: "A operação foi interrompida. Tente novamente.",
         },
       };
     }
