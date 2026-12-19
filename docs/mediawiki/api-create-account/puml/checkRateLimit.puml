@@ -1,0 +1,104 @@
+@startuml
+title rate-limit/rate-limit.ts — checkRateLimit()
+
+start
+
+:Receber params;
+
+:Extrair parâmetros;
+
+note right
+  action: string
+  scope: RateLimitScope
+  identifier: string
+  max: number
+  windowSeconds: number
+end note
+
+partition "Registro da tentativa" {
+  :Gerar chave com rateLimitKey(action, scope, identifier);
+
+  :Calcular duração da janela;
+  :Verificar se a janela atual expirou;
+
+  :Executar INSERT em rateLimits;
+
+  note right
+    Valores iniciais:
+    key
+    count: 1
+
+    Em caso de conflito na chave:
+    - Se a janela expirou:
+      count = 1
+      windowStart = now()
+
+    - Caso contrário:
+      count = count + 1
+      windowStart permanece inalterado.
+
+    Retorna:
+    count
+    retryAfter
+  end note
+}
+
+if (Math.random() < CLEANUP_PROBABILITY?) then (Sim)
+  partition "Limpeza assíncrona" {
+    :Excluir registros antigos;
+
+    note right
+      Remove registros cuja
+      windowStart seja anterior a:
+
+      now() - STALE_AFTER_HOURS
+
+      A operação não é aguardada.
+      Falhas são registradas com
+      console.error().
+
+      Não interfere no resultado
+      da contagem da tentativa.
+    end note
+  }
+else (Não)
+  :Ignorar limpeza nesta execução;
+endif
+
+partition "Resultado" {
+  if (row.count <= max?) then (Sim)
+    :allowed = true;
+  else (Não)
+    :allowed = false;
+  endif
+
+  :Retornar RateLimitResult;
+
+  note right
+    allowed
+    count: row.count
+    retryAfterSeconds: row.retryAfter
+  end note
+}
+
+stop
+
+partition "Tratamento de exceções" {
+  :Capturar err;
+  :Registrar erro com console.error();
+
+  :Retornar RateLimitResult;
+
+  note right
+    allowed: true
+    count: 0
+    retryAfterSeconds: 0
+
+    Em caso de falha no controle
+    de tentativas, a requisição
+    é liberada.
+  end note
+}
+
+stop
+@enduml

@@ -1,0 +1,271 @@
+@startuml
+title app/lib/mediawiki/lock-lease/lock.ts — acquireDistributedCreationLock()
+
+start
+
+:Receber userId e ttlMs;
+
+note right
+  Parâmetros:
+  - userId: identificador do usuário
+  - ttlMs: duração do lease em milissegundos
+    (padrão: CREATION_LOCK_TTL_MS)
+
+  Retorno:
+  Promise<AcquiredLock>
+end note
+
+:Gerar ownerToken com crypto.randomUUID();
+
+:Definir expressão SQL para expiresAt;
+
+note right
+  clock_timestamp()
+  + (ttlMs * interval '1 millisecond')
+end note
+
+if (ttlMs é inteiro seguro e positivo?) then (Não)
+  :Lançar Error;
+
+  note right
+    "TTL do lock deve ser um inteiro positivo."
+  end note
+
+  stop
+else (Sim)
+  :Criar timeoutSignal;
+
+  note right
+    AbortSignal.timeout(
+      ACQUIRE_OPERATION_TIMEOUT_MS
+    )
+  end note
+endif
+
+partition "Transação PostgreSQL" {
+
+  :Iniciar transação;
+
+  note right
+    isolationLevel:
+    READ COMMITTED
+  end note
+
+  :Configurar statement_timeout;
+
+  note right
+    Executar:
+    SELECT set_config(
+      'statement_timeout',
+      ACQUIRE_STATEMENT_TIMEOUT_MS,
+      true
+    )
+
+    A configuração é local
+    à transação atual.
+  end note
+
+  :Consultar registro em
+  mediawikiAccountCreationLocks;
+
+  note right
+    Selecionar:
+    - userId
+    - fencingToken
+    - isExpired
+
+    isExpired:
+    expiresAt <= clock_timestamp()
+
+    Filtrar por userId.
+    Aplicar FOR UPDATE.
+    Limitar a 1 registro.
+  end note
+
+  :Obter existing;
+
+  if (Registro existente e não expirado?) then (Sim)
+
+    :Definir resultado da transação;
+
+    note right
+      acquired: false
+      ownerToken: token da tentativa atual
+      fencingToken: token do lock vigente
+    end note
+
+  else (Não)
+
+    :Alocar novo fencingToken;
+
+    note right
+      Executar:
+      [[allocateNextFencingToken.svg allocateNextFencingToken(userId, tx)]]
+
+      A alocação ocorre dentro
+      da transação atual.
+    end note
+
+    if (Registro existente?) then (Sim)
+
+      :Atualizar registro existente;
+
+      note right
+        Definir:
+        - ownerToken
+        - fencingToken
+        - expiresAt = expressão SQL definida
+          com clock_timestamp() e ttlMs
+
+        Filtrar por userId.
+
+        Retornar:
+        - userId
+        - expiresAtMs
+      end note
+
+      if (Registro atualizado?) then (Sim)
+
+        :Converter expiresAtMs;
+
+        note right
+          Executar parseEpochMsOrThrow().
+
+          Se o valor retornado pelo PostgreSQL
+          for inválido, lançar exceção
+          e abortar a transação.
+        end note
+
+        :Definir resultado da transação;
+
+        note right
+          acquired: true
+          ownerToken: token da tentativa atual
+          fencingToken: novo token alocado
+          expiresAtMs: expiração efetiva
+          retornada pelo PostgreSQL,
+          em milissegundos.
+        end note
+
+      else (Não)
+
+        :Definir resultado da transação;
+
+        note right
+          acquired: false
+          ownerToken: token da tentativa atual
+          fencingToken: 0n
+
+          A atualização não retornou registro.
+        end note
+
+      endif
+
+    else (Não)
+
+      :Tentar inserir novo registro;
+
+      note right
+        Definir:
+        - userId
+        - ownerToken
+        - fencingToken
+        - expiresAt = expressão SQL definida
+          com clock_timestamp() e ttlMs
+
+        ON CONFLICT DO NOTHING
+        para userId.
+
+        Retornar:
+        - userId
+        - expiresAtMs
+      end note
+
+      if (Inserção realizada?) then (Sim)
+
+        :Converter expiresAtMs;
+
+        note right
+          Executar parseEpochMsOrThrow().
+
+          Se o valor retornado pelo PostgreSQL
+          for inválido, lançar exceção
+          e abortar a transação.
+        end note
+
+        :Definir resultado da transação;
+
+        note right
+          acquired: true
+          ownerToken: token da tentativa atual
+          fencingToken: novo token alocado
+          expiresAtMs: expiração efetiva
+          retornada pelo PostgreSQL,
+          em milissegundos.
+        end note
+
+      else (Não)
+
+        :Consultar fencingToken do registro
+        vencedor para o userId;
+
+        note right
+          Selecionar fencingToken
+          em mediawikiAccountCreationLocks.
+
+          Filtrar por userId.
+          Limitar a 1 registro.
+        end note
+
+        :Definir resultado da transação;
+
+        note right
+          acquired: false
+          ownerToken: token da tentativa atual
+          fencingToken:
+          - token do vencedor, se encontrado;
+          - 0n, caso contrário.
+        end note
+
+      endif
+    endif
+  endif
+}
+
+partition "Controle de timeout" {
+
+  :Registrar tratamento de rejeição da txPromise;
+
+  note right
+    Executar:
+    txPromise.catch(() => {})
+
+    Evita rejeição não tratada caso
+    o timeout aconteça primeiro.
+  end note
+
+  :Aguardar transação com awaitWithAbortSignal();
+
+  note right
+    [[awaitWithAbortSignal.svg awaitWithAbortSignal(txPromise, timeoutSignal)]]
+
+    A operação é limitada por:
+    ACQUIRE_OPERATION_TIMEOUT_MS.
+  end note
+
+  if (Transação concluída antes do timeout?) then (Sim)
+
+    :Retornar resultado da transação;
+
+    stop
+
+  else (Não)
+
+    :Propagar erro de timeout ou abortamento;
+
+    stop
+
+  endif
+}
+
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers - runWithLease<T>()
+
+start
+
+:Receber lease, operation e options;
+
+:Executar lease.throwIfLostLocally();
+
+if (options.confirmDbBefore?) then (Sim)
+  :Executar lease.assertActiveInDb();
+endif
+
+partition "try - Executar operação" {
+
+  :Executar operation();
+
+  :Armazenar resultado;
+
+  :Executar lease.throwIfLostLocally();
+
+  if (options.confirmDbAfter?) then (Sim)
+    :Executar lease.assertActiveInDb();
+  endif
+
+  :Retornar resultado;
+
+}
+
+partition "catch - Tratar erro" {
+
+  if (err instanceof DistributedLockLostError\nou lease.signal.aborted?) then (Sim)
+
+    :Lançar nova DistributedLockLostError();
+
+    stop
+
+  else (Não)
+
+    :Executar lease.throwIfLostLocally();
+
+    :Propagar erro original;
+
+    stop
+
+  endif
+
+}
+
+@enduml

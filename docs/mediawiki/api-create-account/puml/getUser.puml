@@ -1,0 +1,34 @@
+@startuml
+title authorization/dal.ts — getUser()
+
+start
+
+:Executar getUser() através de cache();
+
+:Chamar verifySession();
+
+note right
+  Verifica a validade da sessão.
+  Se não houver sessão válida,
+  a função executa redirect("/login").
+end note
+
+:Obter estado da sessão com getSessionState();
+
+if (state.status !== "valid"?) then (Sim)
+  :Executar redirect("/login");
+
+  note right
+    Condição considerada inalcançável,
+    pois verifySession() já realizou
+    a validação e o redirecionamento.
+  end note
+
+  stop
+else (Não)
+  :Executar toUserView(state.user);
+  :Retornar dados do usuário;
+endif
+
+stop
+@enduml

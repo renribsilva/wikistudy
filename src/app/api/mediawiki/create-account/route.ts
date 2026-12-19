@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
           ok: false,
           code: "EMAIL_NOT_VERIFIED",
           error:
-            "Confirme seu e-mail antes de se tornar colaborador. Peça o link de confirmação nesta página.",
+            "Confirme seu e-mail antes de se tornar um editor no WikiStudy. Peça o link de confirmação nesta página.",
         },
         { status: 403 },
       );

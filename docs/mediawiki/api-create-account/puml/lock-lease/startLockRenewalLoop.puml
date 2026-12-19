@@ -1,0 +1,408 @@
+@startuml
+title app/lib/mediawiki/lock-lease/lease.ts - startLockRenewalLoop()
+
+start
+
+:Receber userId, ownerToken, fencingToken e options;
+
+note right
+  options:
+  - ttlMs (padrão: CREATION_LOCK_TTL_MS);
+  - clock;
+  - initialExpiresAtMs.
+
+  Retorna:
+  - lease;
+  - stop;
+  - ready.
+end note
+
+:Obter ttlMs, clock e initialExpiresAtMs;
+
+:Criar AbortController;
+
+:Inicializar estados;
+
+note right
+  initialized = false
+  lost = false
+  renewing = false
+  stopped = false
+  activeRenewalPromise = null
+  timer = null
+
+  leaseExpiresAtMs =
+  initialExpiresAtMs, se for número finito;
+  caso contrário, 0.
+
+  syncedDbNowMs = 0
+  localMidpointPerfMs = performance.now()
+end note
+
+:Definir syncDbClockReference();
+
+note right
+  Atualiza:
+  - syncedDbNowMs;
+  - localMidpointPerfMs.
+
+  O ponto de referência local é
+  calculado pela média entre
+  beforePerfMs e afterPerfMs.
+end note
+
+:Definir readDbNowAndSync();
+
+note right
+  1. Verifica se controller.signal
+     já está abortado.
+  2. Cria timeout com
+     CLOCK_READ_OPERATION_TIMEOUT_MS.
+  3. Combina controller.signal
+     e timeoutSignal com AbortSignal.any().
+  4. Registra beforePerfMs.
+  5. Consulta clock.nowMs() usando
+     awaitWithAbortSignal().
+  6. Verifica novamente o abortamento.
+  7. Registra afterPerfMs.
+  8. Sincroniza a referência do relógio.
+
+  Se o controller estiver abortado,
+  lança DistributedLockLostError.
+
+  Se ocorrer timeout, lança Error
+  com a mensagem de timeout.
+
+  Outros erros são propagados.
+end note
+
+:Definir getEstimatedDbNowMs();
+
+note right
+  Retorna:
+
+  syncedDbNowMs +
+  (performance.now() - localMidpointPerfMs)
+end note
+
+:Definir isInactive();
+
+note right
+  Retorna:
+  stopped || lost
+end note
+
+:Definir markLost();
+
+note right
+  Se lost já for true, não faz nada.
+
+  Caso contrário:
+  1. Define lost = true.
+  2. Define initialized = false.
+  3. Define renewing = false.
+  4. Cancela o timer, se existir.
+  5. Executa watchdog.stop().
+  6. Aborta controller.signal com
+     DistributedLockLostError.
+
+  Não libera o lock no PostgreSQL.
+end note
+
+:Definir abortInvalidInitialization(reason);
+
+note right
+  1. Define initialized = false.
+  2. Cancela o timer, se existir.
+  3. Executa markLost().
+  4. Retorna Promise.reject(new Error(reason)).
+end note
+
+:Criar watchdog com createLeaseWatchdog()
+[[helpers/createLeaseWatchdog.svg createLeaseWatchdog()]];
+
+note right
+  Recebe:
+  - getLeaseExpiresAtMs;
+  - getEstimatedDbNowMs;
+  - isRenewing;
+  - isInactive;
+  - markLost como onExpire.
+
+  Os intervalos e limites de monitoramento
+  são definidos dentro do watchdog.
+end note
+
+:Iniciar setInterval de renovação;
+
+note right
+  Intervalo:
+  CREATION_LOCK_RENEW_INTERVAL_MS.
+
+  A primeira execução ocorre após
+  o primeiro intervalo.
+
+  O timer é criado antes da inicialização,
+  mas só renova quando initialized = true.
+end note
+
+partition "Execução periódica de renovação" {
+
+  if (initialized e ciclo ativo?) then (Sim)
+
+    if (renewing?) then (Sim)
+
+      :Ignorar disparo;
+
+    else (Não)
+
+      :Verificar hasPendingLockRenewals()
+      [[helpers/hasPendingLockRenewals.svg hasPendingLockRenewals()]];
+
+      if (Há renovação pendente?) then (Sim)
+
+        :Ignorar disparo;
+
+      else (Não)
+
+        :Definir renewing = true;
+        :Executar watchdog.onRenewalStart();
+
+        :Iniciar runPromise;
+
+        :Executar readDbNowAndSync();
+
+        if (Ciclo inativo?) then (Sim)
+
+          :Interromper tentativa;
+
+        else (Não)
+
+          :Executar renewDistributedCreationLock()
+          [[helpers/renewDistributedCreationLock.svg renewDistributedCreationLock()]];
+
+          if (Promise resolvida?) then (Sim)
+
+            if (Ciclo inativo?) then (Sim)
+
+              :Ignorar resultado;
+
+            else (Não)
+
+              if (result.ok === true?) then (Sim)
+
+                :Atualizar leaseExpiresAtMs
+                com result.nextExpiresAtMs;
+
+              else (Não)
+
+                if (result.reason === "lost"?) then (Sim)
+
+                  :Executar markLost();
+
+                else (Não)
+
+                  :Executar readDbNowAndSync();
+
+                  if (Ciclo inativo?) then (Sim)
+
+                    :Ignorar resultado;
+
+                  else (Não)
+
+                    if (Tempo restante <=
+                    CREATION_LOCK_GRACE_MARGIN_MS?) then (Sim)
+
+                      :Executar markLost();
+
+                    else (Não)
+
+                      :Manter concessão sob acompanhamento;
+
+                    endif
+                  endif
+                endif
+              endif
+            endif
+
+          else (Não)
+
+            :Se o ciclo ainda estiver ativo,
+            executar markLost();
+
+          endif
+        endif
+
+        partition "finally de runPromise" {
+          :Definir renewing = false;
+          :Executar watchdog.onRenewalEnd();
+        }
+
+        :Criar trackedPromise com runPromise.finally();
+
+        note right
+          Quando trackedPromise termina:
+
+          Se activeRenewalPromise ainda
+          for igual a trackedPromise,
+          define activeRenewalPromise = null.
+        end note
+
+        :Definir activeRenewalPromise = trackedPromise;
+
+        :Executar void activeRenewalPromise;
+
+      endif
+    endif
+
+  else (Não)
+
+    :Ignorar disparo;
+
+  endif
+}
+
+note right
+  O setInterval não aguarda a Promise.
+
+  renewing e hasPendingLockRenewals()
+  impedem o início de outra tentativa
+  enquanto houver renovação em andamento
+  ou transação pendente registrada.
+end note
+
+:Executar timer.unref(), se disponível;
+
+partition "Inicialização do lease" {
+
+  :Validar clock e initialExpiresAtMs;
+
+  if (clock.nowMs é função e
+  initialExpiresAtMs é número finito?) then (Sim)
+
+    :Criar ready com função assíncrona;
+
+    :Executar readDbNowAndSync();
+
+    if (Consulta concluída?) then (Sim)
+
+      if (Ciclo inativo?) then (Sim)
+
+        :Lançar DistributedLockLostError;
+
+      else (Não)
+
+        :Definir leaseExpiresAtMs =
+        initialExpiresAtMs;
+
+        :Definir initialized = true;
+
+      endif
+
+    else (Não)
+
+      :Se o ciclo ainda estiver ativo,
+      executar markLost();
+
+      :Propagar o erro original;
+
+    endif
+
+  else (Não)
+
+    :Executar abortInvalidInitialization()
+    com a mensagem de configuração inválida;
+
+    :Atribuir Promise rejeitada a ready;
+
+  endif
+}
+
+:Definir assertNotClosedOrLost();
+
+note right
+  Lança DistributedLockLostError
+  se lost ou stopped forem true.
+end note
+
+:Montar objeto lease;
+
+note right
+  fencingToken:
+  Identifica a geração da concessão.
+
+  signal:
+  controller.signal.
+
+  isValid():
+  Retorna !lost && !stopped.
+
+  throwIfLostLocally():
+  Executa assertNotClosedOrLost().
+
+  assertActiveInDb():
+  1. Verifica o estado local.
+  2. Consulta verifyLeaseOwnershipInDb().
+  3. Verifica novamente o estado local.
+  4. Se o banco retornar false,
+     executa markLost() e lança erro.
+end note
+
+note right
+  [[helpers/verifyLeaseOwnershipInDb.svg verifyLeaseOwnershipInDb()]]
+
+  A consulta ocorre somente quando
+  lease.assertActiveInDb() é chamado.
+  Não é executada durante a montagem
+  do objeto lease.
+end note
+
+:Definir stop();
+
+note right
+  Se ainda não estiver stopped:
+
+  1. Define stopped = true.
+  2. Define initialized = false.
+  3. Executa watchdog.stop().
+  4. Cancela o timer periódico.
+  5. Aborta controller.signal,
+     se ainda não estiver abortado.
+
+  Em seguida, cria pendingDrain com
+  Promise.allSettled(), aguardando:
+
+  - activeRenewalPromise, se existir;
+  - waitForPendingLockRenewals().
+
+  waitForInFlightMs:
+  - Padrão: Infinity.
+  - Infinito: aguarda toda a drenagem.
+  - Finito: aguarda pendingDrain ou timeout.
+
+  O timeout não cancela pendingDrain.
+
+  Não libera o lock no PostgreSQL.
+end note
+
+note right
+  [[helpers/waitForPendingLockRenewals.svg waitForPendingLockRenewals()]]
+
+  A chamada ocorre dentro de stop(),
+  durante a criação de pendingDrain.
+end note
+
+:Retornar { lease, stop, ready };
+
+note right
+  withAccountLease() aguarda ready
+  antes de executar a função protegida.
+
+  Ao terminar, chama stop() e aguarda
+  a drenagem antes de executar
+  releaseDistributedCreationLock().
+end note
+
+stop
+
+@enduml

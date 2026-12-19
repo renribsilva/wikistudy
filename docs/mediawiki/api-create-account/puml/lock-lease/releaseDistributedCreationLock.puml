@@ -1,0 +1,106 @@
+@startuml
+title app/lib/mediawiki/lock-lease/release.ts - releaseDistributedCreationLock()
+
+start
+
+:Receber userId, ownerToken e fencingToken;
+
+:Criar timeoutSignal;
+
+note right
+  AbortSignal.timeout(
+    RELEASE_OPERATION_TIMEOUT_MS
+  )
+end note
+
+:Iniciar try;
+
+:Criar rawTxPromise com db.transaction();
+
+partition "Transação" {
+
+  :Configurar statement_timeout;
+
+  note right
+    Executar:
+
+    SELECT set_config(
+      'statement_timeout',
+      String(RELEASE_STATEMENT_TIMEOUT_MS),
+      true
+    )
+  end note
+
+  :Executar DELETE em
+  mediawikiAccountCreationLocks;
+
+  note right
+    Condições:
+    - userId corresponde;
+    - ownerToken corresponde;
+    - fencingToken corresponde.
+
+    A exclusão ocorre somente
+    quando as três condições
+    são satisfeitas.
+  end note
+
+}
+
+:Registrar tratamento de rejeição da rawTxPromise;
+
+note right
+  Executar:
+
+  rawTxPromise.catch(() => {});
+
+  Evita rejeição não tratada caso
+  o timeout aconteça primeiro.
+end note
+
+:Aguardar awaitWithAbortSignal();
+
+note right
+  Executar:
+
+  await awaitWithAbortSignal(
+    rawTxPromise,
+    timeoutSignal
+  );
+
+  Aguarda a transação ou propaga
+  o erro de timeout/abortamento.
+end note
+
+if (Transação concluída sem erro?) then (Sim)
+
+  :Concluir liberação;
+
+else (Não)
+
+  :Capturar erro;
+
+  :Registrar console.warn;
+
+  note right
+    Mensagem:
+    [MediaWiki] Falha ao liberar lock distribuído:
+
+    Dados registrados:
+    - userId;
+    - fencingToken.toString();
+    - timeout: timeoutSignal.aborted;
+    - operationTimeoutMs:
+      RELEASE_OPERATION_TIMEOUT_MS;
+    - statementTimeoutMs:
+      RELEASE_STATEMENT_TIMEOUT_MS;
+    - err.
+  end note
+
+  :Não propagar o erro;
+
+endif
+
+stop
+
+@enduml

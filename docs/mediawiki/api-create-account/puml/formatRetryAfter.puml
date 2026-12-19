@@ -1,0 +1,28 @@
+@startuml
+title rate-limit/rate-limit.ts — formatRetryAfter()
+
+start
+
+:Receber seconds;
+
+if (seconds <= 60?) then (Sim)
+  :Retornar "1 minuto";
+  stop
+endif
+
+if (seconds < 3600?) then (Sim)
+  :Calcular Math.ceil(seconds / 60);
+  :Retornar "{minutos} minutos";
+  stop
+endif
+
+:Calcular hours = Math.ceil(seconds / 3600);
+
+if (hours === 1?) then (Sim)
+  :Retornar "1 hora";
+else (Não)
+  :Retornar "{hours} horas";
+endif
+
+stop
+@enduml

@@ -1,0 +1,811 @@
+@startuml
+title app/lib/mediawiki/create-account/account-flow.ts — executeCreateAccountFlow()
+
+start
+
+:Receber userId e lease;
+
+partition "Validação inicial do lease" {
+  :Executar [[runWithLease.svg runWithLease()]];
+
+  note right
+    Callback sem operação:
+    async () => undefined
+
+    Opção:
+    confirmDbBefore = true
+  end note
+}
+
+partition "Verificação de conta existente" {
+
+  :Consultar mediawikiAccounts pelo userId;
+
+  note right
+    Executar a consulta dentro de runWithLease().
+
+    Opção:
+    confirmDbAfter = true
+  end note
+
+  if (Conta existente encontrada?) then (Sim)
+
+    :Registrar conta existente no log;
+
+    :Verificar autenticação da conta MediaWiki;
+
+    note right
+      Executar verifyMediaWikiAccount() dentro
+      de runWithLease().
+
+      Parâmetros:
+      - mwUsername;
+      - mwPasswordEncrypted;
+      - encrypted = true;
+      - lease.signal.
+
+      Opção:
+      confirmDbAfter = true
+    end note
+
+    if (Verificação falhou?) then (Sim)
+
+      :Retornar verification.status;
+
+      note right
+        code:
+        ACCOUNT_VERIFICATION_FAILED
+
+        error:
+        verification.error
+      end note
+
+      stop
+
+    else (Não)
+
+      partition "Concessão opcional de sysop" {
+
+        if (AUTO_GRANT_SYSOP?) then (Sim)
+
+          :Criar bureaucratCookieJar;
+
+          :Autenticar sessão burocrata;
+
+          note right
+            Executar loginBureaucratSession()
+            dentro de runWithLease().
+
+            Opções:
+            confirmDbBefore = true
+            confirmDbAfter = true
+          end note
+
+          if (Autenticação burocrata falhou?) then (Sim)
+
+            :Retornar bureaucratLogin.status;
+
+            note right
+              code:
+              BUREAUCRAT_LOGIN_FAILED
+
+              error:
+              bureaucratLogin.error
+            end note
+
+            stop
+
+          else (Não)
+
+            :Consultar grupos da conta MediaWiki;
+
+            note right
+              Executar hasSysopGroupInMediaWiki()
+              dentro de runWithLease().
+
+              Opções:
+              confirmDbBefore = true
+              confirmDbAfter = true
+            end note
+
+            if (Consulta inicial dos grupos falhou?) then (Sim)
+
+              :Retornar HTTP 502;
+
+              note right
+                code:
+                SYSOP_GROUP_CHECK_FAILED
+
+                error:
+                initialGroupsCheck.error
+              end note
+
+              stop
+
+            else (Não)
+
+              if (Conta já possui grupo sysop?) then (Sim)
+
+                :Continuar fluxo;
+
+              else (Não)
+
+                :Conceder grupo sysop à conta;
+
+                note right
+                  Executar grantSysopGroupToColab()
+                  dentro de runWithLease().
+
+                  Parâmetros:
+                  - mwUsername;
+                  - bureaucratCookieJar;
+                  - lease.signal.
+
+                  Opções:
+                  confirmDbBefore = true
+                  confirmDbAfter = true
+                end note
+
+                if (Concessão falhou?) then (Sim)
+
+                  :Retornar HTTP 502;
+
+                  note right
+                    code:
+                    SYSOP_GROUP_GRANT_FAILED
+
+                    error:
+                    sysopGrant.error
+                  end note
+
+                  stop
+
+                else (Não)
+
+                  :Confirmar grupos da conta novamente;
+
+                  note right
+                    Executar hasSysopGroupInMediaWiki()
+                    dentro de runWithLease().
+
+                    Opções:
+                    confirmDbBefore = true
+                    confirmDbAfter = true
+                  end note
+
+                  if (Consulta falhou ou sysop não confirmado?) then (Sim)
+
+                    :Retornar HTTP 502;
+
+                    note right
+                      code:
+                      SYSOP_GROUP_CONFIRMATION_FAILED
+
+                      error:
+                      - confirmedGroupsCheck.error,
+                        se a consulta falhou;
+                      - mensagem de ausência de confirmação,
+                        caso contrário.
+                    end note
+
+                    stop
+
+                  else (Não)
+
+                    :Continuar fluxo;
+
+                  endif
+                endif
+              endif
+            endif
+          endif
+
+        else (Não)
+
+          :Ignorar concessão de sysop;
+
+        endif
+      }
+
+      partition "Identificação da conta existente" {
+
+        :Normalizar existingAccount.mwUserId;
+
+        if (mwUserId existente é válido?) then (Sim)
+
+          :Consultar identificador da conta no MediaWiki;
+
+          note right
+            Executar lookupMediaWikiUser()
+            dentro de runWithLease().
+
+            Opções:
+            confirmDbBefore = true
+            confirmDbAfter = true
+          end note
+
+          if (Lookup inconclusivo?) then (Sim)
+
+            :Retornar HTTP 502;
+
+            note right
+              code:
+              ACCOUNT_USER_ID_LOOKUP_FAILED
+            end note
+
+            stop
+
+          else (Não)
+
+            if (Usuário não encontrado ou ID divergente?) then (Sim)
+
+              :Retornar HTTP 409;
+
+              note right
+                code:
+                ACCOUNT_USER_ID_MISMATCH
+              end note
+
+              stop
+
+            else (Não)
+
+              :Definir mwUserId = lookup.userId;
+
+            endif
+          endif
+
+        else (Não)
+
+          :Obter mwUserId com
+          fetchMediaWikiUserIdBestEffort();
+
+          note right
+            Identificador da operação:
+            existingAccount:userId
+          end note
+
+        endif
+      }
+
+      partition "Persistência da conta existente" {
+
+        :Executar persistAccountAndSyncRole();
+
+        note right
+          Não envolver em runWithLease().
+
+          A própria persistência valida
+          o lease dentro da transação.
+
+          Uma validação posterior ao commit
+          poderia indicar perda do lock
+          mesmo após persistência bem-sucedida.
+        end note
+
+        if (Persistência falhou?) then (Sim)
+
+          :Retornar persisted.status;
+
+          note right
+            code:
+            ACCOUNT_PERSIST_FAILED
+
+            error:
+            persisted.error
+          end note
+
+          stop
+
+        else (Não)
+
+          :Executar clearPendingBestEffort();
+
+          note right
+            Parâmetros:
+            - userId;
+            - lease;
+            - "existingAccount".
+          end note
+
+          :Registrar conta verificada com sucesso;
+
+          :Retornar HTTP 200;
+
+          note right
+            code:
+            ACCOUNT_ALREADY_LINKED
+
+            Campos:
+            - ok = true;
+            - alreadyExists = true;
+            - recovered = false;
+            - authenticated = true;
+            - username;
+            - mwUserId, se não for null;
+            - role;
+            - message.
+          end note
+
+          stop
+
+        endif
+      }
+    endif
+
+  else (Não)
+
+    :Continuar para verificação de pendência;
+
+  endif
+}
+
+partition "Leitura e validação da pendência" {
+
+  :Consultar mediawikiAccountPending pelo userId;
+
+  note right
+    Executar a consulta dentro
+    de runWithLease().
+
+    Opção:
+    confirmDbAfter = true
+  end note
+
+  :Interpretar status com parseMediawikiCreationStatus();
+
+  if (Existe pendência com status inválido?) then (Sim)
+
+    :Registrar status inválido no log;
+
+    :Retornar HTTP 500;
+
+    note right
+      code:
+      INVALID_PENDING_STATUS
+    end note
+
+    stop
+
+  else (Não)
+
+    :Verificar se CREATING está obsoleto;
+
+    note right
+      Somente quando existe pendência
+      com status CREATING.
+
+      Executar isCreatingStaleWithLease()
+      dentro de runWithLease().
+
+      Opções:
+      confirmDbBefore = true
+      confirmDbAfter = true
+
+      Nos demais casos:
+      creatingIsStale = false.
+    end note
+
+    :Verificar snapshot de credenciais
+    com hasCompleteLocalCredentialsSnapshot();
+
+  endif
+}
+
+partition "Tratamento do status da pendência" {
+
+  if (Existe pendência válida?) then (Sim)
+
+    switch (parsedPendingStatus)
+
+      case (CREATING)
+
+        if (Criação ainda não está obsoleta?) then (Sim)
+
+          :Retornar HTTP 409;
+
+          note right
+            code:
+            CREATION_IN_PROGRESS
+          end note
+
+          stop
+
+        else (Não)
+
+          :Permitir reconciliação da criação obsoleta;
+
+        endif
+
+      case (CREATED)
+
+        if (Credenciais locais completas?) then (Sim)
+
+          :Executar recoverAlreadyCreatedPendingAccount();
+
+          :Retornar resultado da recuperação;
+
+          stop
+
+        else (Não)
+
+          :Permitir reconciliação da pendência;
+
+        endif
+
+      case (FAILED)
+
+        :Registrar estado FAILED;
+
+        :Redefinir status para PREPARED;
+
+        note right
+          Executar setPendingStatus()
+          dentro de runWithLease().
+
+          Opções:
+          confirmDbBefore = true
+          confirmDbAfter = true
+        end note
+
+        if (Redefinição falhou?) then (Sim)
+
+          :Retornar HTTP 500;
+
+          note right
+            code:
+            PENDING_RESET_FAILED
+          end note
+
+          stop
+
+        else (Não)
+
+          :Continuar fluxo;
+
+        endif
+
+      case (UNKNOWN)
+
+        :Continuar fluxo;
+
+      case (PREPARED)
+
+        :Continuar fluxo;
+
+    endswitch
+
+  else (Não)
+
+    :Continuar sem pendência;
+
+  endif
+}
+
+partition "Decisão de reconciliação" {
+
+  :Calcular shouldDelegateReconcileToCreation;
+
+  note right
+    true quando:
+
+    - existe pendingAccount; e
+    - status é UNKNOWN; ou
+    - status é CREATED sem credenciais completas; ou
+    - status é CREATING obsoleto.
+  end note
+
+  if (shouldDelegateReconcileToCreation?) then (Sim)
+
+    :Pular consulta ao limite diário;
+
+    :Não preparar nova pendência;
+
+    :Definir prepared = undefined;
+
+  else (Não)
+
+    partition "Limite diário de criação" {
+
+      :Consultar peekRateLimit();
+
+      note right
+        Parâmetros:
+        - DAILY_ACCOUNT_LIMIT;
+        - identifier = userId.
+      end note
+
+      if (Limite diário atingido?) then (Sim)
+
+        :Retornar HTTP 429;
+
+        note right
+          code:
+          DAILY_ACCOUNT_LIMIT
+
+          A mensagem utiliza:
+          formatRetryAfter(
+            dailyLimit.retryAfterSeconds
+          ).
+        end note
+
+        stop
+
+      else (Não)
+
+        :Preparar pendência;
+
+        note right
+          Executar preparePendingMediaWikiAccount()
+          dentro de runWithLease().
+
+          Opções:
+          confirmDbBefore = true
+          confirmDbAfter = true
+        end note
+
+        if (Preparação falhou?) then (Sim)
+
+          :Retornar prepared.status;
+
+          note right
+            code:
+            PENDING_PREPARE_FAILED
+
+            error:
+            prepared.error
+          end note
+
+          stop
+
+        else (Não)
+
+          :Manter resultado prepared;
+
+        endif
+      endif
+    }
+  endif
+}
+
+partition "Criação ou reconciliação da conta" {
+
+  :Executar executeMediaWikiAccountCreation();
+
+  note right
+    Parâmetros:
+    - userId;
+    - lease;
+    - prepared.
+  end note
+
+  if (Criação ou reconciliação falhou?) then (Sim)
+
+    :Retornar created.status;
+
+    note right
+      code:
+      ACCOUNT_CREATION_FAILED
+
+      error:
+      created.error
+    end note
+
+    stop
+
+  else (Não)
+
+    if (created.account existe?) then (Sim)
+
+      :Extrair username, password,
+      alreadyVerified e recovered;
+
+    else (Não)
+
+      :Retornar HTTP 500;
+
+      note right
+        code:
+        ACCOUNT_DETAILS_MISSING
+      end note
+
+      stop
+
+    endif
+  endif
+}
+
+partition "Contabilização e identificação" {
+
+  if (Conta foi recuperada?) then (Sim)
+
+    :Não incrementar limite diário;
+
+  else (Não)
+
+    :Incrementar limite diário com checkRateLimit();
+
+    note right
+      Parâmetros:
+      - DAILY_ACCOUNT_LIMIT;
+      - identifier = userId.
+
+      Executado após sucesso na MediaWiki,
+      antes das etapas seguintes.
+    end note
+
+  endif
+
+  :Obter mwUserId da conta criada;
+
+  note right
+    Primeiro tenta normalizar
+    created.account.mwUserId.
+
+    Se não houver ID válido,
+    executa fetchMediaWikiUserIdBestEffort().
+
+    Identificador:
+    executeCreateAccountFlow:userId
+  end note
+
+  :Normalizar resolvedMwUserId;
+}
+
+partition "Verificação pós-criação" {
+
+  if (alreadyVerified?) then (Sim)
+
+    :Pular verificação de autenticação;
+
+  else (Não)
+
+    :Verificar autenticação no MediaWiki;
+
+    note right
+      Executar verifyMediaWikiAccount()
+      dentro de runWithLease().
+
+      Parâmetros:
+      - username;
+      - password;
+      - lease.signal;
+      - failureMessage.
+
+      Opção:
+      confirmDbAfter = true
+    end note
+
+    if (Verificação falhou?) then (Sim)
+
+      :Retornar verification.status;
+
+      note right
+        code:
+        POST_CREATION_VERIFICATION_FAILED
+      end note
+
+      stop
+
+    else (Não)
+
+      :Continuar fluxo;
+
+    endif
+  endif
+}
+
+partition "Persistência da conta criada ou recuperada" {
+
+  :Executar persistAccountAndSyncRole();
+
+  note right
+    Não envolver em runWithLease().
+
+    A persistência valida o lease
+    dentro da transação.
+
+    Dados:
+    - userId;
+    - mwUsername = username;
+    - plainPassword = password;
+    - mwUserId.
+
+  end note
+
+  if (Persistência falhou?) then (Sim)
+
+    :Retornar persisted.status;
+
+    note right
+      code:
+      ACCOUNT_PERSIST_FAILED
+
+      error:
+      persisted.error
+    end note
+
+    stop
+
+  else (Não)
+
+    :Executar clearPendingBestEffort();
+
+    note right
+      Parâmetros:
+      - userId;
+      - lease;
+      - "afterCreateOrReconcile".
+    end note
+
+    :Registrar conclusão do processo;
+
+    :Calcular isRecovered = Boolean(recovered);
+
+    :Retornar HTTP 201;
+
+    note right
+      code:
+      - ACCOUNT_RECOVERED, se recuperada;
+      - ACCOUNT_CREATED, caso contrário.
+
+      Campos:
+      - ok = true;
+      - alreadyExists = false;
+      - recovered = isRecovered;
+      - authenticated = true;
+      - username;
+      - mwUserId, se não for null;
+      - role;
+      - message.
+    end note
+
+    stop
+
+  endif
+}
+
+partition "Tratamento de exceções" {
+
+  note right
+    O bloco catch envolve todo o fluxo.
+  end note
+
+  if (Exceção é DistributedLockLostError?) then (Sim)
+
+    :Registrar perda do lock no console.warn;
+
+    note right
+      Dados:
+      - userId;
+      - fencingToken.toString().
+    end note
+
+    :Retornar HTTP 409;
+
+    note right
+      code:
+      ACCOUNT_OPERATION_INTERRUPTED
+
+      error:
+      A operação foi interrompida.
+      Tente novamente.
+    end note
+
+    stop
+
+  else (Não)
+
+    :Propagar exceção;
+
+    note right
+      Qualquer outro erro
+      é relançado com throw err.
+    end note
+
+    stop
+
+  endif
+}
+
+@enduml

@@ -1,0 +1,336 @@
+@startuml
+title mergeAndDeleteMediaWikiAccount()
+
+start
+
+:Receber mwUsername;
+
+partition "Validação inicial" {
+
+  :Normalizar from = mwUsername.trim();
+
+  :Obter to = INSTITUTIONAL_MW_USERNAME;
+
+  if (MEDIAWIKI_BASE_URL configurada?) then (Não)
+
+    :Retornar HTTP 500;
+
+    note right
+      code:
+      MEDIAWIKI_URL_MISSING
+    end note
+
+    stop
+  endif
+
+  if (INSTITUTIONAL_MW_USERNAME configurada?) then (Não)
+
+    :Retornar HTTP 500;
+
+    note right
+      code:
+      INSTITUTIONAL_ACCOUNT_MISSING
+    end note
+
+    stop
+  endif
+
+  if (from vazio?) then (Sim)
+
+    :Retornar HTTP 400;
+
+    note right
+      code:
+      INVALID_SOURCE_ACCOUNT
+    end note
+
+    stop
+  endif
+
+  if (from é igual a to, ignorando maiúsculas?) then (Sim)
+
+    :Retornar HTTP 400;
+
+    note right
+      code:
+      INVALID_SOURCE_ACCOUNT
+    end note
+
+    stop
+  endif
+}
+
+partition "Autenticação institucional" {
+
+  :Criar cookieJar;
+
+  :Autenticar sessão burocrata;
+
+  note right
+    Executar loginBureaucratSession().
+
+    Utiliza AbortController próprio.
+    A autenticação controla seus próprios timeouts.
+  end note
+
+  if (Login falhou?) then (Sim)
+
+    :Retornar falha de autenticação;
+
+    note right
+      status = login.status
+      code = BUREAUCRAT_LOGIN_FAILED
+      error = login.error
+    end note
+
+    stop
+  endif
+}
+
+partition "Obtenção do token CSRF" {
+
+  :Construir tokenUrl;
+
+  note right
+    Parâmetros:
+    - action = query;
+    - meta = tokens;
+    - type = csrf;
+    - format = json;
+    - formatversion = 2.
+  end note
+
+  :Criar tokenSignal;
+
+  :Executar GET MW_API_URL;
+
+  note right
+    Headers:
+    - User-Agent;
+    - Cookie = buildCookieHeader(cookieJar).
+
+    cache = no-store
+    signal = tokenSignal
+  end note
+
+  if (Fetch lançou exceção?) then (Sim)
+
+    :Registrar erro no console.error;
+
+    :Retornar falha de transporte ou timeout;
+
+    note right
+      timeout:
+      - status = 504;
+      - code = CSRF_TOKEN_TIMEOUT.
+
+      transporte:
+      - status = 502;
+      - code = CSRF_TOKEN_TRANSPORT.
+    end note
+
+    stop
+  endif
+
+  :Atualizar cookieJar com extractCookieHeader();
+
+  if (Resposta HTTP não OK?) then (Sim)
+
+    :Retornar tokenResponse.status;
+
+    note right
+      code = CSRF_TOKEN_HTTP_ERROR
+    end note
+
+    stop
+  endif
+
+  :Interpretar resposta com parseMediaWikiJsonResponse();
+
+  if (Resposta JSON inválida?) then (Sim)
+
+    :Retornar HTTP 502;
+
+    note right
+      code = CSRF_TOKEN_INVALID_RESPONSE
+      error = parsedToken.error
+    end note
+
+    stop
+  endif
+
+  :Extrair csrfToken;
+
+  if (Token CSRF ausente?) then (Sim)
+
+    :Retornar HTTP 502;
+
+    note right
+      code = CSRF_TOKEN_MISSING
+    end note
+
+    stop
+  endif
+}
+
+partition "Execução da mesclagem e exclusão" {
+
+  :Construir body;
+
+  note right
+    Parâmetros:
+    - action = wikistudymerge;
+    - from;
+    - to;
+    - delete = 1;
+    - token = csrfToken;
+    - format = json;
+    - formatversion = 2.
+  end note
+
+  :Construir cookieHeader;
+
+  :Criar mergeSignal;
+
+  :Executar POST MW_API_URL;
+
+  note right
+    Headers:
+    - Content-Type = application/x-www-form-urlencoded;
+    - User-Agent;
+    - Cookie = cookieHeader.
+
+    body = body.toString()
+    cache = no-store
+    signal = mergeSignal
+  end note
+
+  if (Fetch lançou exceção?) then (Sim)
+
+    :Registrar erro no console.error;
+
+    :Retornar falha de transporte ou timeout;
+
+    note right
+      timeout:
+      - status = 504;
+      - code = MERGE_TIMEOUT.
+
+      transporte:
+      - status = 502;
+      - code = MERGE_TRANSPORT.
+    end note
+
+    stop
+  endif
+
+  if (Resposta HTTP não OK?) then (Sim)
+
+    :Retornar mergeResponse.status;
+
+    note right
+      code = MERGE_HTTP_ERROR
+    end note
+
+    stop
+  endif
+
+  :Interpretar resposta com parseMediaWikiJsonResponse();
+
+  if (Resposta JSON inválida?) then (Sim)
+
+    :Retornar HTTP 502;
+
+    note right
+      code = MERGE_INVALID_RESPONSE
+      error = parsedMerge.error
+    end note
+
+    stop
+  endif
+}
+
+partition "Validação do resultado" {
+
+  :Consultar erro da API com getMediaWikiError();
+
+  if (API retornou erro?) then (Sim)
+
+    :Registrar erro da API no console.error;
+
+    note right
+      Dados:
+      - from;
+      - to;
+      - error.code, se disponível;
+      - info.
+    end note
+
+    :Retornar HTTP 502;
+
+    note right
+      code = MERGE_API_ERROR
+      error = apiError
+    end note
+
+    stop
+  endif
+
+  :Extrair parsedMerge.data.wikistudymerge;
+
+  if (Resultado ausente ou inválido?) then (Sim)
+
+    note right
+      Condições de validação:
+
+      - result existe;
+      - status = deleted;
+      - from corresponde à origem;
+      - to corresponde ao destino;
+      - failed_pages é um array.
+    end note
+
+    :Registrar resposta inesperada no console.error;
+
+    :Retornar HTTP 502;
+
+    note right
+      code = MERGE_UNCONFIRMED
+    end note
+
+    stop
+  endif
+
+  if (Existem páginas não movidas?) then (Sim)
+
+    :Registrar aviso no console.warn;
+
+    note right
+      Dados:
+      - from;
+      - to;
+      - failedPages.
+    end note
+
+  else (Não)
+
+    :Continuar fluxo;
+
+  endif
+}
+
+partition "Conclusão" {
+
+  :Retornar sucesso;
+
+  note right
+    ok = true
+    from
+    to
+    failedPages = result.failed_pages
+  end note
+
+  stop
+}
+
+@enduml

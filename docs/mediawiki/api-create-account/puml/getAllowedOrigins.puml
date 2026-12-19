@@ -1,0 +1,52 @@
+@startuml
+title app/lib/security/request-origin.ts — validateRequestOrigin()
+
+start
+
+:Obter WIKISTUDY_ORIGINS;
+
+if (Variável ausente ou vazia?) then (Sim)
+  :Lançar erro\n"WIKISTUDY_ORIGINS não está configurada.";
+  stop
+endif
+
+:Dividir a string por vírgulas;
+:Remover espaços das extremidades;
+:Descartar valores vazios;
+
+while (Há valores para validar?) is (Sim)
+  :Obter próximo valor;
+  :Criar URL a partir do valor;
+
+  if (Protocolo é http/https\nE url.origin === valor?) then (Não)
+    :Lançar erro\n"Origem inválida em WIKISTUDY_ORIGINS";
+    stop
+  else (Sim)
+    :Adicionar url.origin às origens analisadas;
+  endif
+endwhile (Não)
+
+if (parsedOrigins está vazio?) then (Sim)
+  :Lançar erro\n"WIKISTUDY_ORIGINS não contém origens válidas.";
+  stop
+endif
+
+:Retornar Set(parsedOrigins);
+
+if (Configuração inválida?) then (Sim)
+  :Registrar erro no console;
+  :Retornar HTTP 500\nSERVER_MISCONFIGURED;
+  stop
+endif
+
+:Obter cabeçalho Origin da requisição;
+
+if (Origin ausente ou não permitido?) then (Sim)
+  :Retornar HTTP 403\nORIGIN_NOT_ALLOWED;
+  stop
+endif
+
+:Retornar null;
+
+stop
+@enduml

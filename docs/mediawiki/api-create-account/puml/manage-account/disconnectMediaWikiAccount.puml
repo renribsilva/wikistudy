@@ -1,0 +1,176 @@
+@startuml
+title disconnectMediaWikiAccount()
+
+start
+
+:Receber userId e lease;
+
+partition "Consulta do usuário" {
+
+  :Consultar users pelo userId;
+
+  :Obter currentUser.role;
+
+  if (Usuário encontrado?) then (Não)
+
+    :Retornar HTTP 404;
+
+    note right
+      ok = false
+      error:
+      Usuário não encontrado no WikiStudy.
+    end note
+
+    stop
+
+  else (Sim)
+
+    :Continuar fluxo;
+
+  endif
+}
+
+partition "Consulta da conta MediaWiki" {
+
+  :Consultar mediawikiAccounts pelo userId;
+
+  :Obter existingAccount.mwUsername;
+
+  :Normalizar mwUsername com trim();
+
+  if (Conta inexistente ou username vazio?) then (Sim)
+
+    :Retornar HTTP 404;
+
+    note right
+      ok = false
+      error:
+      Nenhuma conta MediaWiki vinculada encontrada.
+    end note
+
+    stop
+
+  else (Não)
+
+    :Continuar fluxo;
+
+  endif
+}
+
+partition "Determinação do novo papel" {
+
+  :Calcular nextRole;
+
+  note right
+    Se currentUser.role === "colab":
+      nextRole = "user"
+
+    Caso contrário:
+      nextRole = currentUser.role
+  end note
+}
+
+partition "Transação de atualização" {
+
+  :Iniciar db.transaction();
+
+  :Validar lease dentro da transação;
+
+  note right
+    Executar assertLeaseTokenActiveInTx(
+      tx,
+      userId,
+      lease
+    );
+  end note
+
+  :Excluir pendência em mediawikiAccountPending;
+
+  if (currentUser.role === "colab"?) then (Sim)
+
+    :Atualizar users.role para "user";
+
+    note right
+      Condições:
+      - users.id = userId;
+      - users.role = "colab".
+    end note
+
+  else (Não)
+
+    :Preservar papel atual do usuário;
+
+  endif
+
+}
+
+partition "Tratamento de erros da transação" {
+
+  if (Ocorreu exceção?) then (Sim)
+
+    if (dbErr instanceof DistributedLockLostError?) then (Sim)
+
+      :Propagar DistributedLockLostError;
+
+      stop
+
+    else (Não)
+
+      :Registrar falha no console.error;
+
+      note right
+        Dados:
+        - userId;
+        - mwUsername;
+        - error = dbErr.
+      end note
+
+      :Retornar HTTP 500;
+
+      note right
+        ok = false
+        error:
+        Houve falha ao atualizar os dados locais.
+        Tente novamente.
+      end note
+
+      stop
+
+    endif
+
+  else (Não)
+
+    :Continuar após commit;
+
+  endif
+}
+
+partition "Conclusão" {
+
+  :Registrar desativação no console.info;
+
+  note right
+    Dados:
+    - userId;
+    - mwUsername;
+    - previousRole = currentUser.role;
+    - nextRole.
+  end note
+
+  :Retornar sucesso;
+
+  note right
+    ok = true
+    role = nextRole
+  end note
+
+  note left
+    O registro em mediawikiAccounts
+    é mantido para permitir
+    reativação futura.
+  end note
+
+  stop
+}
+
+@enduml

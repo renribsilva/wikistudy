@@ -1,0 +1,83 @@
+@startuml
+title app/lib/mediawiki/create-account/account-flow.ts — createMediaWikiAccountForUser()
+
+start
+
+:Receber userId e lease;
+
+:Executar lease.throwIfLostLocally();
+
+:Consultar inFlightAccountFlows pelo userId;
+
+if (Existe entrada com o mesmo fencingToken?) then (Sim)
+
+  :Aguardar activeEntry.promise;
+
+  note right
+    Reutiliza a operação em andamento
+    somente quando o fencingToken
+    corresponde ao lease atual.
+  end note
+
+  :Executar lease.throwIfLostLocally();
+
+  :Retornar resultado da operação existente;
+
+  stop
+
+else (Não)
+
+  :Executar [[executeCreateAccountFlow.svg executeCreateAccountFlow(userId, lease)]];
+
+  :Criar InFlightEntry;
+
+  note right
+    InFlightEntry contém:
+
+    fencingToken:
+    lease.fencingToken
+
+    promise:
+    Promise retornada por
+    executeCreateAccountFlow().
+  end note
+
+  :Armazenar entry em inFlightAccountFlows;
+
+  partition "try - Aguardar operação" {
+    :Aguardar promise;
+  }
+
+  partition "finally - Limpeza" {
+
+    if (inFlightAccountFlows.get(userId) === entry?) then (Sim)
+
+      :Remover entrada de inFlightAccountFlows;
+
+      note right
+        Remove somente a entrada
+        criada por esta execução.
+
+        Evita remover uma entrada
+        mais recente que tenha
+        substituído a atual.
+      end note
+
+    else (Não)
+
+      :Preservar entrada mais recente;
+
+    endif
+  }
+
+  if (A operação foi concluída com sucesso?) then (Sim)
+    :Retornar resultado da operação;
+    stop
+  else (Não)
+    :Propagar exceção da promise;
+    stop
+  endif
+
+endif
+
+@enduml
