@@ -1,0 +1,30 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — parseMediawikiCreationStatus()
+
+start
+
+:Receber rawStatus (unknown);
+
+if (typeof rawStatus == "string"?) then (Não)
+  :Retornar null;
+  stop
+endif
+
+if (rawStatus está em MEDIAWIKI_CREATION_STATUSES?) then (Sim)
+  :Retornar rawStatus
+  como MediawikiCreationStatus;
+  note right
+    Valores aceitos (schema.ts):
+    - PREPARED
+    - CREATING
+    - UNKNOWN
+    - CREATED
+    - FAILED
+  end note
+  stop
+else (Não)
+  :Retornar null;
+  stop
+endif
+
+@enduml

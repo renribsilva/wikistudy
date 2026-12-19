@@ -1,0 +1,130 @@
+@startuml
+title app/lib/mediawiki/create-account/account-persistence.ts — persistAccountAndSyncRole()
+
+start
+
+:Receber params (userId, mwUsername, plainPassword opcional,
+mwUserId opcional) e lease;
+
+:Executar lease.throwIfLostLocally();
+
+:shouldPersistNewAccount = plainPassword é string;
+
+if (shouldPersistNewAccount?) then (Sim)
+  :mwPasswordEncrypted = encryptMwPassword(plainPassword);
+else (Não)
+  :mwPasswordEncrypted = undefined;
+endif
+
+:mwUserIdBigInt = [[normalizeMwUserIdToBigInt()]](mwUserId);
+
+if (mwUserIdBigInt != null?) then (Sim)
+  :mwUserIdUpdateExpr =
+  COALESCE(mwUserIdBigInt, mediawikiAccounts.mwUserId);
+else (Não)
+  :mwUserIdUpdateExpr = mediawikiAccounts.mwUserId;
+endif
+
+partition "try - db.transaction" {
+
+  :Chamar [[assertLeaseTokenActiveInTx()]]
+  com tx, userId e lease;
+
+  if (shouldPersistNewAccount e mwPasswordEncrypted?) then (Sim)
+
+    :Fazer upsert em mediawikiAccounts
+    (INSERT ... ON CONFLICT (userId) DO UPDATE):
+    - userId, mwUsername, mwUserId;
+    - mwPasswordEncrypted;
+    - lastFencingToken = lease.fencingToken;
+    Atualiza somente se lastFencingToken for nulo
+    ou <= lease.fencingToken;
+
+    if (Nenhuma linha afetada?) then (Sim)
+      :Lançar DistributedLockLostError;
+      stop
+    endif
+
+  elseif (mwUserIdBigInt != null?) then (Sim)
+
+    :Atualizar mediawikiAccounts:
+    - mwUserId = mwUserIdUpdateExpr;
+    - lastFencingToken = lease.fencingToken;
+    Condição: userId igual ao informado e
+    lastFencingToken nulo ou <= lease.fencingToken;
+
+    if (Nenhuma linha atualizada?) then (Sim)
+      :Lançar DistributedLockLostError;
+      stop
+    endif
+
+  endif
+
+  :Atualizar users.role para "colab"
+  quando userId igual ao informado
+  e o papel atual não é "admin";
+
+  if (Alguma linha atualizada?) then (Sim)
+    :role = papel retornado pelo UPDATE;
+  else (Não)
+    :Buscar o papel atual do usuário em users;
+
+    if (Usuário não encontrado?) then (Sim)
+      :Lançar Error
+      "Usuário não encontrado após criação da conta MediaWiki.";
+      stop
+    endif
+
+    :role = papel atual do usuário;
+  endif
+
+  if (shouldPersistNewAccount?) then (Sim)
+    :Chamar [[deletePendingAccountInsideTx()]]
+    com tx, userId e lease;
+  endif
+
+  :Chamar [[assertLeaseTokenActiveInTx()]]
+  novamente, com tx, userId e lease;
+
+  :Retornar role como effectiveRole;
+
+}
+
+partition "catch - Falha na transação" {
+
+  if (err instanceof DistributedLockLostError?) then (Sim)
+    :Relançar o erro;
+    stop
+  endif
+
+  :Registrar erro no console;
+
+  :Retornar falha:
+  - ok: false;
+  - status: 500;
+  - error: falha ao persistir a conta no banco;
+  stop
+
+}
+
+partition "Atualizar sessão (fora da transação)" {
+
+  partition "try" {
+    :Chamar updateSession(effectiveRole);
+  }
+
+  partition "catch - Falha ao atualizar cookie" {
+    :Registrar aviso no console;
+    note right
+      Conta e papel já estão persistidos.
+      A falha no cookie não é propagada.
+    end note
+  }
+
+}
+
+:Retornar { ok: true, role: effectiveRole };
+
+stop
+
+@enduml

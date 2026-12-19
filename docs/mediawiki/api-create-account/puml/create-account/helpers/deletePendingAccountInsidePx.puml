@@ -1,0 +1,46 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-persist-helpers.ts — deletePendingAccountInsideTx()
+
+start
+
+:Receber tx (transação aberta), userId e lease;
+
+:Chamar assertLeaseTokenActiveInTx(tx, userId, lease);
+note right
+  Confirma, dentro da transação, que o
+  token da lease ainda está ativo.
+end note
+
+:Buscar o lock do usuário em
+mediawikiAccountCreationLocks:
+- userId igual ao informado;
+- FOR UPDATE, LIMIT 1;
+
+if (Lock não encontrado\nou BigInt(fencingToken) != lease.fencingToken?) then (Sim)
+  :Lançar DistributedLockLostError;
+  stop
+endif
+
+:Buscar a pendência do usuário em
+mediawikiAccountPending (lastFencingToken):
+- userId igual ao informado;
+- FOR UPDATE, LIMIT 1;
+note right
+  Garante que nunca será apagada uma pendência
+  criada ou assumida por um fencingToken
+  mais recente.
+end note
+
+if (lastFencingToken existe\ne BigInt(lastFencingToken) > lease.fencingToken?) then (Sim)
+  :Lançar DistributedLockLostError;
+  stop
+endif
+
+:Apagar a pendência (DELETE em mediawikiAccountPending):
+- userId igual ao informado;
+- lastFencingToken nulo
+ou <= lease.fencingToken;
+
+stop
+
+@enduml

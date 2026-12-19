@@ -1,0 +1,58 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — isStaleCreatingSnapshot()
+
+start
+
+:Receber snapshot (unknown) e currentFencingToken (opcional);
+
+if (snapshot é falsy\nou typeof snapshot != "object"?) then (Sim)
+  :Retornar false;
+  stop
+endif
+
+if (snapshot.status != "CREATING"?) then (Sim)
+  :Retornar false;
+  stop
+endif
+
+:snapshotToken = [[extractSnapshotFencingToken()]](snapshot);
+
+if (snapshotToken != null\ne currentFencingToken != undefined\ne currentFencingToken > snapshotToken?) then (Sim)
+  note right
+    A execução atual tem token mais novo
+    que o do snapshot: o snapshot é obsoleto.
+  end note
+  :Retornar true;
+  stop
+endif
+
+:rawDate = snapshot.updatedAt
+ou, se ausente, snapshot.createdAt;
+
+if (rawDate é falsy?) then (Sim)
+  :Retornar false;
+  stop
+endif
+
+if (rawDate instanceof Date?) then (Sim)
+  :timestamp = rawDate.getTime();
+elseif (typeof rawDate == "string"\nou "number"?) then (Sim)
+  :timestamp = new Date(rawDate).getTime();
+else (Não)
+  :timestamp = NaN;
+endif
+
+if (timestamp é NaN?) then (Sim)
+  :Retornar false;
+  stop
+endif
+
+if (Date.now() - timestamp >= STALE_CREATING_MS?) then (Sim)
+  :Retornar true;
+  stop
+else (Não)
+  :Retornar false;
+  stop
+endif
+
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — extractPendingMwUserId()
+
+start
+
+:Receber pendingAccount (Record<string, unknown>);
+
+:candidate = primeiro valor não nulo
+(operador ??), nesta ordem:
+1. pendingAccount.mwUserId;
+2. pendingAccount.mw_user_id;
+
+:Retornar normalizePositiveMwUserId(candidate);
+note right
+  Resultado: número inteiro seguro e positivo
+  ou null. Se nenhuma chave existir,
+  candidate é undefined e o retorno é null.
+end note
+
+stop
+
+@enduml

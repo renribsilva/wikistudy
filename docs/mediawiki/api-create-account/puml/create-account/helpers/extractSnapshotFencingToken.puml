@@ -1,0 +1,33 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — extractSnapshotFencingToken()
+
+start
+
+:Receber snapshot (unknown);
+
+if (snapshot é falsy\nou typeof snapshot != "object"?) then (Sim)
+  :Retornar null;
+  stop
+endif
+
+:Tratar snapshot como registro com os campos opcionais:
+- fencingToken;
+- leaseFencingToken;
+- lockFencingToken;
+- lastFencingToken;
+
+:candidate = primeiro valor não nulo
+(operador ??), nesta ordem:
+1. fencingToken;
+2. leaseFencingToken;
+3. lockFencingToken;
+4. lastFencingToken;
+
+:Retornar [[parseFencingToken()]](candidate);
+note right
+  Resultado: bigint positivo ou null.
+end note
+
+stop
+
+@enduml

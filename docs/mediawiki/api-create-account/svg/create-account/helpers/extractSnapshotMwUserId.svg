@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="470px" preserveAspectRatio="none" style="width:749px;height:470px;background:#000000;" version="1.1" viewBox="0 0 749 470" width="749px" zoomAndPan="magnify"><defs/><g><rect fill="#1C191B" height="1" style="stroke: #1C191B; stroke-width: 1.0;" width="1" x="0" y="0"/><rect fill="#EAE2C9" height="92" style="stroke: #EAE2C9; stroke-width: 1.0;" width="748" x="0" y="0"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="279" x="10" y="22.8301">Add your own dedication into PlantUML</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="0" x="14" y="41.898"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="149" x="10" y="60.9659">For just $5 per month!</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="67" x="10" y="80.0339">Details on</text><a href="http://plantuml.com/dedication" target="_top" title="http://plantuml.com/dedication" xlink:actuate="onRequest" xlink:href="http://plantuml.com/dedication" xlink:show="new" xlink:title="http://plantuml.com/dedication" xlink:type="simple"><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="198" x="81" y="80.0339">http://plantuml.com/dedication</text></a><image height="93" width="93" x="299" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF0AAABdCAYAAADHcWrDAAADrUlEQVR4Xu2QMZIcMQwD9/8/8zcc3ifsdAaFLhIjzWkDBp1AIEjh8/P3z7/hd/moMLzPlH6AKf0AU/oBpvQDTOkHmNIPMKUfoFX65/PZju5w/KZ/F7rDMaVvRnc4pvTN6A5HXLq+JXRy9BM7/KmekuZM6UZPSXOmdKOnpDlLpetHHeTXHZWH9NTT8V91gvy6wzGlG/9VJ8ivOxxTuvFfdYL8usPxFaV39A56t8tJdYL8utsxpRc6QX7d7ZjSC50gv+52fHXpHQ/pHU9HJ8ivux1TeqET5Nfdjim90Any627HUukpnRz9XOWnWX1zpH4izZnSAz+R5kzpgZ9Ic+LSd0H5p/RdXPOJKX0z13xiSt/MNZ9olf6bdD5AHi3AoVknmNIPMKUfoFW6Hp58QGccqZ/Q3U/R3O35Kjh0eXKEzjhSP6G7n6K52/NVcOjy5AidcaR+Qnc/RXO356tQoYdU6HyVs8tD6B1PczqZxJT+MKeTSUzpD3M6mUSrdF3ilnV0gvx6h/N00HmXo2+VR3c4DzGlP/ToDuchpvSHHt3hPERcur45zy4/6QT5dcdTdJ/L1zfHlB6g+1y+vjmm9ADd5/L1zdEq/TZgjlE6fs2t/J1ZgmY113k6pLNTukHnK9LZKd2g8xXpbKt0CtVjKzqzqYfQmWq241nx32ZVcNAC/VBFZzb1EDpTzXY8K/7brAoOWqAfqujMph5CZ6rZjmfFf5tVwUEL9ENvejrofIXOO8ivWc5DTOkF5Ncs5yGm9ALya5bzEEulE3qIm+3oHU9HT6GcVCemdAPlpDoxpRsoJ9WJV0onOjlXD/n1zZH6CcrRuxOm9ALK0bsTpvQCytG7E1qlv41+tELnK9JZ8pOeMqUbyE96ypRuID/pKa3S9dM7oHzSOx69u/J0dPKQX98cU3qhk4f8+uaY0gudPOTXN0dcur4lUI5+LiHN0ZscqT9lSjek/pQp3ZD6U5ZK1w85yK87nnq+Ab2vYkrfgN5XMaVvQO+r+LrSic6s7n4KZZJOHmJKN1Am6eQhpnQDZZJOHuKrS3/DTx7SOx7SiSm90Dse0okpvdA7HtKJpdJTKGeXTp4VNNcR+1VwpKEE5ezSybOC5jpivwqONJSgnF06eVbQXEfsV8Ghh+yA8ld0Qnc7dMbN6lviuflVcOiBO6D8FZ3Q3Q6dcbP6lnhufhUceuAOKH9FJ3S3Q2fcrL4lnptfheF9pvQDTOkHmNIPMKUfYEo/wJR+gCn9AFP6Af4DOuloGRsspT8AAAAASUVORK5CYII=" y="0"/><rect fill="#000000" height="377.2904" style="stroke: #000000; stroke-width: 1.0;" width="748" x="0" y="92"/><rect fill="#33FF02" height="24.0679" style="stroke: #33FF02; stroke-width: 1.0;" width="738" x="5" y="97"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="339" x="6" y="112">[From extractSnapshotMwUserId.puml (line 16) ]</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="135.0679"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="73" x="5" y="154.1358">@startuml</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="738" x="5" y="173.2038">title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — extractSnapshotMwUserId()</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="192.2717"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="33" x="5" y="211.3396">start</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="230.4075"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="211" x="5" y="249.4754">:Receber snapshot (unknown);</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="268.5433"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="445" x="5" y="287.6113">if (snapshot é falsy\nou typeof snapshot != "object"?) then (Sim)</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="99" x="13" y="306.6792">:Retornar null;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="31" x="13" y="325.7471">stop</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="35" x="5" y="344.815">endif</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="363.8829"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="252" x="5" y="382.9508">:candidate = primeiro valor não nulo</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="192" x="5" y="402.0188">(operador ??), nesta ordem:</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="160" x="5" y="421.0867">1. snapshot.mwUserId;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="169" x="5" y="440.1546">2. snapshot.mw_user_id;</text><text fill="#FF0000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="93" x="9" y="459.2225">Syntax Error?</text><!--MD5=[6b164260e9205aa08cef7b183299b9dc]
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — extractSnapshotMwUserId()
+
+start
+
+:Receber snapshot (unknown);
+
+if (snapshot é falsy\nou typeof snapshot != "object"?) then (Sim)
+  :Retornar null;
+  stop
+endif
+
+:candidate = primeiro valor não nulo
+(operador ??), nesta ordem:
+1. snapshot.mwUserId;
+2. snapshot.mw_user_id;
+
+if (typeof candidate == "number"\ne é inteiro seguro\ne candidate > 0?) then (Sim)
+  :Retornar candidate;
+  stop
+endif
+
+if (typeof candidate == "string"?) then (Sim)
+
+  :Aplicar trim() em candidate;
+
+  if (O texto contém apenas dígitos (/^\\d+$/)?) then (Sim)
+
+    :parsed = Number(trimmed);
+
+    if (parsed é inteiro seguro\ne parsed > 0?) then (Sim)
+      :Retornar parsed;
+      stop
+    endif
+
+  endif
+
+endif
+
+:Retornar null;
+note right
+  Mesma regra de normalizePositiveMwUserId()
+  em account-flow-helpers.ts, mas lendo
+  o valor direto de um snapshot.
+end note
+
+stop
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>

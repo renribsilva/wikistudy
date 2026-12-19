@@ -1,0 +1,171 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — recoverAlreadyCreatedPendingAccount()
+
+start
+
+:Receber userId, pendingAccount (mwUsername e mwPasswordEncrypted) e lease;
+
+:Chamar [[runWithLease()]] com operação vazia
+e confirmDbBefore = true;
+
+:normalizedUsername = pendingAccount.mwUsername.trim();
+
+if (normalizedUsername está vazio?) then (Sim)
+  :Retornar HTTP 400;
+  :code: INVALID_PENDING_USERNAME;
+  stop
+endif
+
+:Registrar log de início da recuperação
+(userId, mwUsername, fencingToken);
+
+:decryptedPassword = "";
+
+partition "try - Recuperar conta pendente" {
+
+  partition "Descriptografar senha pendente" {
+    :Chamar decryptMwPassword(pendingAccount.mwPasswordEncrypted);
+
+    if (Falha na descriptografia?) then (Sim)
+      :Registrar erro no console;
+      :Retornar HTTP 500;
+      :code: PENDING_PASSWORD_DECRYPT_FAILED;
+      stop
+    endif
+  }
+
+  partition "Verificar credenciais no MediaWiki" {
+    :Chamar [[runWithLease()]] com confirmDbAfter = true,
+    executando [[verifyMediaWikiAccount()]]
+    com normalizedUsername, decryptedPassword e lease.signal;
+
+    if (verification.ok == false?) then (Sim)
+      :Retornar HTTP com verification.status;
+      :code: ACCOUNT_VERIFICATION_FAILED;
+      stop
+    endif
+  }
+
+  partition "Resolver mwUserId" {
+    :pendingMwUserId = extractPendingMwUserId(pendingAccount);
+
+    if (pendingMwUserId != null?) then (Sim)
+
+      :Chamar [[runWithLease()]] com confirmDbBefore e confirmDbAfter,
+      executando lookupMediaWikiUser(normalizedUsername, lease.signal);
+
+      if (identityLookup.status == "inconclusive"?) then (Sim)
+        :Registrar aviso no console;
+        :Retornar HTTP 502;
+        :code: ACCOUNT_USER_ID_LOOKUP_FAILED;
+        stop
+      endif
+
+      if (status != "found" ou userId == null?) then (Sim)
+        :Registrar aviso no console;
+        :Retornar HTTP 502;
+        :code: ACCOUNT_USER_ID_NOT_FOUND;
+        stop
+      endif
+
+      if (identityLookup.userId != pendingMwUserId?) then (Sim)
+        :Registrar erro crítico no console;
+        :Retornar HTTP 409;
+        :code: ACCOUNT_USER_ID_MISMATCH;
+        stop
+      endif
+
+      :mwUserId = identityLookup.userId;
+
+    else (Não)
+
+      :mwUserId = fetchMediaWikiUserIdBestEffort(
+      normalizedUsername, lease,
+      "recoverAlreadyCreatedPendingAccount:userId");
+
+    endif
+  }
+
+  partition "Concessão de sysop (somente se AUTO_GRANT_SYSOP)" {
+
+    if (AUTO_GRANT_SYSOP?) then (Sim)
+
+      :Criar bureaucratCookieJar vazio;
+
+      :Chamar [[runWithLease()]] executando
+      [[loginBureaucratSession()]];
+
+      if (bureaucratLogin.ok == false?) then (Sim)
+        :Retornar HTTP com bureaucratLogin.status;
+        :code: BUREAUCRAT_LOGIN_FAILED;
+        stop
+      endif
+
+      :initialGroupsCheck = hasSysopGroupInMediaWiki()
+      dentro de [[runWithLease()]];
+
+      if (initialGroupsCheck.ok == false?) then (Sim)
+        :Retornar HTTP 502;
+        :code: SYSOP_GROUP_CHECK_FAILED;
+        stop
+      endif
+
+      if (A conta ainda não é sysop?) then (Sim)
+
+        :sysopGrant = grantSysopGroupToColab()
+        dentro de [[runWithLease()]];
+
+        if (sysopGrant.ok == false?) then (Sim)
+          :Retornar HTTP 502;
+          :code: SYSOP_GROUP_GRANT_FAILED;
+          stop
+        endif
+
+        :confirmedGroupsCheck = hasSysopGroupInMediaWiki()
+        dentro de [[runWithLease()]];
+
+        if (Verificação falhou\nou hasSysop == false?) then (Sim)
+          :Retornar HTTP 502;
+          :code: SYSOP_GROUP_CONFIRMATION_FAILED;
+          stop
+        endif
+
+      endif
+
+    endif
+  }
+
+  partition "Persistir conta" {
+    :Chamar persistAccountAndSyncRole() com
+    userId, mwUsername, plainPassword e mwUserId;
+    note right
+      Não é envolvida em runWithLease: a
+      persistência valida o lease dentro da
+      transação. Uma checagem após o commit
+      poderia acusar lock perdido mesmo com
+      a conta já persistida.
+    end note
+
+    if (persisted.ok == false?) then (Sim)
+      :Retornar HTTP com persisted.status;
+      :code: ACCOUNT_PERSIST_FAILED;
+      stop
+    endif
+  }
+
+  :Registrar log de conta recuperada;
+
+  :Retornar HTTP 201;
+  :code: ACCOUNT_RECOVERED
+  (recovered: true, authenticated: true,
+  username, mwUserId se existir, role);
+  stop
+
+}
+
+partition "finally - Limpeza" {
+  :Zerar decryptedPassword;
+  stop
+}
+
+@enduml

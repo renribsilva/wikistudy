@@ -1,0 +1,151 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — ensureReconcileAccount()
+
+start
+
+:Receber params:
+- userId;
+- username;
+- password;
+- expectedMwUserId (padrão: null);
+- lease;
+- logContext;
+
+:Executar lease.throwIfLostLocally();
+:Executar lease.assertActiveInDb();
+
+partition "Confirmar identidade (somente se expectedMwUserId informado)" {
+
+  if (expectedMwUserId != null e != undefined?) then (Sim)
+
+    :Chamar [[runWithLease()]] com confirmDbBefore e confirmDbAfter,
+    executando lookupMediaWikiUser(username, lease.signal);
+
+    if (identityLookup.status == "inconclusive"?) then (Sim)
+      :Registrar aviso no console;
+      :Retornar falha:
+      - stage: "login";
+      - failure: "transport";
+      - status: 502;
+      stop
+    endif
+
+    if (status != "found" ou userId == null?) then (Sim)
+      :Registrar aviso no console;
+      :Retornar falha:
+      - stage: "login";
+      - failure: "rejected";
+      - status: 502;
+      stop
+    endif
+
+    if (identityLookup.userId != expectedMwUserId?) then (Sim)
+      :Registrar erro no console;
+      :Retornar falha:
+      - stage: "login";
+      - failure: "rejected";
+      - status: 409;
+      stop
+    endif
+
+  endif
+
+}
+
+partition "Concessão de sysop (somente se AUTO_GRANT_SYSOP)" {
+
+  if (AUTO_GRANT_SYSOP?) then (Sim)
+
+    :Criar bureaucratCookieJar vazio;
+
+    :Chamar [[runWithLease()]] executando
+    [[loginBureaucratSession()]];
+
+    if (bureaucratLogin.ok == false?) then (Sim)
+
+      if (bureaucratLogin.status == 500?) then (Sim)
+        :Chamar recordPendingStatusBestEffort()
+        com status "FAILED" e motivo "bureaucrat_env_missing";
+      endif
+
+      :Retornar falha:
+      - stage: "login";
+      - failure: "rejected";
+      - status: bureaucratLogin.status;
+      stop
+
+    endif
+
+    :initialGroupsCheck = hasSysopGroupInMediaWiki()
+    dentro de [[runWithLease()]];
+
+    if (initialGroupsCheck.ok == false?) then (Sim)
+      :Retornar falha:
+      - stage: "login";
+      - failure: "transport";
+      - status: 502;
+      stop
+    endif
+
+    if (A conta ainda não é sysop?) then (Sim)
+
+      :sysopGrant = grantSysopGroupToColab()
+      dentro de [[runWithLease()]];
+
+      if (sysopGrant.ok == false?) then (Sim)
+        :Retornar falha:
+        - stage: "login";
+        - failure: "rejected";
+        - status: 502;
+        stop
+      endif
+
+      :confirmedGroupsCheck = hasSysopGroupInMediaWiki()
+      dentro de [[runWithLease()]];
+
+      if (Verificação falhou\nou hasSysop == false?) then (Sim)
+        :Retornar falha:
+        - stage: "login";
+        - failure: "rejected";
+        - status: 502;
+        stop
+      endif
+
+    endif
+
+  endif
+
+}
+
+partition "Reconciliar pendência" {
+
+  :Executar lease.throwIfLostLocally();
+  :Executar lease.assertActiveInDb();
+
+  :Chamar [[reconcilePendingAccountAsCreatedInTx()]]
+  com userId, username e lease;
+
+  if (expectedMwUserId != null?) then (Sim)
+    :mwUserId = expectedMwUserId;
+  else (Não)
+    :mwUserId = fetchMediaWikiUserIdBestEffort(
+    username, lease, "ensureReconcileAccount");
+  endif
+
+  :Executar lease.throwIfLostLocally();
+  :Executar lease.assertActiveInDb();
+
+  :Registrar log de conta reconciliada
+  (logContext, userId, username, mwUserId, fencingToken);
+
+}
+
+:Retornar sucesso:
+- ok: true;
+- authenticatedUsername: username;
+- account: username, password, mwUserId
+e alreadyVerified = true;
+
+stop
+
+@enduml

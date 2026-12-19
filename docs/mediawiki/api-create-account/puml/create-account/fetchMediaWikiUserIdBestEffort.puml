@@ -1,0 +1,43 @@
+@startuml
+title app/lib/mediawiki/create-account/account-fetch.ts — fetchMediaWikiUserIdBestEffort()
+
+start
+
+:Receber mwUsername, lease e context;
+
+:Executar lease.throwIfLostLocally();
+
+partition "try - Consultar mwUserId" {
+
+  :Chamar [[runWithLease()]] com confirmDbAfter = true,
+  executando fetchMediaWikiUserId(mwUsername, lease.signal);
+
+  :Retornar normalizePositiveMwUserId(rawUserId);
+  note right
+    Resultado: inteiro seguro e positivo
+    ou null.
+  end note
+  stop
+
+}
+
+partition "catch - Tratar erro" {
+
+  if (err instanceof DistributedLockLostError\nou lease.signal.aborted?) then (Sim)
+    :Lançar nova DistributedLockLostError();
+    stop
+  endif
+
+  :Registrar aviso no console
+  (context, mwUsername, fencingToken, err);
+  note right
+    Falha não bloqueante: o fluxo
+    prossegue sem mwUserId.
+  end note
+
+  :Retornar null;
+  stop
+
+}
+
+@enduml

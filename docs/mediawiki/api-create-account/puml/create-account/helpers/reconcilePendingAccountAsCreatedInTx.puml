@@ -1,0 +1,69 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — reconcilePendingAccountAsCreatedInTx()
+
+start
+
+:Receber userId, username e lease;
+
+:Executar lease.throwIfLostLocally();
+
+:Criar timeoutSignal com
+AbortSignal.timeout(RECONCILE_OPERATION_TIMEOUT_MS);
+
+partition "db.transaction - txPromise" {
+
+  :Definir statement_timeout local da transação
+  (RECONCILE_STATEMENT_TIMEOUT_MS);
+
+  :Executar lease.throwIfLostLocally();
+
+  :Buscar o lock ativo do usuário em
+  mediawikiAccountCreationLocks:
+  - userId igual ao informado;
+  - expiresAt > clock_timestamp();
+  - FOR UPDATE, LIMIT 1;
+
+  :Executar lease.throwIfLostLocally();
+
+  :activeToken = [[parseFencingToken()]](
+  fencingToken da linha encontrada);
+
+  if (activeToken é nulo\nou diferente de lease.fencingToken?) then (Sim)
+    :Lançar DistributedLockLostError;
+    stop
+  endif
+
+  :Atualizar mediawikiAccountPending
+  (UPDATE ... RETURNING userId):
+  - mwUsername = username;
+  - status = "CREATED";
+  - lastFencingToken = lease.fencingToken;
+  - updatedAt = agora;
+  Condição (WHERE):
+  - userId igual ao informado;
+  - lastFencingToken nulo
+  ou <= lease.fencingToken;
+
+  if (Nenhuma linha atualizada?) then (Sim)
+    note right
+      Outra execução com token mais novo
+      já assumiu a pendência.
+    end note
+    :Lançar DistributedLockLostError;
+    stop
+  endif
+
+}
+
+:Registrar txPromise.catch(() => {});
+note right
+  Evita rejeição não tratada se o
+  timeout ocorrer primeiro.
+end note
+
+:Aguardar [[awaitWithAbortSignal()]]
+com txPromise e timeoutSignal;
+
+stop
+
+@enduml

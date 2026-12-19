@@ -1,0 +1,98 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — isCreatingStaleWithLease()
+
+start
+
+:Receber userId, pendingAccount e lease;
+
+:Executar lease.throwIfLostLocally();
+
+:pendingToken = extractPendingFencingToken(pendingAccount);
+note right
+  Procura, nesta ordem:
+  - fencingToken;
+  - leaseFencingToken;
+  - lockFencingToken;
+  - lastFencingToken;
+  e converte para bigint positivo ou null.
+end note
+
+:Criar timeoutSignal com
+AbortSignal.timeout(PENDING_STALE_CHECK_OPERATION_TIMEOUT_MS);
+
+partition "db.transaction - txPromise" {
+
+  :Executar lease.throwIfLostLocally();
+
+  :Definir statement_timeout local da transação
+  (PENDING_STALE_CHECK_STATEMENT_TIMEOUT_MS);
+
+  :Buscar o lock ativo do usuário em
+  mediawikiAccountCreationLocks:
+  - userId igual ao informado;
+  - expiresAt > clock_timestamp();
+  - FOR UPDATE, LIMIT 1;
+
+  :Executar lease.throwIfLostLocally();
+
+  :dbLockToken = parsePositiveBigIntToken(
+  fencingToken da linha encontrada);
+
+  if (pendingToken == null?) then (Sim)
+    note right
+      Registro legado, sem fencingToken.
+    end note
+    :Retornar
+    dbLockToken == lease.fencingToken
+    E hasExpiredSnapshotAge(pendingAccount);
+    stop
+  endif
+
+  if (dbLockToken != null\ne dbLockToken == pendingToken?) then (Sim)
+    note right
+      O lock ativo é o da própria pendência:
+      a operação ainda está em andamento.
+    end note
+    :Retornar false;
+    stop
+  endif
+
+  if (lease.fencingToken > pendingToken?) then (Sim)
+    note right
+      A execução atual é mais recente
+      que a registrada na pendência.
+    end note
+    :Retornar dbLockToken == lease.fencingToken;
+    stop
+  endif
+
+  if (dbLockToken != null?) then (Sim)
+    note right
+      Existe lock ativo com outro token:
+      aguardar a resolução dele.
+    end note
+    :Retornar false;
+    stop
+  endif
+
+  :Retornar hasExpiredSnapshotAge(pendingAccount);
+  note right
+    Sem lock ativo: a decisão
+    depende apenas da idade do registro
+    (STALE_CREATING_MS).
+  end note
+
+}
+
+:Registrar txPromise.catch(() => {});
+note right
+  Evita rejeição não tratada se o
+  timeout operacional ocorrer primeiro.
+end note
+
+:Retornar [[awaitWithAbortSignal()]]
+com txPromise e timeoutSignal;
+
+stop
+
+@enduml

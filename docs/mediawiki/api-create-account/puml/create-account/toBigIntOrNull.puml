@@ -1,0 +1,63 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — toBigIntOrNull()
+
+start
+
+:Receber candidate (unknown);
+
+if (candidate é null ou undefined?) then (Sim)
+  :Retornar null;
+  stop
+endif
+
+if (typeof candidate == "bigint"?) then (Sim)
+
+  if (candidate > 0n?) then (Sim)
+    :Retornar candidate;
+    stop
+  else (Não)
+    :Retornar null;
+    stop
+  endif
+
+endif
+
+if (typeof candidate == "number"\ne é inteiro seguro?) then (Sim)
+  :Retornar BigInt(candidate);
+  note right
+    Atenção: não verifica se o valor é positivo.
+    Zero e negativos são convertidos.
+  end note
+  stop
+endif
+
+if (typeof candidate == "string"?) then (Sim)
+
+  :Aplicar trim() em candidate;
+
+  if (O texto contém apenas dígitos (/^\\d+$/)?) then (Não)
+    :Retornar null;
+    stop
+  endif
+
+  partition "try - Converter" {
+    :Retornar BigInt(trimmed);
+    note right
+      Atenção: não verifica se o valor é positivo.
+      "0" é convertido para 0n.
+    end note
+    stop
+  }
+
+  partition "catch - Falha na conversão" {
+    :Retornar null;
+    stop
+  }
+
+endif
+
+:Retornar null;
+
+stop
+
+@enduml

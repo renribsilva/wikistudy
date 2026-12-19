@@ -1,0 +1,39 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-persist-helpers.ts — normalizeMwUserIdToBigInt()
+
+start
+
+:Receber rawUserId (number, bigint, null ou undefined);
+
+if (typeof rawUserId == "bigint"?) then (Sim)
+
+  if (rawUserId > 0n?) then (Sim)
+    :Retornar rawUserId;
+    stop
+  else (Não)
+    :Retornar null;
+    stop
+  endif
+
+endif
+
+if (typeof rawUserId == "number"?) then (Sim)
+
+  if (É inteiro seguro\ne rawUserId > 0?) then (Sim)
+    :Retornar BigInt(rawUserId);
+    stop
+  else (Não)
+    :Retornar null;
+    stop
+  endif
+
+endif
+
+:Retornar null;
+note right
+  null e undefined são rejeitados.
+end note
+
+stop
+
+@enduml

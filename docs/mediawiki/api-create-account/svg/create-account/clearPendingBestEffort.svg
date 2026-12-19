@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="539px" preserveAspectRatio="none" style="width:684px;height:539px;" version="1.1" viewBox="0 0 684 539" width="684px" zoomAndPan="magnify"><defs><filter height="300%" id="fvvsjrkmxkea9" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="660" x="12" y="29.2419">app/lib/mediawiki/create-account/account-flow.ts — clearPendingBestEffort()</text><ellipse cx="257.5" cy="44.5158" fill="#000000" filter="url(#fvvsjrkmxkea9)" rx="10" ry="10" style="stroke: none; stroke-width: 1.0;"/><rect fill="#FEFECE" filter="url(#fvvsjrkmxkea9)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="195" x="160" y="74.5158"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="175" x="170" y="97.3439">Receber userId, lease e context</text><rect fill="#FFFFFF" filter="url(#fvvsjrkmxkea9)" height="176.4444" style="stroke: #000000; stroke-width: 2.0;" width="403" x="56" y="122.4619"/><path d="M231,123.4619 L231,134.5299 L221,144.5299 L56,144.5299 " fill="none" style="stroke: #000000; stroke-width: 2.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="165" x="59" y="138.4279">try - Remover pendência</text><rect fill="#FEFECE" filter="url(#fvvsjrkmxkea9)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="383" x="66" y="161.5299"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="45" x="76" y="184.3579">Chamar</text><a href="runWithLease()" target="_top" title="runWithLease()" xlink:actuate="onRequest" xlink:href="runWithLease()" xlink:show="new" xlink:title="runWithLease()" xlink:type="simple"><text fill="#0000FF" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" text-decoration="underline" textLength="85" x="124" y="184.3579">runWithLease()</text></a><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="227" x="212" y="184.3579">com confirmDbBefore e confirmDbAfter,</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="65" x="76" y="200.7021">executando</text><a href="clearPendingMediaWikiAccount()" target="_top" title="clearPendingMediaWikiAccount()" xlink:actuate="onRequest" xlink:href="clearPendingMediaWikiAccount()" xlink:show="new" xlink:title="clearPendingMediaWikiAccount()" xlink:type="simple"><text fill="#0000FF" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" text-decoration="underline" textLength="184" x="144" y="200.7021">clearPendingMediaWikiAccount()</text></a><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="80" x="328" y="200.7021">(userId, lease)</text><rect fill="#FEFECE" filter="url(#fvvsjrkmxkea9)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="300" x="107.5" y="234.2181"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="280" x="117.5" y="257.0462">Registrar log de pendência removida com sucesso</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="172" x="117.5" y="273.3903">(userId, context, fencingToken)</text><rect fill="#FFFFFF" filter="url(#fvvsjrkmxkea9)" height="120.1003" style="stroke: #000000; stroke-width: 2.0;" width="477" x="152" y="310.5083"/><path d="M357,311.5083 L357,322.5762 L347,332.5762 L152,332.5762 " fill="none" style="stroke: #000000; stroke-width: 2.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="195" x="155" y="326.4742">catch - Falha não bloqueante</text><path d="M373,352.5334 L373,380.0924 L353,384.0924 L373,388.0924 L373,415.6514 A0,0 0 0 0 373,415.6514 L619,415.6514 A0,0 0 0 0 619,415.6514 L619,362.5334 L609,352.5334 L373,352.5334 A0,0 0 0 0 373,352.5334 " fill="#FBFB77" filter="url(#fvvsjrkmxkea9)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M609,352.5334 L609,362.5334 L619,362.5334 L609,352.5334 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="216" x="379" y="371.4304">A conta já foi persistida. A pendência</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="225" x="379" y="389.1364">fica para manutenção ou recuperação</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="208" x="379" y="406.8424">posterior. O erro não é propagado.</text><rect fill="#FEFECE" filter="url(#fvvsjrkmxkea9)" height="69.0323" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="191" x="162" y="349.5762"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="146" x="172" y="372.4043">Registrar aviso no console</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="171" x="172" y="388.7484">(userId, context, fencingToken,</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="162" x="172" y="405.0925">lockLost, mensagem do erro)</text><rect fill="#FEFECE" filter="url(#fvvsjrkmxkea9)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="135" x="190" y="450.6086"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="115" x="200" y="473.4366">Retornar (sem valor)</text><ellipse cx="257.5" cy="517.9527" fill="#FFFFFF" filter="url(#fvvsjrkmxkea9)" rx="11" ry="11" style="stroke: #000000; stroke-width: 1.0;"/><ellipse cx="257.5" cy="517.9527" fill="#000000" rx="6" ry="6" style="stroke: #7F7F7F; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="257.5" x2="257.5" y1="54.5158" y2="74.5158"/><polygon fill="#A80036" points="253.5,64.5158,257.5,74.5158,261.5,64.5158,257.5,68.5158" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="257.5" x2="257.5" y1="214.2181" y2="234.2181"/><polygon fill="#A80036" points="253.5,224.2181,257.5,234.2181,261.5,224.2181,257.5,228.2181" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="257.5" x2="257.5" y1="110.86" y2="161.5299"/><polygon fill="#A80036" points="253.5,151.5299,257.5,161.5299,261.5,151.5299,257.5,155.5299" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="257.5" x2="257.5" y1="286.9063" y2="349.5762"/><polygon fill="#A80036" points="253.5,339.5762,257.5,349.5762,261.5,339.5762,257.5,343.5762" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="257.5" x2="257.5" y1="418.6086" y2="450.6086"/><polygon fill="#A80036" points="253.5,440.6086,257.5,450.6086,261.5,440.6086,257.5,444.6086" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="257.5" x2="257.5" y1="486.9527" y2="506.9527"/><polygon fill="#A80036" points="253.5,496.9527,257.5,506.9527,261.5,496.9527,257.5,500.9527" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[4ca210615af076433df38291bc098c24]
+@startuml
+title app/lib/mediawiki/create-account/account-flow.ts — clearPendingBestEffort()
+
+start
+
+:Receber userId, lease e context;
+
+partition "try - Remover pendência" {
+
+  :Chamar [[runWithLease()]] com confirmDbBefore e confirmDbAfter,
+  executando [[clearPendingMediaWikiAccount()]](userId, lease);
+
+  :Registrar log de pendência removida com sucesso
+  (userId, context, fencingToken);
+
+}
+
+partition "catch - Falha não bloqueante" {
+
+  :Registrar aviso no console
+  (userId, context, fencingToken,
+  lockLost, mensagem do erro);
+  note right
+    A conta já foi persistida. A pendência
+    fica para manutenção ou recuperação
+    posterior. O erro não é propagado.
+  end note
+
+}
+
+:Retornar (sem valor);
+
+stop
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>

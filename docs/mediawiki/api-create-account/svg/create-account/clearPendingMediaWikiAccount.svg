@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="391px" preserveAspectRatio="none" style="width:820px;height:391px;" version="1.1" viewBox="0 0 820 391" width="820px" zoomAndPan="magnify"><defs><filter height="300%" id="f1ibucmtffsqxi" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="796" x="12" y="29.2419">app/lib/mediawiki/create-account/account-persistence.ts — clearPendingMediaWikiAccount()</text><ellipse cx="282" cy="44.5158" fill="#000000" filter="url(#f1ibucmtffsqxi)" rx="10" ry="10" style="stroke: none; stroke-width: 1.0;"/><rect fill="#FEFECE" filter="url(#f1ibucmtffsqxi)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="148" x="208" y="74.5158"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="128" x="218" y="97.3439">Receber userId e lease</text><rect fill="#FEFECE" filter="url(#f1ibucmtffsqxi)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="214" x="175" y="130.86"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="194" x="185" y="153.6881">Executar lease.throwIfLostLocally()</text><rect fill="#FFFFFF" filter="url(#f1ibucmtffsqxi)" height="103.7561" style="stroke: #000000; stroke-width: 2.0;" width="525" x="148" y="178.8061"/><path d="M256,179.8061 L256,190.874 L246,200.874 L148,200.874 " fill="none" style="stroke: #000000; stroke-width: 2.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="98" x="151" y="194.772">db.transaction</text><path d="M426,221.5121 L426,240.2181 L406,244.2181 L426,248.2181 L426,266.9241 A0,0 0 0 0 426,266.9241 L663,266.9241 A0,0 0 0 0 663,266.9241 L663,231.5121 L653,221.5121 L426,221.5121 A0,0 0 0 0 426,221.5121 " fill="#FBFB77" filter="url(#f1ibucmtffsqxi)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M653,221.5121 L653,231.5121 L663,231.5121 L653,221.5121 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="216" x="432" y="240.4091">Valida o lock e o token da pendência</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="160" x="432" y="258.1151">antes de apagar o registro.</text><rect fill="#FEFECE" filter="url(#f1ibucmtffsqxi)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="248" x="158" y="217.874"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="45" x="168" y="240.7021">Chamar</text><a href="deletePendingAccountInsideTx()" target="_top" title="deletePendingAccountInsideTx()" xlink:actuate="onRequest" xlink:href="deletePendingAccountInsideTx()" xlink:show="new" xlink:title="deletePendingAccountInsideTx()" xlink:type="simple"><text fill="#0000FF" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" text-decoration="underline" textLength="180" x="216" y="240.7021">deletePendingAccountInsideTx()</text></a><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="122" x="168" y="257.0462">com tx, userId e lease</text><rect fill="#FEFECE" filter="url(#f1ibucmtffsqxi)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="135" x="214.5" y="302.5622"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="115" x="224.5" y="325.3903">Retornar (sem valor)</text><ellipse cx="282" cy="369.9063" fill="#FFFFFF" filter="url(#f1ibucmtffsqxi)" rx="11" ry="11" style="stroke: #000000; stroke-width: 1.0;"/><ellipse cx="282" cy="369.9063" fill="#000000" rx="6" ry="6" style="stroke: #7F7F7F; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="282" x2="282" y1="54.5158" y2="74.5158"/><polygon fill="#A80036" points="278,64.5158,282,74.5158,286,64.5158,282,68.5158" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="282" x2="282" y1="110.86" y2="130.86"/><polygon fill="#A80036" points="278,120.86,282,130.86,286,120.86,282,124.86" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="282" x2="282" y1="167.2041" y2="217.874"/><polygon fill="#A80036" points="278,207.874,282,217.874,286,207.874,282,211.874" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="282" x2="282" y1="270.5622" y2="302.5622"/><polygon fill="#A80036" points="278,292.5622,282,302.5622,286,292.5622,282,296.5622" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="282" x2="282" y1="338.9063" y2="358.9063"/><polygon fill="#A80036" points="278,348.9063,282,358.9063,286,348.9063,282,352.9063" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[7a83969d11630e3a6939e0ccdba41556]
+@startuml
+title app/lib/mediawiki/create-account/account-persistence.ts — clearPendingMediaWikiAccount()
+
+start
+
+:Receber userId e lease;
+
+:Executar lease.throwIfLostLocally();
+
+partition "db.transaction" {
+
+  :Chamar [[deletePendingAccountInsideTx()]]
+  com tx, userId e lease;
+  note right
+    Valida o lock e o token da pendência
+    antes de apagar o registro.
+  end note
+
+}
+
+:Retornar (sem valor);
+
+stop
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>

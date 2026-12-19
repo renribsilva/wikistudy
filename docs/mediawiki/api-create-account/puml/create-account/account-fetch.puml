@@ -1,0 +1,36 @@
+@startuml
+title app/lib/mediawiki/create-account/account-fetch.ts — assertLeaseTokenActiveInTx()
+
+start
+
+:Receber tx (transação aberta), userId, lease
+e ownerToken (opcional);
+
+:Executar lease.throwIfLostLocally();
+
+:Buscar o lock ativo do usuário em
+mediawikiAccountCreationLocks
+(ownerToken e fencingToken):
+- userId igual ao informado;
+- expiresAt > clock_timestamp();
+- FOR UPDATE, LIMIT 1;
+
+:Executar lease.throwIfLostLocally();
+
+:activeLock = primeira linha encontrada;
+
+if (Nenhum lock ativo\nou BigInt(fencingToken) != lease.fencingToken?) then (Sim)
+  :Lançar DistributedLockLostError;
+  stop
+endif
+
+if (ownerToken foi informado\ne activeLock.ownerToken != ownerToken?) then (Sim)
+  :Lançar DistributedLockLostError;
+  stop
+endif
+
+:Retornar (lock ativo e pertencente à lease);
+
+stop
+
+@enduml

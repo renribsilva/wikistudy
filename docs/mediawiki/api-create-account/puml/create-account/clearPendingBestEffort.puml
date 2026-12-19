@@ -1,0 +1,35 @@
+@startuml
+title app/lib/mediawiki/create-account/account-flow.ts — clearPendingBestEffort()
+
+start
+
+:Receber userId, lease e context;
+
+partition "try - Remover pendência" {
+
+  :Chamar [[runWithLease()]] com confirmDbBefore e confirmDbAfter,
+  executando [[clearPendingMediaWikiAccount()]](userId, lease);
+
+  :Registrar log de pendência removida com sucesso
+  (userId, context, fencingToken);
+
+}
+
+partition "catch - Falha não bloqueante" {
+
+  :Registrar aviso no console
+  (userId, context, fencingToken,
+  lockLost, mensagem do erro);
+  note right
+    A conta já foi persistida. A pendência
+    fica para manutenção ou recuperação
+    posterior. O erro não é propagado.
+  end note
+
+}
+
+:Retornar (sem valor);
+
+stop
+
+@enduml

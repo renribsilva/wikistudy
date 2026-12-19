@@ -1,0 +1,32 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — hasCompleteLocalCredentialsSnapshot()
+
+start
+
+:Receber pendingAccount (unknown);
+
+if (pendingAccount é falsy\nou typeof pendingAccount != "object"?) then (Sim)
+  :Retornar false;
+  stop
+endif
+
+:Tratar pendingAccount como registro com
+mwUsername e mwPasswordEncrypted;
+
+:hasUsername =
+mwUsername é string
+e não vazia após trim();
+
+:hasEncryptedPassword =
+mwPasswordEncrypted é string
+e não vazia após trim();
+
+if (hasUsername e hasEncryptedPassword?) then (Sim)
+  :Retornar true;
+  stop
+else (Não)
+  :Retornar false;
+  stop
+endif
+
+@enduml

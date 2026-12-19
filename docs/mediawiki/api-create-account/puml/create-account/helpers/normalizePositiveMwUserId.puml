@@ -1,0 +1,49 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — normalizePositiveMwUserId()
+
+start
+
+:Receber candidate (unknown);
+
+if (typeof candidate == "number"?) then (Sim)
+
+  if (É inteiro seguro (Number.isSafeInteger)\ne candidate > 0?) then (Sim)
+    :Retornar candidate;
+    stop
+  else (Não)
+    :Retornar null;
+    stop
+  endif
+
+endif
+
+if (typeof candidate == "string"?) then (Sim)
+
+  :Aplicar trim() em candidate;
+
+  if (O texto contém apenas dígitos (/^\\d+$/)?) then (Não)
+    :Retornar null;
+    stop
+  endif
+
+  :Converter o texto com Number();
+
+  if (É inteiro seguro (Number.isSafeInteger)\ne parsed > 0?) then (Sim)
+    :Retornar parsed;
+    stop
+  else (Não)
+    :Retornar null;
+    stop
+  endif
+
+endif
+
+:Retornar null;
+note right
+  Qualquer outro tipo (bigint, boolean,
+  objeto, null, undefined) é rejeitado.
+end note
+
+stop
+
+@enduml

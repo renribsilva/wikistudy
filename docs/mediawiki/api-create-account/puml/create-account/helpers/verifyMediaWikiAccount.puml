@@ -1,0 +1,86 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — verifyMediaWikiAccount()
+
+start
+
+:Receber mwUsername, password e options;
+
+:Extrair de options:
+- encrypted (padrão: false);
+- signal;
+- failureMessage;
+
+if (signal existe e está abortado?) then (Sim)
+  :Lançar DistributedLockLostError;
+  stop
+endif
+
+:Declarar decryptedPassword = undefined;
+
+partition "try - Verificar credenciais" {
+
+  if (encrypted?) then (Sim)
+    :Chamar decryptMwPassword(password);
+    :Guardar resultado em decryptedPassword
+    e usá-lo como plainPassword;
+  else (Não)
+    :Usar password como plainPassword;
+  endif
+
+  :Chamar [[verifyMediaWikiCredentials()]]
+  com:
+  - mwUsername;
+  - plainPassword;
+  - signal;
+
+  if (signal existe e está abortado?) then (Sim)
+    :Lançar DistributedLockLostError;
+    stop
+  endif
+
+  if (authentication.ok == false?) then (Sim)
+    :Retornar falha:
+    - ok: false;
+    - status: authentication.status;
+    - error: failureMessage ou authentication.error;
+    - failure: authentication.failure;
+    stop
+  endif
+
+  :Retornar { ok: true };
+  stop
+
+}
+
+partition "catch - Tratar erro" {
+
+  if (err instanceof DistributedLockLostError\nou signal abortado?) then (Sim)
+    :Lançar nova DistributedLockLostError();
+    stop
+  endif
+
+  if (encrypted e decryptedPassword == undefined?) then (Sim)
+    :Retornar falha de descriptografia:
+    - ok: false;
+    - status: 500;
+    - error: não foi possível recuperar a credencial;
+    - failure: "credential-decryption";
+    stop
+  endif
+
+  :Relançar o erro original;
+  stop
+
+}
+
+partition "finally - Limpeza" {
+
+  if (decryptedPassword != undefined?) then (Sim)
+    :Zerar decryptedPassword;
+  endif
+
+  stop
+
+}
+
+@enduml

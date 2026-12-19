@@ -1,0 +1,40 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — hasExpiredSnapshotAge()
+
+start
+
+:Receber pendingAccount (Record<string, unknown>);
+
+:rawDate = pendingAccount.updatedAt
+ou, se ausente, pendingAccount.createdAt;
+
+if (rawDate é falsy?) then (Sim)
+  :Retornar false;
+  stop
+endif
+
+if (rawDate instanceof Date?) then (Sim)
+  :timestamp = rawDate.getTime();
+elseif (typeof rawDate == "string"\nou "number"?) then (Sim)
+  :timestamp = new Date(rawDate).getTime();
+else (Não)
+  :timestamp = NaN;
+endif
+
+if (timestamp é NaN?) then (Sim)
+  :Retornar false;
+  stop
+endif
+
+:Calcular a idade do snapshot:
+Date.now() - timestamp;
+
+if (Idade >= STALE_CREATING_MS?) then (Sim)
+  :Retornar true;
+  stop
+else (Não)
+  :Retornar false;
+  stop
+endif
+
+@enduml

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="599px" preserveAspectRatio="none" style="width:837px;height:599px;background:#000000;" version="1.1" viewBox="0 0 837 599" width="837px" zoomAndPan="magnify"><defs/><g><rect fill="#091A03" height="1" style="stroke: #091A03; stroke-width: 1.0;" width="1" x="0" y="0"/><rect fill="#33FF02" height="24.0679" style="stroke: #33FF02; stroke-width: 1.0;" width="830" x="5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="431" x="6" y="20">[From reconcilePendingAccountAsCreatedInTx.puml (line 42) ]</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="43.0679"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="73" x="5" y="62.1358">@startuml</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="830" x="5" y="81.2038">title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — reconcilePendingAccountAsCreatedInTx()</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="100.2717"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="33" x="5" y="119.3396">start</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="138.4075"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="12" x="5" y="157.4754">...</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="150" x="5" y="176.5433">... ( skipping 17 lines )</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="12" x="5" y="195.6113">...</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="223" x="13" y="214.6792">- expiresAt &gt; clock_timestamp();</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="160" x="13" y="233.7471">- FOR UPDATE, LIMIT 1;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="252.815"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="251" x="13" y="271.8829">:Executar lease.throwIfLostLocally();</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="290.9508"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="274" x="13" y="310.0188">:activeToken = [[parseFencingToken()]](</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="245" x="13" y="329.0867">fencingToken da linha encontrada);</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="348.1546"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="495" x="13" y="367.2225">if (activeToken é nulo\nou diferente de lease.fencingToken?) then (Sim)</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="234" x="21" y="386.2904">:Lançar DistributedLockLostError;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="31" x="21" y="405.3583">stop</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="35" x="13" y="424.4263">endif</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="443.4942"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="256" x="13" y="462.5621">:Atualizar mediawikiAccountPending</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="220" x="13" y="481.63">(UPDATE ... RETURNING userId):</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="195" x="13" y="500.6979">- mwUsername = username;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="148" x="13" y="519.7658">- status = "CREATED";</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="284" x="13" y="538.8338">- lastFencingToken = lease.fencingToken;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="143" x="13" y="557.9017">- updatedAt = agora;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="132" x="13" y="576.9696">Condição (WHERE):</text><text fill="#FF0000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="93" x="9" y="596.0375">Syntax Error?</text><!--MD5=[71ea32e90efa960a312a5101c1c8133c]
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — reconcilePendingAccountAsCreatedInTx()
+
+start
+
+:Receber userId, username e lease;
+
+:Executar lease.throwIfLostLocally();
+
+:Criar timeoutSignal com
+AbortSignal.timeout(RECONCILE_OPERATION_TIMEOUT_MS);
+
+partition "db.transaction - txPromise" {
+
+  :Definir statement_timeout local da transação
+  (RECONCILE_STATEMENT_TIMEOUT_MS);
+
+  :Executar lease.throwIfLostLocally();
+
+  :Buscar o lock ativo do usuário em
+  mediawikiAccountCreationLocks:
+  - userId igual ao informado;
+  - expiresAt > clock_timestamp();
+  - FOR UPDATE, LIMIT 1;
+
+  :Executar lease.throwIfLostLocally();
+
+  :activeToken = [[parseFencingToken()]](
+  fencingToken da linha encontrada);
+
+  if (activeToken é nulo\nou diferente de lease.fencingToken?) then (Sim)
+    :Lançar DistributedLockLostError;
+    stop
+  endif
+
+  :Atualizar mediawikiAccountPending
+  (UPDATE ... RETURNING userId):
+  - mwUsername = username;
+  - status = "CREATED";
+  - lastFencingToken = lease.fencingToken;
+  - updatedAt = agora;
+  Condição (WHERE):
+  - userId igual ao informado;
+  - lastFencingToken nulo
+  ou <= lease.fencingToken;
+
+  if (Nenhuma linha atualizada?) then (Sim)
+    note right
+      Outra execução com token mais novo
+      já assumiu a pendência.
+    end note
+    :Lançar DistributedLockLostError;
+    stop
+  endif
+
+}
+
+:Registrar txPromise.catch(() => {});
+note right
+  Evita rejeição não tratada se o
+  timeout ocorrer primeiro.
+end note
+
+:Aguardar [[awaitWithAbortSignal()]]
+com txPromise e timeoutSignal;
+
+stop
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>

@@ -1,0 +1,29 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — normalizeMediaWikiUsernameForComparison()
+
+start
+
+:Receber username;
+
+:collapsed = username
+- aplicar trim();
+- trocar cada "_" por espaço;
+- reduzir sequências de espaços a um único espaço;
+
+if (collapsed está vazio?) then (Sim)
+  :Retornar "";
+  stop
+endif
+
+:Retornar collapsed com o primeiro
+caractere em maiúscula;
+note right
+  Segue a normalização de títulos do MediaWiki:
+  "_" equivale a espaço e a primeira letra
+  é sempre maiúscula. Usada para comparar
+  nomes de usuário vindos de fontes diferentes.
+end note
+
+stop
+
+@enduml

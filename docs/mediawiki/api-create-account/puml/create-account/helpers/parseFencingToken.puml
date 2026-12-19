@@ -1,0 +1,69 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — parseFencingToken()
+
+start
+
+:Receber candidate (unknown);
+
+if (typeof candidate == "bigint"?) then (Sim)
+
+  if (candidate > 0n?) then (Sim)
+    :Retornar candidate;
+    stop
+  else (Não)
+    :Retornar null;
+    stop
+  endif
+
+endif
+
+if (typeof candidate == "number"?) then (Sim)
+
+  if (Não é inteiro seguro\nou candidate <= 0?) then (Sim)
+    :Retornar null;
+    stop
+  endif
+
+  :Retornar BigInt(candidate);
+  stop
+
+endif
+
+if (typeof candidate == "string"?) then (Sim)
+
+  :Aplicar trim() em candidate;
+
+  if (O texto contém apenas dígitos (/^\\d+$/)?) then (Não)
+    :Retornar null;
+    stop
+  endif
+
+  partition "try - Converter" {
+    :parsed = BigInt(trimmed);
+
+    if (parsed > 0n?) then (Sim)
+      :Retornar parsed;
+      stop
+    else (Não)
+      :Retornar null;
+      stop
+    endif
+  }
+
+  partition "catch - Falha na conversão" {
+    :Retornar null;
+    stop
+  }
+
+endif
+
+:Retornar null;
+note right
+  Qualquer outro tipo é rejeitado.
+  Mesma lógica de parsePositiveBigIntToken()
+  em account-flow-helpers.ts.
+end note
+
+stop
+
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-flow-helpers.ts — extractPendingFencingToken()
+
+start
+
+:Receber pendingAccount (Record<string, unknown>);
+
+:candidate = primeiro valor não nulo
+(operador ??), nesta ordem:
+1. pendingAccount.fencingToken;
+2. pendingAccount.leaseFencingToken;
+3. pendingAccount.lockFencingToken;
+4. pendingAccount.lastFencingToken;
+
+:Retornar parsePositiveBigIntToken(candidate);
+note right
+  Resultado: bigint positivo ou null.
+  Se nenhuma chave existir, candidate é
+  undefined e o retorno é null.
+end note
+
+stop
+
+@enduml

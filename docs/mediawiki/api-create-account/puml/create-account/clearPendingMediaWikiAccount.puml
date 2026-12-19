@@ -1,0 +1,25 @@
+@startuml
+title app/lib/mediawiki/create-account/account-persistence.ts — clearPendingMediaWikiAccount()
+
+start
+
+:Receber userId e lease;
+
+:Executar lease.throwIfLostLocally();
+
+partition "db.transaction" {
+
+  :Chamar [[deletePendingAccountInsideTx()]]
+  com tx, userId e lease;
+  note right
+    Valida o lock e o token da pendência
+    antes de apagar o registro.
+  end note
+
+}
+
+:Retornar (sem valor);
+
+stop
+
+@enduml

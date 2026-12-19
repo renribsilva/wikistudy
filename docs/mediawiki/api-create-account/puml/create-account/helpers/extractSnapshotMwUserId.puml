@@ -1,0 +1,49 @@
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-creation-helpers.ts — extractSnapshotMwUserId()
+
+start
+
+:Receber snapshot (unknown);
+
+if (snapshot é falsy\nou typeof snapshot != "object"?) then (Sim)
+  :Retornar null;
+  stop
+endif
+
+:candidate = primeiro valor não nulo
+(operador ??), nesta ordem:
+1. snapshot.mwUserId;
+2. snapshot.mw_user_id;
+
+if (typeof candidate == "number"\ne é inteiro seguro\ne candidate > 0?) then (Sim)
+  :Retornar candidate;
+  stop
+endif
+
+if (typeof candidate == "string"?) then (Sim)
+
+  :Aplicar trim() em candidate;
+
+  if (O texto contém apenas dígitos (/^\\d+$/)?) then (Sim)
+
+    :parsed = Number(trimmed);
+
+    if (parsed é inteiro seguro\ne parsed > 0?) then (Sim)
+      :Retornar parsed;
+      stop
+    endif
+
+  endif
+
+endif
+
+:Retornar null;
+note right
+  Mesma regra de normalizePositiveMwUserId()
+  em account-flow-helpers.ts, mas lendo
+  o valor direto de um snapshot.
+end note
+
+stop
+
+@enduml

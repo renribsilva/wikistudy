@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="599px" preserveAspectRatio="none" style="width:765px;height:599px;background:#000000;" version="1.1" viewBox="0 0 765 599" width="765px" zoomAndPan="magnify"><defs/><g><rect fill="#050D11" height="1" style="stroke: #050D11; stroke-width: 1.0;" width="1" x="0" y="0"/><rect fill="#33FF02" height="24.0679" style="stroke: #33FF02; stroke-width: 1.0;" width="758" x="5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="370" x="6" y="20">[From deletePendingAccountInsidePx.puml (line 42) ]</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="43.0679"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="73" x="5" y="62.1358">@startuml</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="758" x="5" y="81.2038">title app/lib/mediawiki/create-account/helpers/account-persist-helpers.ts — deletePendingAccountInsideTx()</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="100.2717"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="33" x="5" y="119.3396">start</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="138.4075"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="12" x="5" y="157.4754">...</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="150" x="5" y="176.5433">... ( skipping 17 lines )</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="12" x="5" y="195.6113">...</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="214.6792"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="241" x="5" y="233.7471">:Buscar a pendência do usuário em</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="326" x="5" y="252.815">mediawikiAccountPending (lastFencingToken):</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="193" x="5" y="271.8829">- userId igual ao informado;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="160" x="5" y="290.9508">- FOR UPDATE, LIMIT 1;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="70" x="5" y="310.0188">note right</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="337" x="13" y="329.0867">Garante que nunca será apagada uma pendência</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="287" x="13" y="348.1546">criada ou assumida por um fencingToken</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="93" x="13" y="367.2225">mais recente.</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="62" x="5" y="386.2904">end note</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="405.3583"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="623" x="5" y="424.4263">if (lastFencingToken existe\ne BigInt(lastFencingToken) &gt; lease.fencingToken?) then (Sim)</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="234" x="13" y="443.4942">:Lançar DistributedLockLostError;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="31" x="13" y="462.5621">stop</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="35" x="5" y="481.63">endif</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="0" x="9" y="500.6979"/><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="425" x="5" y="519.7658">:Apagar a pendência (DELETE em mediawikiAccountPending):</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="193" x="5" y="538.8338">- userId igual ao informado;</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="166" x="5" y="557.9017">- lastFencingToken nulo</text><text fill="#33FF02" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="179" x="5" y="576.9696">ou &lt;= lease.fencingToken;</text><text fill="#FF0000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="93" x="9" y="596.0375">Syntax Error?</text><!--MD5=[4e18d7196cfc4cd8413de5635d3a8df4]
+@startuml
+title app/lib/mediawiki/create-account/helpers/account-persist-helpers.ts — deletePendingAccountInsideTx()
+
+start
+
+:Receber tx (transação aberta), userId e lease;
+
+:Chamar assertLeaseTokenActiveInTx(tx, userId, lease);
+note right
+  Confirma, dentro da transação, que o
+  token da lease ainda está ativo.
+end note
+
+:Buscar o lock do usuário em
+mediawikiAccountCreationLocks:
+- userId igual ao informado;
+- FOR UPDATE, LIMIT 1;
+
+if (Lock não encontrado\nou BigInt(fencingToken) != lease.fencingToken?) then (Sim)
+  :Lançar DistributedLockLostError;
+  stop
+endif
+
+:Buscar a pendência do usuário em
+mediawikiAccountPending (lastFencingToken):
+- userId igual ao informado;
+- FOR UPDATE, LIMIT 1;
+note right
+  Garante que nunca será apagada uma pendência
+  criada ou assumida por um fencingToken
+  mais recente.
+end note
+
+if (lastFencingToken existe\ne BigInt(lastFencingToken) > lease.fencingToken?) then (Sim)
+  :Lançar DistributedLockLostError;
+  stop
+endif
+
+:Apagar a pendência (DELETE em mediawikiAccountPending):
+- userId igual ao informado;
+- lastFencingToken nulo
+ou <= lease.fencingToken;
+
+stop
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>
