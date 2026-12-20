@@ -3,24 +3,24 @@
 ========================= */
 
 .theme_selector_list {
-  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_section from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .theme_selector_title {
-  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_h2 from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .theme_selector_subtitle {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_p from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .theme_selector_status,
 .theme_selector_error {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_p from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .theme_preview_content {
-  composes: page_section from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_section from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .theme_selector_item {

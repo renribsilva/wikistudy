@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { DisconnectWikiAccountButton } from "@/components/tsx/buttons/unlink-wiki-button";
 import { CopyAccountId } from "@/components/tsx/snacks/copy-box";
 import { CreateWikiAccountButton } from "@/components/tsx/buttons/mediawiki-button";
-import { VerifyEmailNotice } from "@/components/tsx/routes/mediawiki/verify-email-notice";
 import { StatusBadge } from "@/components/tsx/snacks/status-badge";
 import styles from "./mediawiki.module.css";
 import { DeleteMediaWikiAccountCard } from "./delete-mw-account";
+import { VerifyEmailNotice } from "./verify-email-notice";
 
 interface MediawikiSectionContentProps {
   data: {

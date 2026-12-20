@@ -3,33 +3,33 @@
 /**********************************************/
 
 .mediawiki_article {
-  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .mediawiki_article_header {
-  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_header from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .mediawiki_article_title {
-  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_title from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 /* Título do bloco dentro de section: cor primária */
 .mediawiki_article_title_h2 {
-  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_h2 from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 /* Texto de bloco: cor secundária */
 .mediawiki_article_p {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_p from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .mediawiki_article_body {
-  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_body from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .mediawiki_article_footer_between {
-  composes: page_article_footer page_article_footer_between from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_footer page_article_footer_between from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .mediawiki_article_footer_between > :last-child {
@@ -39,7 +39,7 @@
 }
 
 .mediawiki_article_footer_start {
-  composes: page_article_footer page_article_footer_start from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_footer page_article_footer_start from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .mediawiki_article_footer_button {
@@ -97,39 +97,39 @@
 /*************************************************/
 
 .delete_article {
-  composes: page_article from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .delete_article_header {
-  composes: page_article_header from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_header from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .delete_article_title {
-  composes: page_article_title from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_title from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .delete_article_title_h2 {
-  composes: page_h2 from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_h2 from "../../../../../../app/dashboard/dashboard.module.css";
   color: var(--error);
 }
 
 .delete_article_p {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_p from "../../../../../../app/dashboard/dashboard.module.css";
 }
 
 .delete_article_body {
-  composes: page_article_body from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_body from "../../../../../../app/dashboard/dashboard.module.css";
   flex-direction: column;
 }
 
 .delete_article_footer {
-  composes: page_article_footer from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_footer from "../../../../../../app/dashboard/dashboard.module.css";
   background-color: color-mix(in srgb, var(--error) 14%, transparent);
   border-top: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
 }
 
 .delete_article_footer_between {
-  composes: page_article_footer page_article_footer_between from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_article_footer page_article_footer_between from "../../../../../../app/dashboard/dashboard.module.css";
   background-color: color-mix(in srgb, var(--error) 14%, transparent);
   border-top: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
 }
@@ -141,7 +141,7 @@
 }
 
 .delete_error {
-  composes: page_p from "../../../../app/dashboard/dashboard.module.css";
+  composes: page_p from "../../../../../../app/dashboard/dashboard.module.css";
   color: var(--error);
 }
 

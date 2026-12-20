@@ -1,6 +1,6 @@
 "use client";
 
-import { AvatarFace } from "../routes/account/face-index";
+import { AvatarFace } from "../routes/dashboard/settings/account/face-index";
 import styles from "./buttons.module.css";
 
 interface ProfileButtonProps {

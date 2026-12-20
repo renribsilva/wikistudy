@@ -6,10 +6,10 @@ import { updateAvatarFace } from "@/app/lib/settings/update-avatar";
 import { updateUserName } from "@/app/lib/settings/update-name";
 import { updatePassword } from "@/app/lib/settings/update-password";
 import styles from "./account.module.css";
-import { NameFormCard } from "@/components/tsx/routes/account/name-form";
-import { PasswordFormCard } from "@/components/tsx/routes/account/password-form";
-import { FaceSelectorCard } from "@/components/tsx/routes/account/face-selector";
-import { DeleteAccountCard } from "@/components/tsx/routes/account/delete-account";
+import { NameFormCard } from "@/components/tsx/routes/dashboard/settings/account/name-form";
+import { PasswordFormCard } from "@/components/tsx/routes/dashboard/settings/account/password-form";
+import { FaceSelectorCard } from "@/components/tsx/routes/dashboard/settings/account/face-selector";
+import { DeleteAccountCard } from "@/components/tsx/routes/dashboard/settings/account/delete-account";
 
 export const metadata: Metadata = {
   title: "Conta | WikiStudy",

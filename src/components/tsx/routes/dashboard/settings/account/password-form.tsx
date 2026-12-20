@@ -3,9 +3,9 @@
 import { useId, useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./account.module.css";
-import PrimaryButton from "../../buttons/primary/primary-button";
-import ButtonSpinner from "../../snacks/button-spiner";
-import { PasswordInput } from "../../inputs/password-input";
+import { PasswordInput } from "@/components/tsx/inputs/password-input";
+import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
+import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 
 interface PasswordFormCardProps {
   hasPassword: boolean;

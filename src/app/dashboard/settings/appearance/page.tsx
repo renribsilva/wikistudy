@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { updateUserTheme } from "@/app/lib/settings/update-theme";
 import { getUser, getUserPreferences } from "@/app/lib/authorization/dal";
 
-import { ThemeSelectorCard } from "@/components/tsx/routes/appearance/theme-selector";
+import { ThemeSelectorCard } from "@/components/tsx/routes/dashboard/settings/appearance/theme-selector";
 
 import styles from "./appearance.module.css";
 

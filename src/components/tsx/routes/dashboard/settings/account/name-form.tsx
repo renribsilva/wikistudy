@@ -3,9 +3,9 @@
 import { useId, useState, type SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./account.module.css";
-import PrimaryInput from "../../inputs/primary/primary-input";
-import PrimaryButton from "../../buttons/primary/primary-button";
-import ButtonSpinner from "../../snacks/button-spiner";
+import PrimaryInput from "@/components/tsx/inputs/primary/primary-input";
+import PrimaryButton from "@/components/tsx/buttons/primary/primary-button";
+import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 
 interface NameFormCardProps {
   initialName?: string | null;

@@ -12,9 +12,9 @@ import {
   ThemeConfig,
 } from "@/app/lib/themes/themes-config";
 
-import PrimaryButton from "../../buttons/primary/primary-button";
-import ButtonSpinner from "../../snacks/button-spiner";
-import { StatusBadge } from "../../snacks/status-badge";
+import PrimaryButton from "../../../../buttons/primary/primary-button";
+import ButtonSpinner from "../../../../snacks/button-spiner";
+import { StatusBadge } from "../../../../snacks/status-badge";
 
 interface SaveThemeResult {
   ok: boolean;

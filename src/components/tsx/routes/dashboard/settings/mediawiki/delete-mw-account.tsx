@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./mediawiki.module.css";
-import PrimaryInput from "../../inputs/primary/primary-input";
-import { PasswordInput } from "../../inputs/password-input";
-import ButtonSpinner from "../../snacks/button-spiner";
+import { PasswordInput } from "@/components/tsx/inputs/password-input";
+import PrimaryInput from "@/components/tsx/inputs/primary/primary-input";
+import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 
 interface DeleteMediaWikiAccountCardProps {
   hasPassword: boolean;

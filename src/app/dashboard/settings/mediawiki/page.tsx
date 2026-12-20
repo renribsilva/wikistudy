@@ -1,7 +1,7 @@
 import { getUser } from "@/app/lib/authorization/dal";
 import { getMediawikiPageData } from "@/app/lib/settings/mediawiki-status";
 import styles from "./mediawiki.module.css";
-import { MediawikiSectionContent } from "@/components/tsx/routes/mediawiki/mediawiki-section";
+import { MediawikiSectionContent } from "@/components/tsx/routes/dashboard/settings/mediawiki/mediawiki-section";
 import { deleteMediaWikiAccount } from "@/app/lib/settings/delete-mw-account";
 
 export default async function ColabPage({
