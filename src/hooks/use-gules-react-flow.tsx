@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { resolveVerb } from "gules";
 import { useGules } from "@/providers/gules-provider";
-
-type GulesResult = Awaited<ReturnType<typeof resolveVerb>>;
+import { logGulesException } from "@/app/lib/gules/log-exception";
 
 export const useGulesReactFlow = () => {
-  const { data } = useGules();
-  const [result, setResult] = useState<GulesResult | null>(null);
+  const { data, result, setResult } = useGules();
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -25,8 +24,19 @@ export const useGulesReactFlow = () => {
     } catch (err) {
       const exception = err instanceof Error ? err : new Error(String(err));
 
-      console.error("Erro ao resolver verbo:", exception);
       setError(exception);
+
+      try {
+        await logGulesException({
+          errorName: exception.name,
+          message: exception.message,
+          stack: exception.stack ?? null,
+          source: "resolveVerb",
+          input: inputValue,
+        });
+      } catch {
+        // A falha no registro não deve interferir no fluxo da interface.
+      }
     } finally {
       setLoading(false);
     }

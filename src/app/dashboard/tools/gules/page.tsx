@@ -19,6 +19,11 @@ export default function GulesPage() {
       ? result.conjugation.conjugations
       : null;
 
+  const propOfVerb =
+    result && result.status !== "not_found"
+      ? result.conjugation.propOfVerb
+      : null;
+
   const hasSecondCanonical =
     conjugations?.multiple_conj[0] === true && conjugations.canonical2 !== null;
 
@@ -36,13 +41,6 @@ export default function GulesPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Gules</h1>
-        <p className={styles.description}>
-          Consulte a conjugação dos verbos da língua portuguesa.
-        </p>
-      </header>
-
       <div className={styles.searchArea}>
         <GulesSearch onSearchAction={processEnter} loading={loading} />
       </div>
@@ -94,7 +92,13 @@ export default function GulesPage() {
             {result.originalVerb?.findedWord ??
               result.variationVerb?.findedWord}
           </h2>
-
+          {propOfVerb && (
+            <div className={styles.verbNotes}>
+              {propOfVerb.note_plain.map((note) => (
+                <p key={note}>{note}</p>
+              ))}
+            </div>
+          )}
           {hasSecondCanonical && (
             <div className={styles.canonicalSelector}>
               <button
@@ -116,11 +120,20 @@ export default function GulesPage() {
               </button>
             </div>
           )}
-
           <GulesTable
             conj={conjugations}
             canonical={hasSecondCanonical ? canonical : "canonical1"}
           />
+          {propOfVerb?.note_ref &&
+            Object.entries(propOfVerb.note_ref).map(([key, sources]) => (
+              <div key={key}>
+                {sources.map((source) => (
+                  <p key={`${key}-${source}`}>
+                    <sup>{key}</sup> {source}
+                  </p>
+                ))}
+              </div>
+            ))}
         </section>
       )}
     </main>

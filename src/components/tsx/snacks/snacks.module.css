@@ -109,3 +109,95 @@
   color: color-mix(in srgb, var(--badge-color) 75%, var(--text-secondary));
   border: 1px solid color-mix(in srgb, var(--badge-color) 30%, transparent);
 }
+
+/*********************************************/
+/******************REPO CARD******************/
+/*********************************************/
+
+.repo_card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 480px;
+  min-height: 150px;
+  padding: var(--space-5);
+  border: 1px solid var(--border-button);
+  border-radius: var(--radius-lg);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.repo_card_content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.repo_card_avatar {
+  display: block;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg);
+  background-color: white;
+}
+
+.repo_card:hover {
+  border-color: var(--accent);
+}
+
+.repo_card_header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.repo_card_name {
+  font-size: 28px;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.repo_card_owner {
+  font-weight: 300;
+  color: var(--text-secondary);
+}
+
+.repo_card_desc {
+  flex: 1; /* empurra a linha de dados para o rodapé do card */
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.repo_card_meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.repo_card_stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.repo_card_dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}

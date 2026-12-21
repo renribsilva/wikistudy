@@ -26,19 +26,26 @@ export default function GulesSearch({
   };
 
   return (
-    <form className={styles.search} onSubmit={handleSubmit}>
-      <PrimaryInput
-        type="search"
-        value={input}
-        onChange={(event) => setInput(event.target.value)}
-        placeholder="Digite um verbo..."
-        aria-label="Verbo para conjugação"
-        disabled={loading}
-      />
+    <form className={styles.gules_search} onSubmit={handleSubmit}>
+      <div className={styles.gules_search_field}>
+        <PrimaryInput
+          type="search"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder="Digite um verbo..."
+          aria-label="Verbo para conjugação"
+          disabled={loading}
+          className={styles.gules_search_input}
+        />
 
-      <button type="submit" disabled={loading || !input.trim()}>
-        {loading ? "Pesquisando..." : "Conjugar"}
-      </button>
+        <button
+          type="submit"
+          disabled={loading || !input.trim()}
+          className={styles.gules_search_button}
+        >
+          {loading ? "Pesquisando..." : "Conjugar"}
+        </button>
+      </div>
     </form>
   );
 }

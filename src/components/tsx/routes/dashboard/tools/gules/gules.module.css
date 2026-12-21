@@ -2,38 +2,72 @@
 /*****************GULES SEARCH******************/
 /***********************************************/
 
-.search {
-  display: flex;
-  align-items: stretch;
+.gules_search {
   width: 100%;
   max-width: 680px;
-  gap: 10px;
 }
 
-.search button {
-  min-width: 110px;
-  padding: 0 20px;
+.gules_search_field {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--border-button);
+  border-radius: 999px;
+  overflow: hidden;
+  height: 70px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.gules_search_field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.gules_search_input {
+  width: 100%;
+  height: 100%;
   border: none;
-  border-radius: 8px;
-  background: var(--primary);
-  color: white;
+  border-radius: 999px;
+  padding: 20px 150px 20px 30px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.gules_search_button {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  height: calc(100% - 10px);
+  min-width: 112px;
+  border: none;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--background-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-.search button:disabled {
+.gules_search_button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 @media (max-width: 480px) {
-  .search {
-    flex-direction: column;
+  .gules_search_field {
+    height: 64px;
   }
 
-  .search button {
-    height: 46px;
+  .gules_search_input {
+    padding-left: 20px;
+    padding-right: 110px;
+  }
+
+  .gules_search_button {
+    min-width: 94px;
+    padding: 0 12px;
   }
 }
 

@@ -10,14 +10,18 @@ import {
   type ReactNode,
 } from "react";
 
-import { getOfflineData } from "gules";
+import { getOfflineData, resolveVerb } from "gules";
 
 type GulesData = Awaited<ReturnType<typeof getOfflineData>>;
+
+type GulesResult = Awaited<ReturnType<typeof resolveVerb>>;
 
 type GulesContextType = {
   data: GulesData | null;
   loading: boolean;
   error: Error | null;
+  result: GulesResult | null;
+  setResult: (result: GulesResult | null) => void;
 };
 
 const GulesContext = createContext<GulesContextType | null>(null);
@@ -30,6 +34,7 @@ export function GulesProvider({ children }: GulesProviderProps) {
   const [data, setData] = useState<GulesData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [result, setResult] = useState<GulesResult | null>(null);
 
   const loadPromiseRef = useRef<Promise<GulesData> | null>(null);
 
@@ -62,8 +67,8 @@ export function GulesProvider({ children }: GulesProviderProps) {
   }, []);
 
   const value = useMemo(
-    () => ({ data, loading, error }),
-    [data, loading, error],
+    () => ({ data, loading, error, result, setResult }),
+    [data, loading, error, result],
   );
 
   return <GulesContext value={value}>{children}</GulesContext>;
