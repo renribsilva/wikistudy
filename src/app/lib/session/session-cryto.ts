@@ -1,7 +1,7 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import type { UserRole } from "@/app/lib/database/schema";
+import type { UserRole } from "@/app/lib/databases/mediawiki-database/schema";
 import { SessionPayload } from "./definitions";
 
 /** Nome do cookie HTTP-only que armazena o token JWT de sessão. */

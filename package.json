@@ -19,8 +19,10 @@
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:wikistudy:generate": "drizzle-kit generate --config=drizzle.wikistudy.config.ts",
+    "db:wikistudy:migrate": "drizzle-kit migrate --config=drizzle.wikistudy.config.ts",
+    "db:gules:generate": "drizzle-kit generate --config=drizzle.gules.config.ts",
+    "db:gules:migrate": "drizzle-kit migrate --config=drizzle.gules.config.ts",
     "test": "node --import tsx --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {

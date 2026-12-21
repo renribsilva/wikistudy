@@ -12,7 +12,8 @@ export type SidebarContextType = {
 
 // Painéis internos do sidebar. Comece só com os que existem hoje;
 // cada painel novo entra aqui como mais uma opção.
-export type SidebarView = { name: "main" } | { name: "profile" };
+export type SidebarView =
+  { name: "main" } | { name: "profile" } | { name: "tools" };
 
 export type SidebarNavContextType = {
   currentView: SidebarView;

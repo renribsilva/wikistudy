@@ -168,27 +168,22 @@ button.panel_header:hover {
 }
 
 .settings_list_button {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
+  justify-content: space-between;
   width: 100%;
   height: 35px;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 8px;
+  padding-inline: 7px;
+  border-radius: var(--radius-md);
   background-color: transparent;
   color: var(--text-secondary);
-  text-align: left;
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
-  padding-inline: 8px;
-  font: inherit;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+}
+
+.settings_list_button_start {
+  display: flex;
 }
 
 .settings_list_button:hover,
@@ -213,6 +208,7 @@ button.panel_header:hover {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  padding-right: 5px;
 }
 
 .settings_list_label {

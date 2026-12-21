@@ -2,8 +2,8 @@ import "server-only";
 
 import crypto from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
-import { mediawikiAccountCreationLocks } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { mediawikiAccountCreationLocks } from "@/app/lib/databases/mediawiki-database/schema";
 import { allocateNextFencingToken } from "./helpers/lock-helpers";
 import { AcquiredLock } from "./classes-types";
 import {

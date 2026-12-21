@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./components.module.css";
+import styles from "./gules.module.css";
 import { nw } from "gules";
 import { Conjugation } from "@/types/gules-table-types";
 
@@ -390,19 +390,15 @@ export default function GulesTable({
   canonical: CanonicalType;
 }) {
   const [activePronoun, setActivePronoun] = useState<string>(getInitialPronoun);
-
-  const [canonicalType, setCanonicalType] = useState<CanonicalType>(canonical);
-
   const [isSeManuallyActive, setIsSeManuallyActive] = useState(false);
 
-  const conjugations = conj[canonicalType];
+  const conjugations = conj[canonical];
 
   const isOnlyReflexive =
     conj.only_reflexive[0] ||
-    (canonicalType === "canonical2" && conjugations.inf.p3.includes("doer"));
+    (canonical === "canonical2" && conjugations.inf.p3.includes("doer"));
 
   const isSeActive = isOnlyReflexive || isSeManuallyActive;
-  const isMultiple = conj.multiple_conj[0];
 
   const handlePronounClick = (pronoun: string) => {
     setActivePronoun(pronoun);
@@ -419,14 +415,6 @@ export default function GulesTable({
     if (!isOnlyReflexive) {
       setIsSeManuallyActive((prev) => !prev);
     }
-  };
-
-  const handleCanonicalClick = () => {
-    setCanonicalType((prev) =>
-      prev === "canonical1" ? "canonical2" : "canonical1",
-    );
-
-    setIsSeManuallyActive(false);
   };
 
   return (
@@ -507,28 +495,6 @@ export default function GulesTable({
           </button>
         </div>
       </div>
-
-      {isMultiple && (
-        <div className={styles.table_tabs_mult_container}>
-          <button
-            className={`${styles.table_tabs_mult_button} ${
-              canonicalType === "canonical1" ? styles.active : styles.inactive
-            }`}
-            onClick={handleCanonicalClick}
-          >
-            conj 1
-          </button>
-
-          <button
-            className={`${styles.table_tabs_mult_button} ${
-              canonicalType === "canonical2" ? styles.active : styles.inactive
-            }`}
-            onClick={handleCanonicalClick}
-          >
-            conj 2
-          </button>
-        </div>
-      )}
 
       <div className={styles.table}>
         {/* Indicativo */}
@@ -666,7 +632,6 @@ export default function GulesTable({
           </section>
 
           <section className={styles.section2_b3}>
-            {/* Infinitivo */}
             <h3 className={styles.mod}>Infinitivo</h3>
 
             <div className={styles.row}>

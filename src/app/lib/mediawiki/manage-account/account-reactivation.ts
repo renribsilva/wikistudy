@@ -1,12 +1,12 @@
 import "server-only";
 
 import { and, eq, ne } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
 import {
   mediawikiAccounts,
   users,
   type UserRole,
-} from "@/app/lib/database/schema";
+} from "@/app/lib/databases/mediawiki-database/schema";
 import { verifyMediaWikiAccount } from "../create-account/helpers/account-flow-helpers";
 import type { ReactivateResult } from "./classes-types";
 import type { LeaseGuard } from "../lock-lease/classes-types";

@@ -43,10 +43,12 @@ export default function SettingsPanel({
           className={styles.settings_list_button}
           onClick={onNavigate}
         >
-          <div className={styles.settings_list_icon}>
-            <Profile width="20px" height="20px" />
+          <div>
+            <div className={styles.settings_list_icon}>
+              <Profile width="20px" height="20px" />
+            </div>
+            <span className={styles.settings_list_label}>Conta</span>
           </div>
-          <span className={styles.settings_list_label}>Conta</span>
         </Link>
         <Link
           href="/dashboard/settings/mediawiki"

@@ -3,11 +3,11 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
-import { users } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { users } from "@/app/lib/databases/mediawiki-database/schema";
 import { decrypt, SESSION_COOKIE_NAME } from "@/app/lib/session/session-cryto";
 import { decryptEmail } from "@/app/lib/auth/email-crypto";
-import { userPreferences } from "@/app/lib/database/schema";
+import { userPreferences } from "@/app/lib/databases/mediawiki-database/schema";
 import { OPTIONAL_THEMES, OptionalTheme } from "../themes/themes-config";
 
 /**

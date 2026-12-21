@@ -9,8 +9,8 @@ import {
   MEDIAWIKI_CREATION_STATUSES,
   mediawikiAccountCreationLocks,
   MediawikiCreationStatus,
-} from "@/app/lib/database/schema";
-import { db } from "@/app/lib/database/db";
+} from "@/app/lib/databases/mediawiki-database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
 import { and, eq, sql } from "drizzle-orm";
 import {
   PENDING_STALE_CHECK_OPERATION_TIMEOUT_MS,

@@ -1,4 +1,4 @@
-import { db } from "../../database/db";
+import { db } from "../../databases/mediawiki-database/db";
 
 export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

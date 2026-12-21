@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./panels.module.css";
 import Dashboard from "@/components/svg/sidebar/dashboard";
+import GardenCart from "@/components/svg/sidebar/garden-cart";
+import ChevronRight from "@/components/svg/sidebar/chevron-right";
+import { useSidebarNav } from "@/providers/sidebar-provider";
 
 interface MainPanelProps {
   onNavigate: () => void;
@@ -11,7 +14,7 @@ interface MainPanelProps {
 
 export default function MainPanel({ onNavigate }: MainPanelProps) {
   const pathname = usePathname();
-
+  const { push } = useSidebarNav();
   const isActive = (href: string) => pathname === href;
 
   return (
@@ -25,10 +28,32 @@ export default function MainPanel({ onNavigate }: MainPanelProps) {
             className={styles.settings_list_button}
             onClick={onNavigate}
           >
-            <div className={styles.settings_list_icon}>
-              <Dashboard width="20px" height="20px" />
+            <div className={styles.settings_list_button_start}>
+              <div className={styles.settings_list_icon}>
+                <Dashboard width="20px" height="20px" />
+              </div>
+              <span className={styles.settings_list_label}>Início</span>
             </div>
-            <span className={styles.settings_list_label}>Início</span>
+          </Link>
+          <Link
+            href="/dashboard/tools"
+            data-active={isActive("/dashboard/tools") ? "true" : undefined}
+            aria-current={isActive("/dashboard/tools") ? "page" : undefined}
+            className={styles.settings_list_button}
+            onClick={() => {
+              push({ name: "tools" });
+              onNavigate();
+            }}
+          >
+            <div className={styles.settings_list_button_start}>
+              <div className={styles.settings_list_icon}>
+                <GardenCart width="20px" height="20px" />
+              </div>
+              <span className={styles.settings_list_label}>Ferramentas</span>
+            </div>
+            <div>
+              <ChevronRight />
+            </div>
           </Link>
         </nav>
       </div>

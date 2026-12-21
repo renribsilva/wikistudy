@@ -1,11 +1,11 @@
 import "server-only";
 
 import { and, eq, isNull, lte, or } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
 import {
   type MediawikiCreationStatus,
   mediawikiAccountPending,
-} from "@/app/lib/database/schema";
+} from "@/app/lib/databases/mediawiki-database/schema";
 import {
   decryptMwPassword,
   encryptMwPassword,

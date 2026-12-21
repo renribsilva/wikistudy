@@ -1,9 +1,9 @@
-import { db } from "@/app/lib/database/db";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
 import { LeaseGuard } from "../../classes-types";
 import {
   mediawikiAccountCreationLocks,
   mediawikiAccountPending,
-} from "@/app/lib/database/schema";
+} from "@/app/lib/databases/mediawiki-database/schema";
 import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { DistributedLockLostError } from "../../lock-lease/classes-types";
 import {

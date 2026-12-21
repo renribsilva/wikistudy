@@ -2,8 +2,8 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { db } from "@/app/lib/database/db";
-import { users } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { users } from "@/app/lib/databases/mediawiki-database/schema";
 import { getUser } from "../authorization/dal";
 import {
   checkRateLimit,

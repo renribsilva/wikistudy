@@ -1,8 +1,11 @@
 import "server-only";
 import crypto from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
-import { emailVerificationTokens, users } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import {
+  emailVerificationTokens,
+  users,
+} from "@/app/lib/databases/mediawiki-database/schema";
 import { decryptEmail } from "./email-crypto";
 import { getAppUrl } from "../app-url";
 import { sendEmailVerificationEmail } from "../email/send-password-to-email";

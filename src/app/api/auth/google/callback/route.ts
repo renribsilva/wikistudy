@@ -5,8 +5,8 @@ import {
   createEmailBlindIndex,
   encryptEmail,
 } from "@/app/lib/auth/email-crypto";
-import { db } from "@/app/lib/database/db";
-import { users } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { users } from "@/app/lib/databases/mediawiki-database/schema";
 import { createSession } from "@/app/lib/session/session-cryto";
 import { getSafeCallbackUrl } from "@/app/lib/auth/safe-redirect";
 

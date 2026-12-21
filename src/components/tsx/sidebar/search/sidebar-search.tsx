@@ -7,7 +7,7 @@ import Search from "@/components/svg/sidebar/search";
 import ChevronRight from "@/components/svg/sidebar/chevron-right";
 import PrimaryInput from "../../inputs/primary/primary-input";
 import { useSidebarNav } from "@/providers/sidebar-provider";
-import { getPagePath, SEARCH_PAGES } from "../paths/sidebar-paths";
+import { getPagePath, SEARCH_PAGES } from "./sidebar-paths";
 
 interface SidebarSearchProps {
   onNavigate: () => void;

@@ -5,8 +5,11 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { db } from "@/app/lib/database/db";
-import { mediawikiAccounts, users } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import {
+  mediawikiAccounts,
+  users,
+} from "@/app/lib/databases/mediawiki-database/schema";
 import { SESSION_COOKIE_NAME } from "@/app/lib/session/session-cryto";
 import {
   checkRateLimit,

@@ -1,7 +1,7 @@
 import {
   mediawikiAccountCreationLocks,
   mediawikiAccountPending,
-} from "@/app/lib/database/schema";
+} from "@/app/lib/databases/mediawiki-database/schema";
 import { LeaseGuard } from "../../classes-types";
 import { DbTransaction } from "../classes-types";
 import { assertLeaseTokenActiveInTx } from "../account-fetch";

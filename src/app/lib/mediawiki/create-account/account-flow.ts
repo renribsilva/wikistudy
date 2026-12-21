@@ -2,11 +2,11 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
 import {
   mediawikiAccountPending,
   mediawikiAccounts,
-} from "@/app/lib/database/schema";
+} from "@/app/lib/databases/mediawiki-database/schema";
 import {
   clearPendingMediaWikiAccount,
   persistAccountAndSyncRole,

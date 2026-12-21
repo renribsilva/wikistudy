@@ -1,12 +1,12 @@
 import "server-only";
 
 import { and, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
-import { db } from "@/app/lib/database/db";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
 import {
   mediawikiAccounts,
   type UserRole,
   users,
-} from "@/app/lib/database/schema";
+} from "@/app/lib/databases/mediawiki-database/schema";
 import { encryptMwPassword } from "@/app/lib/mediawiki/auth-account/helpers/mw-pw-crypto";
 import { updateSession } from "../../session/session-cryto";
 import { LeaseGuard } from "../classes-types";

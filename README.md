@@ -53,7 +53,7 @@ Todas ficam em `.env.local` (local) e nas variáveis do projeto na Vercel
 
 | Variável                                                               | Para que serve                                                                                                                                                                      |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                         | String de conexão do PostgreSQL                                                                                                                                                     |
+| `WIKISTUDY_DATABASE_URL`                                               | String de conexão do PostgreSQL                                                                                                                                                     |
 | `SESSION_SECRET`                                                       | Chave que assina o cookie de sessão (mínimo de 32 caracteres)                                                                                                                       |
 | `EMAIL_ENCRYPTION_KEY`                                                 | Chave do AES-256-GCM que cifra o e-mail no banco, em base64 e com 32 bytes                                                                                                          |
 | `EMAIL_LOOKUP_SECRET`                                                  | Segredo do HMAC usado no índice de busca do e-mail e nas chaves do rate limit                                                                                                       |
@@ -85,7 +85,7 @@ uma vez e use valores **diferentes** em cada ambiente.
 | `npm run db:generate`         | Gera uma migration a partir de mudanças no `schema.ts` |
 | `npm run db:migrate`          | Aplica as migrations pendentes                         |
 
-As migrations ficam em `src/app/lib/database/migrations/`. Depois de mudar o
+As migrations ficam em `src/app/lib/databases/mediawiki-database/migrations/`. Depois de mudar o
 `schema.ts`, rode `db:generate`, **leia o `migration.sql` gerado** e só então
 `db:migrate`.
 
@@ -104,7 +104,7 @@ src/
     lib/
       auth/           Ações de cadastro e login, e-mail, validação e redirecionamento seguro
       authorization/  DAL: confere a sessão no banco a cada requisição
-      database/       Conexão, schema (Drizzle) e migrations
+      databases/mediawiki-database       Conexão, schema (Drizzle) e migrations
       email/          Cliente do serviço de e-mail e modelos das mensagens
       mediawiki/      Criação, reativação e desvinculação de contas; lease; mesclagem
       rate-limit/     Limite de tentativas (tabela rate_limits)

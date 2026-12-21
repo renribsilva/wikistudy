@@ -14,6 +14,7 @@ import {
   useSyncExternalStore,
   ReactNode,
   useMemo,
+  useCallback,
 } from "react";
 
 const MOBILE_QUERY = "(max-width: 720px)";
@@ -163,15 +164,27 @@ export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
+  const push = useCallback((view: SidebarView) => {
+    dispatchNavigation({ type: "push", view });
+  }, []);
+
+  const back = useCallback(() => {
+    dispatchNavigation({ type: "back" });
+  }, []);
+
+  const reset = useCallback(() => {
+    dispatchNavigation({ type: "reset" });
+  }, []);
+
   const navValue = useMemo<SidebarNavContextType>(
     () => ({
       currentView: nav?.stack[nav.stack.length - 1] ?? INITIAL_NAV.stack[0],
       canGoBack: (nav?.stack.length ?? 0) > 1,
-      push: (view) => dispatchNavigation({ type: "push", view }),
-      back: () => dispatchNavigation({ type: "back" }),
-      reset: () => dispatchNavigation({ type: "reset" }),
+      push,
+      back,
+      reset,
     }),
-    [nav],
+    [nav, push, back, reset],
   );
 
   useEffect(() => {

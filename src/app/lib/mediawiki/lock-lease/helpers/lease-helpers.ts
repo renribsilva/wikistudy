@@ -15,8 +15,8 @@ import {
   RENEWAL_STATEMENT_TIMEOUT_MS,
   WATCHDOG_CHECK_INTERVAL_MS,
 } from "../../times";
-import { db } from "@/app/lib/database/db";
-import { mediawikiAccountCreationLocks } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { mediawikiAccountCreationLocks } from "@/app/lib/databases/mediawiki-database/schema";
 import { awaitWithAbortSignal } from "./await-with-abort-signal";
 
 const pendingRenewalTransactions = new Map<string, Set<Promise<unknown>>>();

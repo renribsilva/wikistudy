@@ -6,8 +6,11 @@ import bcrypt from "bcryptjs";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { db } from "@/app/lib/database/db";
-import { passwordResetTokens, users } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import {
+  passwordResetTokens,
+  users,
+} from "@/app/lib/databases/mediawiki-database/schema";
 import { createSession } from "@/app/lib/session/session-cryto";
 import {
   createEmailBlindIndex,

@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db } from "@/app/lib/database/db";
-import { userPreferences } from "@/app/lib/database/schema";
+import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { userPreferences } from "@/app/lib/databases/mediawiki-database/schema";
 import { getUser } from "../authorization/dal";
 import {
   checkRateLimit,
