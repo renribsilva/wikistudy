@@ -3,7 +3,7 @@
   max-width: 1100px;
   margin: 0 auto;
   padding: 40px 24px 64px;
-  color: var(--foreground);
+  color: var(--text-primary);
 }
 
 .stats_header {
@@ -28,7 +28,7 @@
 }
 
 .stats_highlight_label {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.95rem;
 }
 
@@ -41,14 +41,14 @@
 
 .stats_description {
   margin: 0;
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.95rem;
   line-height: 1.7;
 }
 
 .stats_date {
   margin: 16px 0 0;
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.8rem;
 }
 
@@ -73,13 +73,13 @@
 
 .stats_section p {
   margin: 0 0 20px;
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.9rem;
   line-height: 1.8;
 }
 
 .stats_section strong {
-  color: var(--foreground);
+  color: var(--text-primary);
 }
 
 .stats_section sup,
@@ -90,7 +90,7 @@
 
 .stats_section sup a,
 .stats_references sup a {
-  color: var(--primary);
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -100,8 +100,8 @@
   gap: 24px;
   margin: 28px 0;
   padding: 24px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border-button);
+  border-bottom: 1px solid var(--border-button);
 }
 
 .stats_metric {
@@ -118,7 +118,7 @@
 }
 
 .stats_metric_label {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   line-height: 1.5;
 }
@@ -128,13 +128,13 @@
 }
 
 .stats_prefixes > span {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.8rem;
 }
 
 .stats_prefixes p {
   margin: 8px 0 0;
-  color: var(--foreground);
+  color: var(--text-primary);
   font-size: 0.9rem;
   word-spacing: 4px;
 }
@@ -146,8 +146,8 @@
   gap: 18px;
   margin: 28px 0;
   padding: 24px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border-button);
+  border-bottom: 1px solid var(--border-button);
 }
 
 .stats_flow_item {
@@ -163,12 +163,12 @@
 }
 
 .stats_flow_item span {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.75rem;
 }
 
 .stats_flow_operator {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 1.2rem;
 }
 
@@ -199,7 +199,7 @@
 }
 
 .stats_distribution_count {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.85rem;
 }
 
@@ -208,26 +208,26 @@
   height: 7px;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--muted);
+  background: var(--border-button);
 }
 
 .stats_bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--primary);
+  background: var(--accent);
 }
 
 .stats_percentage {
   grid-column: 2;
   grid-row: 1 / span 2;
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.8rem;
 }
 
-.stats_note {
-  margin-top: 18px !important;
-  font-size: 0.8rem !important;
+.stats_section .stats_note {
+  margin-top: 18px;
+  font-size: 0.8rem;
 }
 
 .stats_top_endings {
@@ -238,7 +238,7 @@
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-button);
 }
 
 .stats_top_endings li {
@@ -247,11 +247,11 @@
   align-items: center;
   gap: 16px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-button);
 }
 
 .stats_rank {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.75rem;
 }
 
@@ -265,14 +265,14 @@
 }
 
 .stats_examples {
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.8rem;
 }
 
 .stats_references {
   max-width: 850px;
   padding-top: 28px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-button);
 }
 
 .stats_references ol {
@@ -281,7 +281,7 @@
   gap: 12px;
   margin: 0;
   padding-left: 20px;
-  color: var(--muted-foreground);
+  color: var(--text-secondary);
   font-size: 0.8rem;
   line-height: 1.7;
 }
@@ -292,7 +292,7 @@
 }
 
 .stats_references a {
-  color: var(--primary);
+  color: var(--link);
   text-decoration: none;
 }
 

@@ -49,8 +49,7 @@
 
 .gules_nav_header_link:hover,
 .gules_nav_header_link[data-active="true"] {
-  text-decoration: underline;
-  text-decoration: none;
+  color: var(--text-primary);
 }
 
 .gules_nav_header_link:hover {
@@ -89,6 +88,8 @@
 }
 
 .gules_search_field {
+  --search-button-width: 180px;
+
   position: relative;
   width: 100%;
   height: 70px;
@@ -109,7 +110,8 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: var(--space-5) 150px var(--space-5) 30px;
+  padding: var(--space-5) calc(var(--search-button-width) + var(--space-4))
+    var(--space-5) 30px;
   border: none;
   border-radius: var(--radius-pill);
   background: var(--background-secondary);
@@ -128,7 +130,7 @@
   right: 5px;
   transform: translateY(-50%);
   height: calc(100% - 10px);
-  min-width: 180px;
+  min-width: var(--search-button-width);
   border: none;
   border-radius: var(--radius-pill);
   background: var(--text-primary);
@@ -146,6 +148,21 @@
 .gules_search_button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .gules_search_field {
+    --search-button-width: 94px;
+    height: 64px;
+  }
+
+  .gules_search_input {
+    padding-left: var(--space-4);
+  }
+
+  .gules_search_button {
+    padding-inline: var(--space-3);
+  }
 }
 
 /*************************************************/
@@ -252,7 +269,7 @@
   margin: 0 0 20px;
   font-size: 1.7rem;
   font-weight: 600;
-  color: var(--foreground);
+  color: var(--text-primary);
 }
 
 .gules_table_header_title_verb {
@@ -316,7 +333,9 @@
 }
 
 .gules_table_header_tabs_mult_button {
-  width: 100px;
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .gules_table_header_tabs_se_button {
@@ -324,67 +343,36 @@
 }
 
 .gules_table_header_tabs_pronouns_button.active,
-.gules_table_header_tabs_mult_button.active,
+.gules_table_header_tabs_mult_button[aria-pressed="true"],
 .gules_table_header_tabs_se_button.active {
   background: var(--text-primary);
   color: var(--background-primary);
 }
 
 .gules_table_header_tabs_pronouns_button.inactive,
-.gules_table_header_tabs_mult_button.inactive,
+.gules_table_header_tabs_mult_button[aria-pressed="false"],
 .gules_table_header_tabs_se_button.inactive {
   background: transparent;
   color: var(--text-secondary);
 }
 
-@media (min-width: 900px) {
+@media (hover: hover) {
   .gules_table_header_tabs_pronouns_button.inactive:hover,
-  .gules_table_header_tabs_mult_button.inactive:hover,
+  .gules_table_header_tabs_mult_button[aria-pressed="false"]:hover,
   .gules_table_header_tabs_se_button.inactive:hover {
     background: var(--background-primary);
     color: var(--text-primary);
   }
 }
 
-@media (max-width: 900px) {
-  .gules_table_header_tabs_se_button.active {
-    background: var(--text-primary) !important;
-    color: var(--background-primary) !important;
-  }
-
-  .gules_table_header_tabs_se_button.inactive {
-    background: transparent !important;
-    color: var(--text-secondary) !important;
-  }
-}
-
+/* Os botões ficam direto no contêiner segmentado; o seletor não gera caixa. */
 .gules_table_header_canonical_selector {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
+  display: contents;
 }
 
-.gules_table_header_tabs_mult_button {
-  padding: 8px 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--foreground);
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
-}
-
-.gules_table_header_tabs_mult_button:hover {
-  background: var(--muted);
-}
-
-.gules_table_header_tabs_mult_button[aria-pressed="true"] {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
+/* Sem segunda conjugação o contêiner fica vazio: não desenhar a barra. */
+.gules_table_header_tabs_mult_container:empty {
+  display: none;
 }
 
 /************************************************/
