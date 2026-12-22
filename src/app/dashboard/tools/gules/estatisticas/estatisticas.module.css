@@ -1,27 +1,22 @@
-.stats_page {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 40px 24px 64px;
-  color: var(--text-primary);
-}
-
-.stats_header {
-  max-width: 760px;
-  margin-bottom: 48px;
-}
+/* DESTAQUE PRINCIPAL */
 
 .stats_highlight {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 20px;
   margin: 28px 0 24px;
+}
+
+.stats_highlight_obs {
+  font-size: 0.75rem;
+  font-weight: 300;
+  color: var(--text-secondary);
 }
 
 .stats_highlight_value {
   color: var(--accent);
-  font-size: clamp(3.5rem, 9vw, 6rem);
+  font-size: clamp(2.5rem, 9vw, 4rem);
   font-weight: 750;
   letter-spacing: -0.075em;
   line-height: 1;
@@ -29,70 +24,10 @@
 
 .stats_highlight_label {
   color: var(--text-secondary);
-  font-size: 0.95rem;
-}
-
-.stats_title {
-  margin: 0 0 12px;
-  font-size: 1.75rem;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-}
-
-.stats_description {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.stats_date {
-  margin: 16px 0 0;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-}
-
-.stats_section {
-  max-width: 850px;
-  margin-bottom: 48px;
-}
-
-.stats_section h2,
-.stats_references h2 {
-  margin: 0 0 14px;
-  font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.stats_section h3 {
-  margin: 32px 0 16px;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.stats_section p {
-  margin: 0 0 20px;
-  color: var(--text-secondary);
   font-size: 0.9rem;
-  line-height: 1.8;
 }
 
-.stats_section strong {
-  color: var(--text-primary);
-}
-
-.stats_section sup,
-.stats_references sup {
-  margin-left: 2px;
-  font-size: 0.7em;
-}
-
-.stats_section sup a,
-.stats_references sup a {
-  color: var(--link);
-  text-decoration: none;
-}
+/* MÉTRICAS */
 
 .stats_metrics {
   display: grid;
@@ -108,6 +43,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .stats_metric_value {
@@ -115,6 +51,7 @@
   font-weight: 650;
   letter-spacing: -0.045em;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .stats_metric_label {
@@ -123,27 +60,13 @@
   line-height: 1.5;
 }
 
-.stats_prefixes {
-  margin-top: 24px;
-}
-
-.stats_prefixes > span {
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-}
-
-.stats_prefixes p {
-  margin: 8px 0 0;
-  color: var(--text-primary);
-  font-size: 0.9rem;
-  word-spacing: 4px;
-}
+/* FLUXO DE FILTRAGEM */
 
 .stats_flow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   margin: 28px 0;
   padding: 24px 0;
   border-top: 1px solid var(--border-button);
@@ -154,17 +77,21 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .stats_flow_item strong {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 650;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .stats_flow_item span {
   color: var(--text-secondary);
   font-size: 0.75rem;
+  line-height: 1.4;
 }
 
 .stats_flow_operator {
@@ -172,17 +99,19 @@
   font-size: 1.2rem;
 }
 
+/* DISTRIBUIÇÃO POR TERMINAÇÃO */
+
 .stats_distribution {
   display: flex;
   flex-direction: column;
   gap: 20px;
   max-width: 650px;
-  margin-top: 28px;
+  margin: 28px 0;
 }
 
 .stats_distribution_item {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px 16px;
   align-items: center;
 }
@@ -201,13 +130,14 @@
 .stats_distribution_count {
   color: var(--text-secondary);
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .stats_bar {
   grid-column: 1;
-  height: 7px;
+  height: 8px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   background: var(--border-button);
 }
 
@@ -223,17 +153,18 @@
   grid-row: 1 / span 2;
   color: var(--text-secondary);
   font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.stats_section .stats_note {
-  margin-top: 18px;
+.stats_note {
   font-size: 0.8rem;
 }
+
+/* RANKING DE TERMINAÇÕES */
 
 .stats_top_endings {
   display: flex;
   flex-direction: column;
-  gap: 0;
   max-width: 760px;
   margin: 24px 0 0;
   padding: 0;
@@ -243,7 +174,7 @@
 
 .stats_top_endings li {
   display: grid;
-  grid-template-columns: 32px 70px 80px 1fr;
+  grid-template-columns: 32px 70px 90px minmax(0, 1fr);
   align-items: center;
   gap: 16px;
   padding: 16px 0;
@@ -253,6 +184,7 @@
 .stats_rank {
   color: var(--text-secondary);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .stats_ending {
@@ -260,62 +192,21 @@
 }
 
 .stats_top_endings strong {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .stats_examples {
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
-.stats_references {
-  max-width: 850px;
-  padding-top: 28px;
-  border-top: 1px solid var(--border-button);
-}
-
-.stats_references ol {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding-left: 20px;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.7;
-}
-
-.stats_references li {
-  padding-left: 4px;
-  scroll-margin-top: 24px;
-}
-
-.stats_references a {
-  color: var(--link);
-  text-decoration: none;
-}
-
-.stats_references a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+/* RESPONSIVIDADE */
 
 @media (max-width: 720px) {
   .stats_page {
     padding: 28px 16px 48px;
-  }
-
-  .stats_title {
-    font-size: 1.5rem;
-  }
-
-  .stats_header {
-    margin-bottom: 36px;
-  }
-
-  .stats_section {
-    margin-bottom: 40px;
   }
 
   .stats_metrics {
@@ -328,27 +219,24 @@
   }
 
   .stats_flow_item strong {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
   }
 
   .stats_top_endings li {
-    grid-template-columns: 26px 50px 64px 1fr;
+    grid-template-columns: 26px 50px 72px minmax(0, 1fr);
     gap: 10px;
   }
 
   .stats_examples {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 }
 
 @media (max-width: 420px) {
-  .stats_metrics {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .stats_flow {
     align-items: flex-start;
     flex-direction: column;
+    gap: 16px;
   }
 
   .stats_flow_operator {
@@ -357,6 +245,7 @@
 
   .stats_top_endings li {
     grid-template-columns: 24px 48px 64px;
+    gap: 8px;
   }
 
   .stats_examples {

@@ -301,15 +301,6 @@
   background: var(--background-primary);
 }
 
-.wiktionary_content a {
-  color: var(--link);
-  text-decoration: none;
-}
-
-.wiktionary_content a:hover {
-  text-decoration: underline;
-}
-
 .wiktionary_content strong,
 .wiktionary_content b {
   font-weight: 650;

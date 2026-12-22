@@ -1,0 +1,10 @@
+.codigo_fonte_repo_container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.codigo_fonte_rodape {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}

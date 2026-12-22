@@ -66,10 +66,10 @@ export default function GulesHeader({ conj }: { conj: Conjugation }) {
   return (
     <section>
       {result.originalVerb?.findedWord && (
-        <h2 className={styles.gules_table_header_verb_title}>
+        <h1 className={styles.gules_table_header_h1}>
           <span className={styles.gules_table_header_title_verb}>Verbo</span>{" "}
           {result.originalVerb.findedWord}
-        </h2>
+        </h1>
       )}
 
       {propOfVerb && (
@@ -81,7 +81,7 @@ export default function GulesHeader({ conj }: { conj: Conjugation }) {
       )}
       <div>
         <strong>Infinitivo: </strong>
-        <span>
+        <span className={styles.gules_table_header_nominal_form}>
           {Array.isArray(conjugations.inf.p3)
             ? conjugations.inf.p3
                 .filter((item: string) => item !== null)
@@ -96,7 +96,7 @@ export default function GulesHeader({ conj }: { conj: Conjugation }) {
 
       <div>
         <strong>Gerúndio: </strong>
-        <span>
+        <span className={styles.gules_table_header_nominal_form}>
           {Array.isArray(conjugations.gd.n)
             ? conjugations.gd.n
                 .filter((item: string) => item !== null)
@@ -111,7 +111,7 @@ export default function GulesHeader({ conj }: { conj: Conjugation }) {
 
       <div>
         <strong>Particípio: </strong>
-        <span>
+        <span className={styles.gules_table_header_nominal_form}>
           {Array.isArray(conjugations.pa.n)
             ? conjugations.pa.n
                 .filter((item: string) => item !== null)
@@ -149,29 +149,29 @@ export default function GulesHeader({ conj }: { conj: Conjugation }) {
             -se
           </button>
         </div>
-        <div className={styles.gules_table_header_tabs_mult_container}>
-          {hasSecondCanonical && (
-            <div className={styles.gules_table_header_canonical_selector}>
-              <button
-                type="button"
-                className={styles.gules_table_header_tabs_mult_button}
-                aria-pressed={canonical === "canonical1"}
-                onClick={() => setCanonical("canonical1")}
-              >
-                Conjugação 1
-              </button>
+      </div>
+      <div className={styles.gules_table_header_tabs_mult_container}>
+        {hasSecondCanonical && (
+          <div className={styles.gules_table_header_canonical_selector}>
+            <button
+              type="button"
+              className={styles.gules_table_header_tabs_mult_button}
+              aria-pressed={canonical === "canonical1"}
+              onClick={() => setCanonical("canonical1")}
+            >
+              Conjugação 1
+            </button>
 
-              <button
-                type="button"
-                className={styles.gules_table_header_tabs_mult_button}
-                aria-pressed={canonical === "canonical2"}
-                onClick={() => setCanonical("canonical2")}
-              >
-                Conjugação 2
-              </button>
-            </div>
-          )}
-        </div>
+            <button
+              type="button"
+              className={styles.gules_table_header_tabs_mult_button}
+              aria-pressed={canonical === "canonical2"}
+              onClick={() => setCanonical("canonical2")}
+            >
+              Conjugação 2
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

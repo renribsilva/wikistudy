@@ -1,5 +1,6 @@
 import { listHiddenSectionNames } from "@/app/lib/wiktionary/hidden-sections-cache";
 import Wiktionary from "@/components/svg/brands/wiktionary";
+import styles from "./sobre.module.css";
 
 const link = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -135,7 +136,7 @@ export default async function SobreWikcionario() {
         </a>
         .
       </p>
-      <p>
+      <p className={styles.wiktionary_sobre_rodape}>
         O WikiStudy não possui afiliação oficial, associação ou endosso da
         Wikimedia Foundation.
       </p>

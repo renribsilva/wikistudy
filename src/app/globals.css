@@ -258,6 +258,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+body a {
+  color: var(--link);
+  text-decoration: none;
+}
+
 /* --- MOVIMENTO REDUZIDO --- */
 /* Para quem desativa animações no sistema: transições ficam instantâneas.
    O spinner de carregamento (animation) é mantido, pois indica progresso. */
@@ -269,4 +274,22 @@ body {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+.references ol {
+  padding-left: 1.5rem;
+  font-weight: 300;
+}
+
+.references li {
+  padding-left: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.references li::marker {
+  font-weight: 600;
+}
+
+.references a {
+  overflow-wrap: anywhere;
 }

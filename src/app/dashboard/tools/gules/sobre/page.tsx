@@ -65,46 +65,61 @@ export default function SobreGules() {
         </PrimaryInnerLink>{" "}
         que tornam isso possível.
       </p>
+      <p>
+        Quer sugerir a inclusão de um verbo que ainda não está na base? Abra uma
+        issue no{" "}
+        <a href="https://github.com/renribsilva/gules/issues/new" {...link}>
+          repositório do Gules no GitHub
+        </a>
+        , informando o verbo. Assim, a sugestão poderá ser analisada e
+        incorporada à base.
+      </p>
 
-      <h2>Referências</h2>
-      <ol>
-        <li id="ref-1">
-          ACADEMIA BRASILEIRA DE LETRAS.{" "}
-          <em>Vocabulário Ortográfico da Língua Portuguesa (VOLP)</em>{" "}
-          [Internet]. Busca no vocabulário. Disponível em:{" "}
-          <a
-            href="https://www.academia.org.br/nossa-lingua/busca-no-vocabulario"
-            {...link}
-          >
-            academia.org.br
-          </a>
-          .
-        </li>
-        <li id="ref-2">
-          AZEREDO, José Carlos de.{" "}
-          <em>Dicionário Houaiss de conjugação de verbos</em>. 1. ed. Rio de
-          Janeiro: PubliFolha, 2012.
-        </li>
-        <li id="ref-3">
-          SALUM, Maria Elizabeth Leuba.{" "}
-          <em>Morfologia do verbo português em obras de referência</em>. Tese
-          (Doutorado) – Universidade de São Paulo, 2007. DOI:{" "}
-          <a
-            href="https://doi.org/10.11606/T.8.2007.tde-04102007-143455"
-            {...link}
-          >
-            10.11606/T.8.2007.tde-04102007-143455
-          </a>
-          .
-        </li>
-        <li id="ref-4">
-          HOUAISS. <em>Houaiss UOL</em> [Internet]. Disponível em:{" "}
-          <a href="https://houaiss.uol.com.br/" {...link}>
-            houaiss.uol.com.br
-          </a>
-          .
-        </li>
-      </ol>
+      <div className="references">
+        <h2>Referências</h2>
+
+        <ol>
+          <li id="ref-1">
+            ACADEMIA BRASILEIRA DE LETRAS.{" "}
+            <em>Vocabulário Ortográfico da Língua Portuguesa (VOLP)</em>{" "}
+            [Internet]. Busca no vocabulário. Disponível em:{" "}
+            <a
+              href="https://www.academia.org.br/nossa-lingua/busca-no-vocabulario"
+              {...link}
+            >
+              academia.org.br
+            </a>
+            .
+          </li>
+
+          <li id="ref-2">
+            AZEREDO, José Carlos de.{" "}
+            <em>Dicionário Houaiss de conjugação de verbos</em>. 1. ed. Rio de
+            Janeiro: PubliFolha, 2012.
+          </li>
+
+          <li id="ref-3">
+            SALUM, Maria Elizabeth Leuba.{" "}
+            <em>Morfologia do verbo português em obras de referência</em>. Tese
+            (Doutorado) – Universidade de São Paulo, 2007. DOI:{" "}
+            <a
+              href="https://doi.org/10.11606/T.8.2007.tde-04102007-143455"
+              {...link}
+            >
+              10.11606/T.8.2007.tde-04102007-143455
+            </a>
+            .
+          </li>
+
+          <li id="ref-4">
+            HOUAISS. <em>Houaiss UOL</em> [Internet]. Disponível em:{" "}
+            <a href="https://houaiss.uol.com.br/" {...link}>
+              houaiss.uol.com.br
+            </a>
+            .
+          </li>
+        </ol>
+      </div>
     </section>
   );
 }

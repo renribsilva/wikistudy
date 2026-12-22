@@ -1,4 +1,5 @@
 import { RepoCard } from "@/components/tsx/snacks/repo-card";
+import styles from "./codigo-fonte.module.css";
 
 export default function CodigoFonteGules() {
   return (
@@ -10,14 +11,24 @@ export default function CodigoFonteGules() {
         utilizadas.
       </p>
 
-      <RepoCard owner="renribsilva" repo="gules" />
-      <RepoCard
-        owner="LibreOffice"
-        repo="dictionaries"
-        href="https://github.com/LibreOffice/dictionaries/tree/master/pt_BR"
-        fallbackDescription="Vero: dicionário ortográfico e hifenizador do português do Brasil"
-        licenseLabel="GPL / BSD"
-      />
+      <section className={styles.codigo_fonte_repo_container}>
+        <div>
+          <RepoCard owner="renribsilva" repo="gules" />
+        </div>
+        <div>
+          <RepoCard
+            owner="LibreOffice"
+            repo="dictionaries"
+            href="https://github.com/LibreOffice/dictionaries/tree/master/pt_BR"
+            fallbackDescription="Vero: dicionário ortográfico e hifenizador do português do Brasil"
+            licenseLabel="GPL / BSD"
+          />
+        </div>
+        <p className={styles.codigo_fonte_rodape}>
+          O WikiStudy não possui afiliação oficial, associação ou endosso do
+          LibreOffice.
+        </p>
+      </section>
     </section>
   );
 }

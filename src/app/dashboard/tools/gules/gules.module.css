@@ -37,19 +37,20 @@
 
 .tools_page_verb_title {
   margin: 0 0 20px;
-  font-size: 1.7rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .tools_page_result {
-  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
 }
 
 .tools_page_message {
   margin: 24px 0;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -65,15 +66,16 @@
 }
 
 .tools_page_suggestion_button {
-  padding: 7px 12px;
+  padding: 10px 15px;
   border: 1px solid var(--border-button);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   background: var(--background-primary);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   cursor: pointer;
+  font-size: 1rem;
 }
 
 .tools_page_suggestion_button:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--text-primary);
 }

@@ -34,27 +34,29 @@ export default function GulesPage() {
         <GulesSearch onSearchAction={processEnter} loading={loading} />
       </div>
 
-      {error && (
-        <p
-          className={`${styles.tools_page_message} ${styles.tools_page_error}`}
-          role="alert"
-        >
-          Não foi possível processar a pesquisa.
-        </p>
-      )}
+      <div className={styles.tools_page_result}>
+        {error && (
+          <p
+            className={`${styles.tools_page_message} ${styles.tools_page_error}`}
+            role="alert"
+          >
+            Não foi possível processar a pesquisa.
+          </p>
+        )}
+      </div>
 
       {result?.status === "not_found" && (
         <div className={styles.tools_page_result}>
           <p className={styles.tools_page_verb_title}>Verbo não encontrado</p>
 
           {result.reason === "empty" && (
-            <p className={styles.tools_page_message}>
+            <p className={styles.tools_page_error}>
               Digite um verbo para pesquisar.
             </p>
           )}
 
           {result.reason === "too_long" && (
-            <p className={styles.tools_page_message}>
+            <p className={styles.tools_page_error}>
               A entrada ultrapassa o limite permitido.
             </p>
           )}
@@ -82,8 +84,12 @@ export default function GulesPage() {
 
       {result && result.status !== "not_found" && (
         <div className={styles.tools_page_result}>
-          <GulesHeader conj={conjugations} />
-          <GulesTable conj={conjugations} />
+          <div>
+            <GulesHeader conj={conjugations} />
+          </div>
+          <div>
+            <GulesTable conj={conjugations} />
+          </div>
         </div>
       )}
     </section>
