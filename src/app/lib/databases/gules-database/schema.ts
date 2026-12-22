@@ -32,3 +32,19 @@ export const exceptionLogs = pgTable(
     index("exception_logs_source_idx").on(table.source),
   ],
 );
+
+export const reviewVerb = pgTable(
+  "review_verb",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    verb: text("verb").notNull(),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("review_verb_created_at_idx").on(table.createdAt)],
+);

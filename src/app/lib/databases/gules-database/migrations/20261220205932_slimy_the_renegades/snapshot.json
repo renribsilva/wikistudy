@@ -1,18 +1,83 @@
 {
-  "version": "8",
+  "type": "base",
+  "version": "10",
   "dialect": "postgres",
   "id": "c56bf76f-92b1-451a-8bef-52ba658c453c",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
-  "ddl": [
+  "footprints": [
     {
-      "isRlsEnabled": false,
-      "name": "exception_logs",
-      "entityType": "tables",
-      "schema": "public"
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "exception_logs"
+      ],
+      "writes": [
+        "s|tbl|public.exception_logs",
+        "n|tbl|public.exception_logs",
+        "e|tbl|public.exception_logs",
+        "n|rel|public.exception_logs",
+        "n|type|public.exception_logs",
+        "n|rel|public.exception_logs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "exception_logs",
+        "exception_logs_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.exception_logs_created_at_idx",
+        "n|idx|public.exception_logs_created_at_idx",
+        "e|idx|public.exception_logs_created_at_idx",
+        "n|rel|public.exception_logs_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.exception_logs",
+        "n|sch|public",
+        "n|col|public.exception_logs.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "exception_logs",
+        "exception_logs_source_idx"
+      ],
+      "writes": [
+        "s|idx|public.exception_logs_source_idx",
+        "n|idx|public.exception_logs_source_idx",
+        "e|idx|public.exception_logs_source_idx",
+        "n|rel|public.exception_logs_source_idx"
+      ],
+      "reads": [
+        "n|tbl|public.exception_logs",
+        "n|sch|public",
+        "n|col|public.exception_logs.source"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "exception_logs",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -20,51 +85,25 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "exception_logs",
       "name": "error_name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
-    },
-    {
       "type": "text",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "exception_logs",
       "name": "message",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "stack",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -72,12 +111,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "source",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "stack",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -85,12 +124,38 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "input",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "source",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "input",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "metadata",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": false,
@@ -98,12 +163,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -111,12 +176,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "exception_logs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "exception_logs_created_at_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -131,13 +196,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "exception_logs_created_at_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "exception_logs"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "exception_logs_source_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -152,22 +216,17 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "exception_logs_source_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "exception_logs"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "exception_logs",
+      "name": "exception_logs_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "exception_logs_pkey",
-      "schema": "public",
-      "table": "exception_logs",
       "entityType": "pks"
     }
-  ],
-  "renames": []
+  ]
 }

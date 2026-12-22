@@ -22,12 +22,12 @@ export default function GulesLayoutNavigation() {
   const pathname = usePathname();
 
   return (
-    <header className={styles.layout_header}>
+    <header className={styles.gules_nav_header}>
       <nav
-        className={styles.layout_header_navigation}
+        className={styles.gules_nav_header_navigation}
         aria-label="Navegação do Gules"
       >
-        <ul className={styles.layout_header_links}>
+        <ul className={styles.gules_nav_header_links}>
           <Gules width="20px" height="20px" color="none" />
 
           {navigation.map(({ label, href }, index) => {
@@ -40,7 +40,7 @@ export default function GulesLayoutNavigation() {
               <li key={href}>
                 {index > 0 && (
                   <span
-                    className={styles.layout_header_separator}
+                    className={styles.gules_nav_header_separator}
                     aria-hidden="true"
                   >
                     ·
@@ -49,7 +49,7 @@ export default function GulesLayoutNavigation() {
 
                 <Link
                   href={href}
-                  className={styles.layout_header_link}
+                  className={styles.gules_nav_header_link}
                   data-active={active}
                   aria-current={active ? "page" : undefined}
                 >

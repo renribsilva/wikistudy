@@ -95,8 +95,8 @@ export default function WiktionaryClient({ isAdmin }: WiktionaryClientProps) {
   }
 
   return (
-    <section className={styles.tools_page_container}>
-      <div className={styles.tools_page_search_area}>
+    <section className={styles.wiktionary_client_container}>
+      <div className={styles.wiktionary_client_search_area}>
         <WiktionarySearch
           input={searchInput}
           onInputChangeAction={setSearchInput}
@@ -106,16 +106,13 @@ export default function WiktionaryClient({ isAdmin }: WiktionaryClientProps) {
       </div>
 
       {error && (
-        <p
-          className={`${styles.tools_page_message} ${styles.tools_page_error}`}
-          role="alert"
-        >
+        <p className={styles.wiktionary_client_message} role="alert">
           {error}
         </p>
       )}
 
       {result && (
-        <div className={styles.tools_page_result}>
+        <div className={styles.wiktionary_client_result}>
           <WiktionaryResult
             result={result}
             isAdmin={isAdmin}

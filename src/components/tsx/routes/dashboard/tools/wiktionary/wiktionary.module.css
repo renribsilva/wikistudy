@@ -2,114 +2,110 @@
 /*****************WIKTIONARY CLIENT******************/
 /****************************************************/
 
-.tools_page_container {
+.wiktionary_client_container {
   box-sizing: border-box;
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
 }
 
-.tools_page_result article > header.wiktionary_result_header {
+.wiktionary_client_result article > header {
   border-bottom: none;
   padding-bottom: 0;
 }
 
-.tools_page_search_area {
+.wiktionary_client_search_area {
   display: flex;
   justify-content: center;
   width: 100%;
   box-sizing: border-box;
 }
 
-.tools_page_result {
+.wiktionary_client_result {
   margin-top: var(--space-8);
   color: var(--text-primary);
 }
 
-.tools_page_result h3 {
+.wiktionary_client_result h3 {
   margin: var(--space-6) 0 var(--space-4);
   font-size: 1.15rem;
   font-weight: 600;
 }
 
-.tools_page_result h4 {
+.wiktionary_client_result h4 {
   margin: var(--space-5) 0 var(--space-3);
   color: var(--accent);
   font-size: 1rem;
   font-weight: 600;
 }
 
-.tools_page_result p {
+.wiktionary_client_result p {
   margin: var(--space-2) 0;
 }
 
-.tools_page_result strong {
+.wiktionary_client_result strong {
   font-weight: 600;
 }
 
-.tools_page_result article > section {
+.wiktionary_client_result article > section {
   margin-top: var(--space-6);
 }
 
-.tools_page_result article > section > section {
+.wiktionary_client_result article > section > section {
   margin-top: var(--space-5);
   padding-left: var(--space-4);
   border-left: 2px solid var(--border-button);
 }
 
-.tools_page_result ol,
-.tools_page_result ul {
+.wiktionary_client_result ol,
+.wiktionary_client_result ul {
   padding-left: var(--space-6);
 }
 
-.tools_page_result li {
+.wiktionary_client_result li {
   margin: var(--space-3) 0;
   padding-left: var(--space-1);
 }
 
-.tools_page_result li::marker {
+.wiktionary_client_result li::marker {
   color: var(--text-secondary);
 }
 
-.tools_page_result li p {
+.wiktionary_client_result li p {
   margin: var(--space-1) 0;
 }
 
-.tools_page_result li p + p {
+.wiktionary_client_result li p + p {
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
-.tools_page_result article > header p {
+.wiktionary_client_result article > header p {
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
-.tools_page_message {
+.wiktionary_client_message {
   margin: var(--space-6) 0;
   color: var(--text-secondary);
   font-size: 0.9rem;
   line-height: 1.6;
 }
 
-.tools_page_error {
-  color: var(--error);
-}
-
 @media (max-width: 720px) {
-  .tools_page_result {
+  .wiktionary_client_result {
     margin-top: var(--space-6);
   }
 
-  .tools_page_result h2 {
+  .wiktionary_client_result h2 {
     font-size: 1.5rem;
   }
 
-  .tools_page_result h3 {
+  .wiktionary_client_result h3 {
     font-size: 1.05rem;
   }
 
-  .tools_page_result article > section > section {
+  .wiktionary_client_result article > section > section {
     padding-left: var(--space-3);
   }
 }
@@ -175,7 +171,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   line-height: 1;
 }
 
@@ -378,6 +374,7 @@
 .wiktionary_content td {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-button);
+  border-radius: 5px;
   background: transparent;
   color: var(--text-primary);
   text-align: left;
@@ -425,10 +422,6 @@
   .wiktionary_search_button {
     min-width: 94px;
     padding-inline: var(--space-3);
-  }
-
-  .wiktionary_result_header h2 {
-    font-size: 1.5rem;
   }
 
   .wiktionary_sections {

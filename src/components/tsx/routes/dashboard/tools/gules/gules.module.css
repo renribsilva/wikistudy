@@ -1,3 +1,83 @@
+/*********************************************/
+/**************GULES NAVIGATION***************/
+/*********************************************/
+
+.gules_nav_header {
+  /* background-color: green; */
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: auto;
+  padding: 14px 24px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.gules_nav_header_navigation {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.gules_nav_header_links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gules_nav_header_links li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gules_nav_header_separator {
+  opacity: 0.4;
+  user-select: none;
+}
+
+.gules_nav_header_link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.gules_nav_header_link:hover,
+.gules_nav_header_link[data-active="true"] {
+  text-decoration: underline;
+  text-decoration: none;
+}
+
+.gules_nav_header_link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .gules_nav_header {
+    padding: 14px 16px;
+  }
+
+  .gules_nav_header_links {
+    gap: 6px;
+  }
+
+  .gules_nav_header_links li {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gules_nav_header_link {
+    transition: none;
+  }
+}
+
 /***********************************************/
 /*****************GULES SEARCH******************/
 /***********************************************/
@@ -72,7 +152,7 @@
 /******************GULES TABLE********************/
 /*************************************************/
 
-.gules_table_table {
+.gules_table {
   width: 100%;
   max-width: 720px;
 }
@@ -98,6 +178,7 @@
   align-items: center;
   height: 45px;
   margin: var(--space-5) 0 var(--space-2);
+  border: 1px solid var(--border-button);
   border-radius: var(--radius-sm);
   background: var(--background-secondary);
   color: var(--text-primary);
@@ -163,19 +244,35 @@
   }
 }
 
-/*************************************************/
-/******************GULES TABLE TABS***************/
-/*************************************************/
+/*********************************************/
+/******************GULES HEADER***************/
+/*********************************************/
 
-.gules_table_table_tabs {
+.gules_table_header_verb_title {
+  margin: 0 0 20px;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.gules_table_header_title_verb {
+  font-weight: 300;
+}
+
+.gules_table_header_verb_notes {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.gules_table_header_tabs {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
-.gules_table_table_tabs_pronouns_container,
-.gules_table_table_tabs_mult_container,
-.gules_table_table_tabs_se_container {
+.gules_table_header_tabs_pronouns_container,
+.gules_table_header_tabs_mult_container,
+.gules_table_header_tabs_se_container {
   display: flex;
   justify-content: center;
   gap: 2px;
@@ -186,21 +283,21 @@
   background: var(--background-secondary);
 }
 
-.gules_table_table_tabs_pronouns_container {
+.gules_table_header_tabs_pronouns_container {
   width: 150px;
 }
 
-.gules_table_table_tabs_mult_container {
+.gules_table_header_tabs_mult_container {
   width: 200px;
 }
 
-.gules_table_table_tabs_se_container {
+.gules_table_header_tabs_se_container {
   width: 50px;
 }
 
-.gules_table_table_tabs_pronouns_button,
-.gules_table_table_tabs_mult_button,
-.gules_table_table_tabs_se_button {
+.gules_table_header_tabs_pronouns_button,
+.gules_table_header_tabs_mult_button,
+.gules_table_header_tabs_se_button {
   height: 30px;
   border: none;
   border-radius: var(--radius-sm);
@@ -214,51 +311,80 @@
     color 0.2s ease;
 }
 
-.gules_table_table_tabs_pronouns_button {
+.gules_table_header_tabs_pronouns_button {
   width: 50px;
 }
 
-.gules_table_table_tabs_mult_button {
+.gules_table_header_tabs_mult_button {
   width: 100px;
 }
 
-.gules_table_table_tabs_se_button {
+.gules_table_header_tabs_se_button {
   width: 50px;
 }
 
-.gules_table_table_tabs_pronouns_button.active,
-.gules_table_table_tabs_mult_button.active,
-.gules_table_table_tabs_se_button.active {
+.gules_table_header_tabs_pronouns_button.active,
+.gules_table_header_tabs_mult_button.active,
+.gules_table_header_tabs_se_button.active {
   background: var(--text-primary);
   color: var(--background-primary);
 }
 
-.gules_table_table_tabs_pronouns_button.inactive,
-.gules_table_table_tabs_mult_button.inactive,
-.gules_table_table_tabs_se_button.inactive {
+.gules_table_header_tabs_pronouns_button.inactive,
+.gules_table_header_tabs_mult_button.inactive,
+.gules_table_header_tabs_se_button.inactive {
   background: transparent;
   color: var(--text-secondary);
 }
 
 @media (min-width: 900px) {
-  .gules_table_table_tabs_pronouns_button.inactive:hover,
-  .gules_table_table_tabs_mult_button.inactive:hover,
-  .gules_table_table_tabs_se_button.inactive:hover {
+  .gules_table_header_tabs_pronouns_button.inactive:hover,
+  .gules_table_header_tabs_mult_button.inactive:hover,
+  .gules_table_header_tabs_se_button.inactive:hover {
     background: var(--background-primary);
     color: var(--text-primary);
   }
 }
 
 @media (max-width: 900px) {
-  .gules_table_table_tabs_se_button.active {
+  .gules_table_header_tabs_se_button.active {
     background: var(--text-primary) !important;
     color: var(--background-primary) !important;
   }
 
-  .gules_table_table_tabs_se_button.inactive {
+  .gules_table_header_tabs_se_button.inactive {
     background: transparent !important;
     color: var(--text-secondary) !important;
   }
+}
+
+.gules_table_header_canonical_selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.gules_table_header_tabs_mult_button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.gules_table_header_tabs_mult_button:hover {
+  background: var(--muted);
+}
+
+.gules_table_header_tabs_mult_button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 /************************************************/

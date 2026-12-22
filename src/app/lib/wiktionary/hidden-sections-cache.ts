@@ -45,6 +45,21 @@ export async function getHiddenSections(): Promise<Set<string>> {
   }
 }
 
+/**
+ * Nomes de exibição das seções ocultadas, em ordem alfabética (pt-BR).
+ * Usado pela página /sobre; não passa pelo cache porque a lista precisa
+ * refletir ocultações recentes e a página tem pouco tráfego.
+ */
+export async function listHiddenSectionNames(): Promise<string[]> {
+  const sections = await wiktionaryDb
+    .select({ name: wiktionaryHiddenSections.name })
+    .from(wiktionaryHiddenSections);
+
+  return sections
+    .map((section) => section.name)
+    .sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
+
 export function invalidateHiddenSectionsCache(): void {
   cachedSections = null;
   pendingRequest = null;

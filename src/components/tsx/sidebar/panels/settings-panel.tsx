@@ -43,7 +43,7 @@ export default function SettingsPanel({
           className={styles.settings_list_button}
           onClick={onNavigate}
         >
-          <div>
+          <div className={styles.settings_list_button_start}>
             <div className={styles.settings_list_icon}>
               <Profile width="20px" height="20px" />
             </div>
@@ -61,10 +61,12 @@ export default function SettingsPanel({
           className={styles.settings_list_button}
           onClick={onNavigate}
         >
-          <div className={styles.settings_list_icon}>
-            <DeployCode width="20px" height="20px" />
+          <div className={styles.settings_list_button_start}>
+            <div className={styles.settings_list_icon}>
+              <DeployCode width="20px" height="20px" />
+            </div>
+            <span className={styles.settings_list_label}>MediaWiki</span>
           </div>
-          <span className={styles.settings_list_label}>MediaWiki</span>
         </Link>
         <Link
           href="/dashboard/settings/appearance"
@@ -77,10 +79,12 @@ export default function SettingsPanel({
           className={styles.settings_list_button}
           onClick={onNavigate}
         >
-          <div className={styles.settings_list_icon}>
-            <Palette width="20px" height="20px" />
+          <div className={styles.settings_list_button_start}>
+            <div className={styles.settings_list_icon}>
+              <Palette width="20px" height="20px" />
+            </div>
+            <span className={styles.settings_list_label}>Aparência</span>
           </div>
-          <span className={styles.settings_list_label}>Aparência</span>
         </Link>
 
         {canBecomeCollaborator && (
@@ -95,10 +99,12 @@ export default function SettingsPanel({
             className={styles.settings_list_button}
             onClick={onNavigate}
           >
-            <div className={styles.settings_list_icon}>
-              <Code width="20px" height="20px" />
+            <div className={styles.settings_list_button_start}>
+              <div className={styles.settings_list_icon}>
+                <Code width="20px" height="20px" />
+              </div>
+              <div>Seja um editor no WikiStudy</div>
             </div>
-            <div>Seja um editor no WikiStudy</div>
           </Link>
         )}
       </nav>

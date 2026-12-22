@@ -168,13 +168,6 @@
   border-radius: 50%;
 }
 
-.theme_preview_accent {
-  width: 30px;
-  height: 4px;
-  margin-top: 7px;
-  border-radius: 10px;
-}
-
 .theme_preview_caption {
   display: flex;
   justify-content: space-between;

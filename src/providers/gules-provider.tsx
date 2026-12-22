@@ -2,6 +2,8 @@
 
 import {
   createContext,
+  Dispatch,
+  SetStateAction,
   use,
   useEffect,
   useMemo,
@@ -26,6 +28,11 @@ type GulesContextType = {
   setResult: (result: GulesResult | null) => void;
   activePronoun: GulesPronoun;
   setActivePronoun: (pronoun: GulesPronoun) => void;
+  isSeManuallyActive: boolean;
+  setIsSeManuallyActive: Dispatch<SetStateAction<boolean>>;
+  canonical: string;
+  setCanonical: Dispatch<SetStateAction<string>>;
+  isAuthenticated: boolean;
 };
 
 const GulesContext = createContext<GulesContextType | null>(null);
@@ -33,11 +40,15 @@ const GulesContext = createContext<GulesContextType | null>(null);
 type GulesProviderProps = {
   children: ReactNode;
   initialPronoun?: GulesPronoun;
+  isAuthenticated?: boolean;
 };
+
+type CanonicalType = "canonical1" | "canonical2";
 
 export function GulesProvider({
   children,
   initialPronoun = "ela",
+  isAuthenticated = false,
 }: GulesProviderProps) {
   const [data, setData] = useState<GulesData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,6 +56,8 @@ export function GulesProvider({
   const [result, setResult] = useState<GulesResult | null>(null);
   const [activePronoun, setActivePronoun] =
     useState<GulesPronoun>(initialPronoun);
+  const [isSeManuallyActive, setIsSeManuallyActive] = useState(false);
+  const [canonical, setCanonical] = useState<CanonicalType>("canonical1");
 
   const loadPromiseRef = useRef<Promise<GulesData> | null>(null);
 
@@ -85,8 +98,22 @@ export function GulesProvider({
       setResult,
       activePronoun,
       setActivePronoun,
+      isSeManuallyActive,
+      setIsSeManuallyActive,
+      canonical,
+      setCanonical,
+      isAuthenticated,
     }),
-    [data, loading, error, result, activePronoun],
+    [
+      data,
+      loading,
+      error,
+      result,
+      activePronoun,
+      isSeManuallyActive,
+      canonical,
+      isAuthenticated,
+    ],
   );
 
   return <GulesContext value={value}>{children}</GulesContext>;

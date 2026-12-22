@@ -22,7 +22,7 @@ const tools = [
 export default function Tools() {
   return (
     <main className={styles.tools_page_container}>
-      <h1 className={styles.tools_page_title}>Ferramentas</h1>
+      <h1>Ferramentas</h1>
       <div className={styles.tools_page_grid}>
         {tools.map(({ title, description, href, Icon }) => (
           <Link key={href} href={href} className={styles.tools_page_card}>

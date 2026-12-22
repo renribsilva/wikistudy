@@ -1,3 +1,4 @@
+import Gules from "@/components/svg/brands/gules";
 import PrimaryInnerLink from "@/components/tsx/links/primary/primary-inner-link";
 
 const link = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -15,6 +16,7 @@ function Cite({ n }: { n: number }) {
 export default function SobreGules() {
   return (
     <section>
+      <Gules width="120px" height="120px" />
       <h2>Sobre o Gules</h2>
       <p>
         O Gules é um conjugador de verbos do português do Brasil, de código

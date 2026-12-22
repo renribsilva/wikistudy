@@ -57,7 +57,6 @@ export async function RepoCard({
     >
       <span className={styles.repo_card_content}>
         <span className={styles.repo_card_header}>
-          <span className={styles.repo_card_icon}></span>
           <span className={styles.repo_card_name}>
             <span className={styles.repo_card_owner}>{owner}/</span>
             {repo}

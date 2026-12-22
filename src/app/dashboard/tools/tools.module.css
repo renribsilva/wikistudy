@@ -2,12 +2,6 @@
   width: 100%;
 }
 
-.tools_page_title {
-  margin: 0 0 24px;
-  font-size: 1.8rem;
-  font-weight: 600;
-}
-
 .tools_page_grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));

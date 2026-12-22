@@ -161,12 +161,7 @@ export function ThemeSelectorCard({
         if (!colors) return null;
 
         return (
-          <div
-            key={item}
-            className={`${styles.theme_selector_item} ${
-              isActive ? styles.theme_selector_item_active : ""
-            }`}
-          >
+          <div key={item} className={styles.theme_selector_item}>
             <div className={styles.theme_selector_content}>
               <div className={styles.theme_selector_info}>
                 <div className={styles.theme_selector_heading}>

@@ -12,7 +12,10 @@ export default async function GulesLayout({ children }: GulesLayoutProps) {
   const preferences = await getOptionalGulesPreferences();
 
   return (
-    <GulesProvider initialPronoun={preferences?.pronoun ?? "ela"}>
+    <GulesProvider
+      initialPronoun={preferences?.pronoun ?? "ela"}
+      isAuthenticated={preferences !== null}
+    >
       <div className={styles.layout_container}>
         <GulesLayoutNavigation />
 

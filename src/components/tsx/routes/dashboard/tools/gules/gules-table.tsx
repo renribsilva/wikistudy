@@ -4,6 +4,7 @@ import styles from "./gules.module.css";
 import { nw } from "gules";
 import { Conjugation } from "@/types/gules-table-types";
 import GulesFooter from "./gules-footer";
+import { useGules } from "@/providers/gules-provider";
 
 type CanonicalType = "canonical1" | "canonical2";
 type CanonicalForms = Conjugation[CanonicalType];
@@ -368,13 +369,8 @@ function Block({
   );
 }
 
-export default function GulesTable({
-  conj,
-  canonical,
-}: {
-  conj: Conjugation;
-  canonical: CanonicalType;
-}) {
+export default function GulesTable({ conj }: { conj: Conjugation }) {
+  const { canonical, activePronoun, isSeManuallyActive } = useGules();
   const conjugations = conj[canonical];
 
   const isOnlyReflexive =
@@ -385,9 +381,9 @@ export default function GulesTable({
 
   return (
     <section>
-      <div className={styles.gules_table_table}>
+      <div className={styles.gules_table}>
         {/* Indicativo */}
-        <div className={styles.gules_table_b1}>
+        <div>
           <h3 className={styles.gules_table_mod}>Indicativo</h3>
 
           <div className={styles.gules_table_row}>

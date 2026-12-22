@@ -45,10 +45,6 @@ button.panel_header:hover {
   color: var(--text-primary);
 }
 
-.panel_back_icon {
-  justify-self: center;
-}
-
 .panel_title {
   text-align: center;
   white-space: nowrap;
@@ -88,7 +84,8 @@ button.panel_header:hover {
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
-  padding-block: 5px;
+
+  padding-block: 10px;
 }
 
 .settings_list_items {
@@ -180,6 +177,7 @@ button.panel_header:hover {
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
+  border: none;
 }
 
 .settings_list_button_start {

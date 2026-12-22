@@ -59,39 +59,6 @@
   color: var(--error);
 }
 
-/* Ativa: verde suave */
-.mediawiki_status_active {
-  background-color: color-mix(in srgb, var(--success) 14%, transparent);
-  color: color-mix(in srgb, var(--success) 75%, var(--text-secondary));
-  border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
-}
-
-/* Vinculada / Autenticado: destaque suave */
-.mediawiki_status_linked,
-.mediawiki_status_authenticated {
-  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: color-mix(in srgb, var(--accent) 75%, var(--text-secondary));
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-/* Inativa: cinza suave */
-.mediawiki_status_inactive {
-  background-color: color-mix(in srgb, var(--text-secondary) 16%, transparent);
-  color: var(--text-secondary);
-  border: 1px solid color-mix(in srgb, var(--text-secondary) 32%, transparent);
-}
-
-/* Desvinculada: neutro discreto */
-.mediawiki_status_unlinked {
-  background-color: color-mix(
-    in srgb,
-    var(--background-primary) 70%,
-    transparent
-  );
-  color: var(--text-secondary);
-  border: 1px solid color-mix(in srgb, var(--border-button) 80%, transparent);
-}
-
 /*************************************************/
 /*****************DELETE ACCOUNT******************/
 /*************************************************/
