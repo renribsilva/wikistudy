@@ -164,17 +164,6 @@ export default async function SobreWikcionario() {
             </a>
             .
           </li>
-          <li id="ref-3">
-            WIKIMEDIA FOUNDATION. <em>Terms of Use</em> [Internet]. Disponível
-            em:{" "}
-            <a
-              href="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
-              {...link}
-            >
-              foundation.wikimedia.org/wiki/Policy:Terms_of_Use
-            </a>
-            .
-          </li>
         </ol>
       </div>
     </section>
