@@ -445,3 +445,31 @@
     gap: var(--space-5);
   }
 }
+
+
+.gules_footer_review {
+  margin-top: var(--space-3);
+}
+
+.gules_footer_review_button {
+  min-height: 34px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-button);
+  border-radius: var(--radius-sm);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.gules_footer_review_button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gules_footer_review_message {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
