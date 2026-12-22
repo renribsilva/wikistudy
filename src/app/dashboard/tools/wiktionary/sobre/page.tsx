@@ -46,7 +46,7 @@ export default async function SobreWikcionario() {
         <Cite n={2} />. O WikiStudy não guarda uma cópia do dicionário: o
         verbete é consultado no Wikcionário quando você pesquisa a palavra. O
         texto é de autoria da comunidade e distribuído sob a licença Creative
-        Commons Atribuição-CompartilhaIgual (CC BY-SA)
+        Commons Attribution-ShareAlike
         <Cite n={3} />.
       </p>
 
