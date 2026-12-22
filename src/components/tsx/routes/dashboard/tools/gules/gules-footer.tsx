@@ -94,23 +94,27 @@ export default function GulesFooter() {
 
           {verb && (
             <div className={styles.gules_footer_review}>
-              <button
-                type="button"
-                className={styles.gules_footer_review_button}
-                onClick={handleReviewVerb}
-                disabled={reviewStatus === "sending" || reviewStatus === "success"}
-              >
-                {reviewStatus === "sending"
-                  ? "Enviando..."
-                  : reviewStatus === "success"
-                    ? "Sinalização enviada"
-                    : "Notificar erro"}
-              </button>
-
-              {reviewStatus === "error" && (
-                <p className={styles.gules_footer_review_message} role="alert">
-                  {reviewError}
+              {reviewStatus === "success" ? (
+                <p className={styles.gules_footer_review_message} role="status">
+                  Obrigado por ajudar a melhorar o Gules!
                 </p>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={styles.gules_footer_review_button}
+                    onClick={handleReviewVerb}
+                    disabled={reviewStatus === "sending"}
+                  >
+                    {reviewStatus === "sending" ? "Enviando..." : "Notificar erro"}
+                  </button>
+
+                  {reviewStatus === "error" && (
+                    <p className={styles.gules_footer_review_message} role="alert">
+                      {reviewError}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}
