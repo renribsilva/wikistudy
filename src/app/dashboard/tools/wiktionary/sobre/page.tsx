@@ -115,60 +115,63 @@ export default async function SobreWikcionario() {
         .
       </p>
 
-      <h2>Créditos e licenciamento</h2>
-      <p>
-        O logotipo do Wikcionário usado no WikiStudy é baseado na obra{" "}
-        <strong>Wiktionary logo</strong>, de Smurrayinchester, disponível no
-        Wikimedia Commons sob a licença{" "}
-        <a
-          href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR"
-          {...link}
-        >
-          Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
-        </a>
-        . O arquivo original foi adaptado para uso como componente React/TSX e
-        pode ser consultado no{" "}
-        <a
-          href="https://commons.wikimedia.org/wiki/File:Wiktionary-logo.svg"
-          {...link}
-        >
-          Wikimedia Commons
-        </a>
-        .
-      </p>
-      <p className={styles.wiktionary_sobre_rodape}>
-        O WikiStudy não possui afiliação oficial, associação ou endosso da
-        Wikimedia Foundation.
-      </p>
-
-      <h2>Referências</h2>
-      <ol>
-        <li id="ref-1">
-          WIKCIONÁRIO. <em>Wikcionário, o dicionário livre</em> [Internet].
-          Disponível em:{" "}
-          <a href="https://pt.wiktionary.org/" {...link}>
-            pt.wiktionary.org
-          </a>
-          .
-        </li>
-        <li id="ref-2">
-          MEDIAWIKI. <em>API:Parse</em> [Internet]. Disponível em:{" "}
-          <a href="https://www.mediawiki.org/wiki/API:Parse" {...link}>
-            mediawiki.org/wiki/API:Parse
-          </a>
-          .
-        </li>
-        <li id="ref-3">
-          WIKIMEDIA FOUNDATION. <em>Terms of Use</em> [Internet]. Disponível em:{" "}
+      <div className="references">
+        <h2>Créditos e licenciamento</h2>
+        <p>
+          O logotipo do Wikcionário usado no WikiStudy é baseado na obra{" "}
+          <strong>Wiktionary logo</strong>, de Smurrayinchester, disponível no
+          Wikimedia Commons sob a licença{" "}
           <a
-            href="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+            href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR"
             {...link}
           >
-            foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+            Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
+          </a>
+          . O arquivo original foi adaptado para uso como componente React/TSX e
+          pode ser consultado no{" "}
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Wiktionary-logo.svg"
+            {...link}
+          >
+            Wikimedia Commons
           </a>
           .
-        </li>
-      </ol>
+        </p>
+        <p className={styles.wiktionary_sobre_rodape}>
+          O WikiStudy não possui afiliação oficial, associação ou endosso da
+          Wikimedia Foundation.
+        </p>
+
+        <h2>Referências</h2>
+        <ol>
+          <li id="ref-1">
+            WIKCIONÁRIO. <em>Wikcionário, o dicionário livre</em> [Internet].
+            Disponível em:{" "}
+            <a href="https://pt.wiktionary.org/" {...link}>
+              pt.wiktionary.org
+            </a>
+            .
+          </li>
+          <li id="ref-2">
+            MEDIAWIKI. <em>API:Parse</em> [Internet]. Disponível em:{" "}
+            <a href="https://www.mediawiki.org/wiki/API:Parse" {...link}>
+              mediawiki.org/wiki/API:Parse
+            </a>
+            .
+          </li>
+          <li id="ref-3">
+            WIKIMEDIA FOUNDATION. <em>Terms of Use</em> [Internet]. Disponível
+            em:{" "}
+            <a
+              href="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+              {...link}
+            >
+              foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+            </a>
+            .
+          </li>
+        </ol>
+      </div>
     </section>
   );
 }

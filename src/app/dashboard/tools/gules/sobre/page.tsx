@@ -1,5 +1,6 @@
 import Gules from "@/components/svg/brands/gules";
 import PrimaryInnerLink from "@/components/tsx/links/primary/primary-inner-link";
+import styles from "./sobre.module.css";
 
 const link = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -39,6 +40,10 @@ export default function SobreGules() {
         Língua Portuguesa
         <Cite n={1} /> e com o dicionário Houaiss de conjugação
         <Cite n={2} />.
+      </p>
+      <p className={styles.gules_sobre_rodape}>
+        O WikiStudy não possui afiliação oficial, associação ou endosso do
+        LibreOffice.
       </p>
 
       <h2>Como o verbo é conjugado</h2>

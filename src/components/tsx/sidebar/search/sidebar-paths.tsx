@@ -14,6 +14,7 @@ export const SEARCH_PAGES: SearchPage[] = [
   //TOOLS
   { name: "Ferramentas", href: "/dashboard/tools" },
   { name: "Conjugador Gules", href: "/dashboard/tools/gules" },
+  { name: "Wikcionário", href: "/dashboard/tools/wiktionary" },
 ];
 
 export const ROUTE_LABELS: Record<string, string> = {
@@ -26,6 +27,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   //TOOLS
   tools: "Ferramentas",
   gules: "Conjugador Gules",
+  wiktionary: "Wikcionário",
 };
 
 export function getPagePath(href: string) {

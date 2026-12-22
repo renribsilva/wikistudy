@@ -15,19 +15,6 @@ export default function CodigoFonteGules() {
         <div>
           <RepoCard owner="renribsilva" repo="gules" />
         </div>
-        <div>
-          <RepoCard
-            owner="LibreOffice"
-            repo="dictionaries"
-            href="https://github.com/LibreOffice/dictionaries/tree/master/pt_BR"
-            fallbackDescription="Vero: dicionário ortográfico e hifenizador do português do Brasil"
-            licenseLabel="GPL / BSD"
-          />
-        </div>
-        <p className={styles.codigo_fonte_rodape}>
-          O WikiStudy não possui afiliação oficial, associação ou endosso do
-          LibreOffice.
-        </p>
       </section>
     </section>
   );
