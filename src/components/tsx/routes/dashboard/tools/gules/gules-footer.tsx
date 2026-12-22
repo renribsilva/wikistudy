@@ -1,13 +1,55 @@
+import { useState } from "react";
 import { useGulesReactFlow } from "@/hooks/use-gules-react-flow";
 import styles from "./gules.module.css";
 
 export default function GulesFooter() {
   const { result } = useGulesReactFlow();
+  const [reviewStatus, setReviewStatus] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
+  const [reviewError, setReviewError] = useState("");
 
   const propOfVerb =
     result && result.status !== "not_found"
       ? result.conjugation.propOfVerb
       : null;
+
+  const verb =
+    result && result.status !== "not_found"
+      ? result.originalVerb?.findedWord
+      : null;
+
+  const handleReviewVerb = async () => {
+    if (!verb || reviewStatus === "sending") return;
+
+    setReviewStatus("sending");
+    setReviewError("");
+
+    try {
+      const response = await fetch("/api/gules/review-verb", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ verb }),
+      });
+
+      const data: { error?: string } = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error ?? "Não foi possível enviar a sinalização.");
+      }
+
+      setReviewStatus("success");
+    } catch (error) {
+      setReviewError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível enviar a sinalização.",
+      );
+      setReviewStatus("error");
+    }
+  };
 
   return (
     <section className={styles.gules_footer}>
@@ -49,6 +91,29 @@ export default function GulesFooter() {
             esforços para que eles não ocorram. Se isso acontecer, você pode
             ajudar, clicando no botão abaixo para notificar um administrador.
           </p>
+
+          {verb && (
+            <div className={styles.gules_footer_review}>
+              <button
+                type="button"
+                className={styles.gules_footer_review_button}
+                onClick={handleReviewVerb}
+                disabled={reviewStatus === "sending" || reviewStatus === "success"}
+              >
+                {reviewStatus === "sending"
+                  ? "Enviando..."
+                  : reviewStatus === "success"
+                    ? "Sinalização enviada"
+                    : "Notificar erro"}
+              </button>
+
+              {reviewStatus === "error" && (
+                <p className={styles.gules_footer_review_message} role="alert">
+                  {reviewError}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className={styles.gules_footer_section}>
