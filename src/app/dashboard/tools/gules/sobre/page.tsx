@@ -21,12 +21,12 @@ export default function SobreGules() {
       <h2>Sobre o Gules</h2>
       <p>
         O Gules é um conjugador de verbos do português do Brasil, de código
-        aberto e distribuído como pacote npm. Roda direto no navegador, sem
-        servidor, e cobre cerca de 19,5 mil verbos. Aceita verbos sem acento e
-        com prefixo (como <em>pre-adaptar</em> ou <em>supercomer</em>). Quando o
-        verbo não está na base, sugere verbos parecidos; nos verbos com duas
-        conjugações possíveis, mostra as duas. O asterisco (*) marca formas
-        irregulares ou modificadas, e “---” marca formas inexistentes.
+        aberto. Roda direto no navegador, sem servidor, e cobre cerca de 19,5
+        mil verbos. Aceita verbos sem acento e com prefixo (como{" "}
+        <em>pre-adaptar</em> ou <em>supercomer</em>). Quando o verbo não está na
+        base, sugere verbos parecidos; nos verbos com duas conjugações
+        possíveis, mostra as duas. O asterisco (*) marca formas irregulares ou
+        modificadas, e “---” marca formas inexistentes.
       </p>
 
       <h2>De onde vêm os verbos</h2>
