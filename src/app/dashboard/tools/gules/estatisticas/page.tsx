@@ -167,7 +167,8 @@ export default function EstatisticasGules() {
           Dicionário Houaiss de Conjugação de Verbos. Os outros 3.629 não
           possuíam referência individual nessa obra. Ainda assim, a maioria dos
           verbos desse segundo grupo segue os paradigmas de conjugação
-          correspondentes às suas terminações <Cite n={6} />.
+          correspondentes às suas terminações, com base nos estudos de Salum
+          <Cite n={6} />.
         </p>
 
         <div className={styles.stats_metrics}>
