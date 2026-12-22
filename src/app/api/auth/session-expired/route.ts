@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
-import { users } from "@/app/lib/databases/mediawiki-database/schema";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
+import { users } from "@/app/lib/databases/wikistudy-database/schema";
 import { decrypt, SESSION_COOKIE_NAME } from "@/app/lib/session/session-cryto";
 
 /**

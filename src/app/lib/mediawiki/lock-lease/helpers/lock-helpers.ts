@@ -1,5 +1,5 @@
-import { db } from "@/app/lib/databases/mediawiki-database/db";
-import { mediawikiAccountFencingCounters } from "@/app/lib/databases/mediawiki-database/schema";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
+import { mediawikiAccountFencingCounters } from "@/app/lib/databases/wikistudy-database/schema";
 import { sql } from "drizzle-orm";
 
 export async function allocateNextFencingToken(

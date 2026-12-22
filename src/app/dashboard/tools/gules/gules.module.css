@@ -1,51 +1,142 @@
-.page {
+/***********************************/
+/**************LAYOUT***************/
+/***********************************/
+
+.layout_container {
+  /* background-color: yellow; */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 40px 24px 64px;
+  max-width: 720px;
+  min-height: calc(100svh - 180px);
 }
 
-.header {
-  margin-bottom: 32px;
+.layout_header {
+  /* background-color: green; */
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: auto;
+  padding: 14px 24px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
 }
 
-.title {
-  margin: 0 0 8px;
-  font-size: 1.75rem;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-  color: var(--foreground);
+.layout_header_navigation {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
-.description {
+.layout_header_links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.95rem;
-  line-height: 1.6;
+  padding: 0;
+  list-style: none;
 }
 
-.searchArea {
-  margin-bottom: 36px;
+.layout_header_links li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.result {
+.layout_header_separator {
+  opacity: 0.4;
+  user-select: none;
+}
+
+.layout_header_link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.layout_header_link:hover,
+.layout_header_link[data-active="true"] {
+  color: var(--text-primary);
+}
+
+.layout_header_link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .layout_header {
+    padding: 14px 16px;
+  }
+
+  .layout_header_links {
+    gap: 6px;
+  }
+
+  .layout_header_links li {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout_header_link {
+    transition: none;
+  }
+}
+
+.layout_content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+/*********************************/
+/**************PAGE***************/
+/*********************************/
+
+.tools_page_container {
+  /* background-color: gray; */
+  width: 100%;
+}
+
+.tools_page_search_area {
+  /* background-color: blue; */
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tools_page_result {
   margin-top: 32px;
 }
 
-.verbTitle {
+.tools_page_verb_title {
   margin: 0 0 20px;
-  font-size: 1.4rem;
+  font-size: 1.7rem;
   font-weight: 600;
   color: var(--foreground);
 }
 
-.canonicalSelector {
+.tools_page_title_verb {
+  font-weight: 300;
+}
+
+.tools_page_verb_notes {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.tools_page_canonical_selector {
   display: flex;
   gap: 8px;
   margin-bottom: 20px;
 }
 
-.canonicalButton {
+.tools_page_canonical_button {
   padding: 8px 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -58,35 +149,35 @@
     border-color 150ms ease;
 }
 
-.canonicalButton:hover {
+.tools_page_canonical_button:hover {
   background: var(--muted);
 }
 
-.canonicalButton[aria-pressed="true"] {
+.tools_page_canonical_button[aria-pressed="true"] {
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.message {
+.tools_page_message {
   margin: 24px 0;
   color: var(--muted-foreground);
   font-size: 0.9rem;
   line-height: 1.6;
 }
 
-.error {
+.tools_page_error {
   color: var(--destructive);
 }
 
-.suggestions {
+.tools_page_suggestions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
 
-.suggestionButton {
+.tools_page_suggestion_button {
   padding: 7px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -95,21 +186,17 @@
   cursor: pointer;
 }
 
-.suggestionButton:hover {
+.tools_page_suggestion_button:hover {
   border-color: var(--primary);
   color: var(--primary);
 }
 
 @media (max-width: 720px) {
-  .page {
-    padding: 28px 16px 48px;
-  }
-
-  .title {
+  .tools_page_title {
     font-size: 1.5rem;
   }
 
-  .canonicalSelector {
+  .tools_page_canonical_selector {
     flex-wrap: wrap;
   }
 }

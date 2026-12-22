@@ -1,8 +1,8 @@
 import "server-only";
 import crypto from "node:crypto";
 import { eq, lt, sql } from "drizzle-orm";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
-import { rateLimits } from "@/app/lib/databases/mediawiki-database/schema";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
+import { rateLimits } from "@/app/lib/databases/wikistudy-database/schema";
 
 /** Linhas sem atividade há mais que isto são apagadas (maior janela: 24h). */
 const STALE_AFTER_HOURS = 24;

@@ -6,6 +6,7 @@ import GulesTable from "@/components/tsx/routes/dashboard/tools/gules/gules-tabl
 import { useGulesReactFlow } from "@/hooks/use-gules-react-flow";
 import { useGules } from "@/providers/gules-provider";
 import styles from "./gules.module.css";
+import GulesHeader from "@/components/tsx/routes/dashboard/tools/gules/gules-header";
 
 export default function GulesPage() {
   const { loading: dataLoading, error: dataError } = useGules();
@@ -28,53 +29,58 @@ export default function GulesPage() {
     conjugations?.multiple_conj[0] === true && conjugations.canonical2 !== null;
 
   if (dataLoading) {
-    return <p className={styles.message}>Carregando dados do Gules...</p>;
+    return null;
   }
 
   if (dataError) {
     return (
-      <p className={`${styles.message} ${styles.error}`}>
+      <p className={`${styles.tools_page_message} ${styles.tools_page_error}`}>
         Não foi possível carregar os dados do Gules.
       </p>
     );
   }
 
   return (
-    <main className={styles.page}>
-      <div className={styles.searchArea}>
+    <section className={styles.tools_page_container}>
+      <div className={styles.tools_page_search_area}>
         <GulesSearch onSearchAction={processEnter} loading={loading} />
       </div>
 
       {error && (
-        <p className={`${styles.message} ${styles.error}`} role="alert">
+        <p
+          className={`${styles.tools_page_message} ${styles.tools_page_error}`}
+          role="alert"
+        >
           Não foi possível processar a pesquisa.
         </p>
       )}
 
       {result?.status === "not_found" && (
-        <section className={styles.result}>
-          <p className={styles.verbTitle}>Verbo não encontrado</p>
+        <div className={styles.tools_page_result}>
+          <p className={styles.tools_page_verb_title}>Verbo não encontrado</p>
 
           {result.reason === "empty" && (
-            <p className={styles.message}>Digite um verbo para pesquisar.</p>
+            <p className={styles.tools_page_message}>
+              Digite um verbo para pesquisar.
+            </p>
           )}
 
           {result.reason === "too_long" && (
-            <p className={styles.message}>
+            <p className={styles.tools_page_message}>
               A entrada ultrapassa o limite permitido.
             </p>
           )}
 
           {result.similarVerbs.length > 0 && (
             <div>
-              <p className={styles.message}>Você quis dizer:</p>
+              <p className={styles.tools_page_message}>Você quis dizer:</p>
 
-              <div className={styles.suggestions}>
+              <div className={styles.tools_page_suggestions}>
                 {result.similarVerbs.map((verb) => (
                   <button
                     key={verb}
                     type="button"
-                    className={styles.suggestionButton}
+                    className={styles.tools_page_suggestion_button}
                     onClick={() => processEnter(verb)}
                   >
                     {verb}
@@ -83,27 +89,31 @@ export default function GulesPage() {
               </div>
             </div>
           )}
-        </section>
+        </div>
       )}
 
       {result && result.status !== "not_found" && (
-        <section className={styles.result}>
-          <h2 className={styles.verbTitle}>
-            {result.originalVerb?.findedWord ??
-              result.variationVerb?.findedWord}
-          </h2>
+        <div className={styles.tools_page_result}>
+          {result.originalVerb?.findedWord && (
+            <h2 className={styles.tools_page_verb_title}>
+              <span className={styles.tools_page_title_verb}>Verbo</span>{" "}
+              {result.originalVerb.findedWord}
+            </h2>
+          )}
+
           {propOfVerb && (
-            <div className={styles.verbNotes}>
+            <div className={styles.tools_page_verb_notes}>
               {propOfVerb.note_plain.map((note) => (
                 <p key={note}>{note}</p>
               ))}
             </div>
           )}
+
           {hasSecondCanonical && (
-            <div className={styles.canonicalSelector}>
+            <div className={styles.tools_page_canonical_selector}>
               <button
                 type="button"
-                className={styles.canonicalButton}
+                className={styles.tools_page_canonical_button}
                 aria-pressed={canonical === "canonical1"}
                 onClick={() => setCanonical("canonical1")}
               >
@@ -112,7 +122,7 @@ export default function GulesPage() {
 
               <button
                 type="button"
-                className={styles.canonicalButton}
+                className={styles.tools_page_canonical_button}
                 aria-pressed={canonical === "canonical2"}
                 onClick={() => setCanonical("canonical2")}
               >
@@ -120,22 +130,16 @@ export default function GulesPage() {
               </button>
             </div>
           )}
+          <GulesHeader
+            conj={conjugations}
+            canonical={hasSecondCanonical ? canonical : "canonical1"}
+          />
           <GulesTable
             conj={conjugations}
             canonical={hasSecondCanonical ? canonical : "canonical1"}
           />
-          {propOfVerb?.note_ref &&
-            Object.entries(propOfVerb.note_ref).map(([key, sources]) => (
-              <div key={key}>
-                {sources.map((source) => (
-                  <p key={`${key}-${source}`}>
-                    <sup>{key}</sup> {source}
-                  </p>
-                ))}
-              </div>
-            ))}
-        </section>
+        </div>
       )}
-    </main>
+    </section>
   );
 }

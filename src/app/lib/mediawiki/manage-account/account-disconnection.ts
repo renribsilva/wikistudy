@@ -1,13 +1,13 @@
 import "server-only";
 
 import { and, eq } from "drizzle-orm";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
 import {
   mediawikiAccountPending,
   mediawikiAccounts,
   type UserRole,
   users,
-} from "@/app/lib/databases/mediawiki-database/schema";
+} from "@/app/lib/databases/wikistudy-database/schema";
 import { DisconnectResult } from "./classes-types";
 import {
   DistributedLockLostError,

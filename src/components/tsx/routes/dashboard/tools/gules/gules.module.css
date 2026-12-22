@@ -5,15 +5,16 @@
 .gules_search {
   width: 100%;
   max-width: 680px;
+  padding-block: var(--space-8);
 }
 
 .gules_search_field {
   position: relative;
   width: 100%;
-  border: 1px solid var(--border-button);
-  border-radius: 999px;
-  overflow: hidden;
   height: 70px;
+  overflow: hidden;
+  border: 1px solid var(--border-button);
+  border-radius: var(--radius-pill);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -25,13 +26,20 @@
 }
 
 .gules_search_input {
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
+  padding: var(--space-5) 150px var(--space-5) 30px;
   border: none;
-  border-radius: 999px;
-  padding: 20px 150px 20px 30px;
-  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font: inherit;
   font-size: 16px;
+}
+
+.gules_search_input::placeholder {
+  color: var(--text-secondary);
 }
 
 .gules_search_button {
@@ -40,14 +48,19 @@
   right: 5px;
   transform: translateY(-50%);
   height: calc(100% - 10px);
-  min-width: 112px;
+  min-width: 180px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--text-primary);
   color: var(--background-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
 }
 
 .gules_search_button:disabled {
@@ -55,251 +68,265 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
-  .gules_search_field {
-    height: 64px;
-  }
-
-  .gules_search_input {
-    padding-left: 20px;
-    padding-right: 110px;
-  }
-
-  .gules_search_button {
-    min-width: 94px;
-    padding: 0 12px;
-  }
-}
-
 /*************************************************/
-/*********************TABLE***********************/
+/******************GULES TABLE********************/
 /*************************************************/
 
-.table {
-  /* background-color: aquamarine; */
-  /* width: 100%; */
+.gules_table_table {
+  width: 100%;
+  max-width: 720px;
 }
 
-.b3 {
+.gules_table_b3 {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
-@media (max-width: 800px) {
-  .b3 {
-    display: block;
-  }
-
-  .b2,
-  .b3,
-  .section2_b3 {
-    margin-top: 40px;
-  }
-}
-
-.section1_b3 {
+.gules_table_section1_b3 {
   flex: 2;
+  min-width: 0;
 }
 
-.section2_b3 {
+.gules_table_section2_b3 {
   flex: 1;
+  min-width: 0;
 }
 
-.mod {
-  background-color: var(--modbox);
+.gules_table_mod {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 45px;
-  border-radius: 0.3rem;
-  margin: 5px;
-  margin-right: 0px;
-  margin-left: 0px;
-  margin-top: 30px;
+  margin: var(--space-5) 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
-@media (max-width: 800px) {
-  .mod {
-    margin: 0;
-    margin-bottom: 10px;
-  }
-}
-
-.row {
-  /* background-color: rgb(83, 130, 192); */
+.gules_table_row {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
-@media (max-width: 800px) {
-  .row {
-    display: block;
-  }
-}
-
-.col {
+.gules_table_col {
   display: block;
-  background-color: var(--background);
-  text-align: center;
   width: 100%;
-  margin: 5px;
-  margin-inline: 0;
-  padding-bottom: 10px;
-  border-radius: 0.3rem;
-  border: solid 1px var(--tensebox);
+  min-width: 0;
+  margin: var(--space-1) 0;
+  padding-bottom: var(--space-2);
+  border: 1px solid var(--border-button);
+  border-radius: var(--radius-md);
+  background: var(--background-primary);
+  text-align: center;
 }
 
-@media (max-width: 800px) {
-  .col {
-    margin: 0;
-    margin-top: 10px;
-  }
-}
-
-.ten {
-  background-color: var(--tensebox);
-  font-weight: 500;
-  height: 35px;
-  margin-bottom: 10px;
-  border-top-left-radius: 0.3rem;
-  border-top-right-radius: 0.3rem;
+.gules_table_ten {
   display: flex;
   justify-content: center;
   align-items: center;
+  min-height: 35px;
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
-.pronouns,
-.adv {
-  color: rgb(152, 153, 153);
+.gules_table_pronouns,
+.gules_table_adv {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
 }
 
-/*TABS*/
+@media (max-width: 900px) {
+  .gules_table_b3,
+  .gules_table_row {
+    display: block;
+  }
 
-.table_tabs {
-  display: flex;
-  gap: 20px;
-  /* background-color: aqua; */
-}
+  .gules_table_b2,
+  .gules_table_b3,
+  .gules_table_section2_b3 {
+    margin-top: var(--space-6);
+  }
 
-.table_tabs_pronouns_container {
-  background-color: var(--button);
-  margin-top: 30px;
-  padding: 3px;
-  display: flex;
-  gap: 2px;
-  justify-content: center;
-  width: 150px;
-  border-radius: 5px;
-}
+  .gules_table_col {
+    margin: var(--space-2) 0 0;
+  }
 
-.table_tabs_pronouns_button {
-  background-color: var(--button);
-  border: 0px;
-  height: 30px;
-  cursor: pointer;
-  border-radius: 5px;
-  width: 50px;
-}
-
-@media (min-width: 800px) {
-  .table_tabs_pronouns_container .table_tabs_pronouns_button:hover {
-    background-color: var(--foreground);
-    color: var(--background);
+  .gules_table_mod {
+    margin: 0 0 var(--space-2);
   }
 }
 
-.table_tabs_pronouns_button.active {
-  background-color: var(--foreground);
-  color: var(--background);
-}
+/*************************************************/
+/******************GULES TABLE TABS***************/
+/*************************************************/
 
-.table_tabs_pronouns_button.inactive {
-  background-color: var(--button);
-  color: var(--foreground);
-}
-
-.table_tabs_mult_container {
-  background-color: var(--button);
-  margin-top: 30px;
-  padding: 3px;
+.gules_table_table_tabs {
   display: flex;
-  gap: 2px;
-  justify-content: center;
-  width: 200px;
-  border-radius: 5px;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.table_tabs_mult_button {
-  background-color: var(--button);
-  border: 0px;
+.gules_table_table_tabs_pronouns_container,
+.gules_table_table_tabs_mult_container,
+.gules_table_table_tabs_se_container {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: var(--space-5);
+  padding: 3px;
+  border: 1px solid var(--border-button);
+  border-radius: var(--radius-md);
+  background: var(--background-secondary);
+}
+
+.gules_table_table_tabs_pronouns_container {
+  width: 150px;
+}
+
+.gules_table_table_tabs_mult_container {
+  width: 200px;
+}
+
+.gules_table_table_tabs_se_container {
+  width: 50px;
+}
+
+.gules_table_table_tabs_pronouns_button,
+.gules_table_table_tabs_mult_button,
+.gules_table_table_tabs_se_button {
   height: 30px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
   cursor: pointer;
-  border-radius: 5px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.gules_table_table_tabs_pronouns_button {
+  width: 50px;
+}
+
+.gules_table_table_tabs_mult_button {
   width: 100px;
 }
 
-@media (min-width: 800px) {
-  .table_tabs_mult_container .table_tabs_mult_button:hover {
-    background-color: var(--foreground);
-    color: var(--background);
+.gules_table_table_tabs_se_button {
+  width: 50px;
+}
+
+.gules_table_table_tabs_pronouns_button.active,
+.gules_table_table_tabs_mult_button.active,
+.gules_table_table_tabs_se_button.active {
+  background: var(--text-primary);
+  color: var(--background-primary);
+}
+
+.gules_table_table_tabs_pronouns_button.inactive,
+.gules_table_table_tabs_mult_button.inactive,
+.gules_table_table_tabs_se_button.inactive {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 900px) {
+  .gules_table_table_tabs_pronouns_button.inactive:hover,
+  .gules_table_table_tabs_mult_button.inactive:hover,
+  .gules_table_table_tabs_se_button.inactive:hover {
+    background: var(--background-primary);
+    color: var(--text-primary);
   }
 }
 
-.table_tabs_mult_button.active {
-  background-color: var(--foreground);
-  color: var(--background);
+@media (max-width: 900px) {
+  .gules_table_table_tabs_se_button.active {
+    background: var(--text-primary) !important;
+    color: var(--background-primary) !important;
+  }
+
+  .gules_table_table_tabs_se_button.inactive {
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+  }
 }
 
-.table_tabs_mult_button.inactive {
-  background-color: var(--button);
-  color: var(--foreground);
+/************************************************/
+/******************GULES FOOTER******************/
+/************************************************/
+
+.gules_footer {
+  width: 100%;
+  margin-top: var(--space-8);
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--border-button);
 }
 
-.table_tabs_se_container {
-  background-color: var(--button);
-  margin-top: 30px;
-  padding: 3px;
+.gules_footer_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-8);
+}
+
+.gules_footer_section {
+  min-width: 0;
+}
+
+.gules_footer_title {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.gules_footer_text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+.gules_footer_text strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.gules_footer_references {
   display: flex;
-  gap: 2px;
-  justify-content: center;
-  width: 50px;
-  border-radius: 5px;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
-.table_tabs_se_button {
-  background-color: var(--button);
-  border: 0px;
-  height: 30px;
-  cursor: pointer;
-  border-radius: 5px;
-  width: 50px;
+.gules_footer_reference {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
 }
 
-@media (min-width: 800px) {
-  .table_tabs_se_container .table_tabs_se_button:hover {
-    background-color: var(--foreground);
-    color: var(--background);
-  }
+.gules_footer_reference sup {
+  margin-right: 3px;
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
-.table_tabs_se_button.active {
-  background-color: var(--foreground);
-  color: var(--background);
-}
-
-.table_tabs_se_button.inactive {
-  background-color: var(--button);
-  color: var(--foreground);
-}
-
-@media (max-width: 800px) {
-  .table_tabs_se_button.active {
-    background-color: var(--foreground) !important;
-    color: var(--background) !important;
-  }
-
-  .table_tabs_se_button.inactive {
-    background-color: var(--button) !important;
-    color: var(--foreground) !important;
+@media (max-width: 720px) {
+  .gules_footer_grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
   }
 }

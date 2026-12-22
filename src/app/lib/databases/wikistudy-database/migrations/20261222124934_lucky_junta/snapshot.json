@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cf1aefa4-83ab-459a-a69a-96737763a17b",
+  "prevIds": [
+    "1102fc05-1aa8-4b56-a08f-42839e7caf05"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "gules_preferences"
+      ],
+      "writes": [
+        "s|ck|public.gules_preferences.gules_preferences_pronoun_check",
+        "n|ck|public.gules_preferences.gules_preferences_pronoun_check",
+        "e|ck|public.gules_preferences.gules_preferences_pronoun_check",
+        "n|con|public.gules_preferences.gules_preferences_pronoun_check"
+      ],
+      "reads": [
+        "n|tbl|public.gules_preferences",
+        "n|sch|public",
+        "n|col|public.gules_preferences.pronoun"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "gules_preferences",
+        "name": "gules_preferences_pronoun_check",
+        "value": "\"pronoun\" IN ('ela', 'elu', 'ele')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

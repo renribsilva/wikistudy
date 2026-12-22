@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { updateUserTheme } from "@/app/lib/settings/update-theme";
-import { getUser, getUserPreferences } from "@/app/lib/authorization/dal";
+import {
+  getOptionalUserPreferences,
+  getUser,
+} from "@/app/lib/authorization/dal";
 
 import { ThemeSelectorCard } from "@/components/tsx/routes/dashboard/settings/appearance/theme-selector";
 
@@ -20,7 +23,7 @@ export default async function AccountAppearancePage() {
     redirect("/login");
   }
 
-  const preferences = await getUserPreferences();
+  const preferences = await getOptionalUserPreferences();
   const initialTheme = preferences?.theme ?? null;
 
   return (

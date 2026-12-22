@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { getUser } from "@/app/lib/authorization/dal";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
 import {
   mediawikiAccountPending,
   mediawikiAccounts,
   type UserRole,
-} from "@/app/lib/databases/mediawiki-database/schema";
+} from "@/app/lib/databases/wikistudy-database/schema";
 
 const ROLE_META: Record<
   UserRole,

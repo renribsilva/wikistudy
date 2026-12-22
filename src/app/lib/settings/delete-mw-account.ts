@@ -3,11 +3,11 @@
 import bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
 import {
   mediawikiAccounts,
   users,
-} from "@/app/lib/databases/mediawiki-database/schema";
+} from "@/app/lib/databases/wikistudy-database/schema";
 import {
   checkRateLimit,
   formatRetryAfter,

@@ -2,9 +2,10 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "bcryptjs": "^3.0.3",
+    "cheerio": "^1.2.0",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
-    "drizzle-orm": "^1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6",
     "gules": "git+https://github.com/renribsilva/gules.git#v1.0.5",
     "jose": "^6.3.1",
     "next": "^16.4.6",
@@ -23,6 +24,8 @@
     "db:wikistudy:migrate": "drizzle-kit migrate --config=drizzle.wikistudy.config.ts",
     "db:gules:generate": "drizzle-kit generate --config=drizzle.gules.config.ts",
     "db:gules:migrate": "drizzle-kit migrate --config=drizzle.gules.config.ts",
+    "db:wiktionary:generate": "drizzle-kit generate --config=drizzle.wiktionary.config.ts",
+    "db:wiktionary:migrate": "drizzle-kit migrate --config=drizzle.wiktionary.config.ts",
     "test": "node --import tsx --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {
@@ -31,7 +34,7 @@
     "@eslint/json": "^2.1.2",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
-    "drizzle-kit": "^1.0.0-rc.6",
+    "drizzle-kit": "1.0.0-rc.6",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "jiti": "^2.7.0",

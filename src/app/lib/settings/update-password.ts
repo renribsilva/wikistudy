@@ -3,8 +3,8 @@
 import bcrypt from "bcryptjs";
 import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
-import { users } from "@/app/lib/databases/mediawiki-database/schema";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
+import { users } from "@/app/lib/databases/wikistudy-database/schema";
 import { SignupFormSchema } from "@/app/lib/auth/definitions";
 import { createSession } from "@/app/lib/session/session-cryto";
 import { getUser } from "../authorization/dal";

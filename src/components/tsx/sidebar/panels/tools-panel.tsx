@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./panels.module.css";
-import EyeGlasses from "@/components/svg/sidebar/eye-glasses";
+import WiktionarySmall from "@/components/svg/brands/wiktionary-small";
+import Gules from "@/components/svg/brands/gules";
 
 interface ProfilePanelProps {
   userEmail?: string | null;
@@ -28,9 +29,27 @@ export default function ToolsPanel({ onNavigate }: ProfilePanelProps) {
         >
           <div className={styles.settings_list_button_start}>
             <div className={styles.settings_list_icon}>
-              <EyeGlasses width="20px" height="20px" />
+              <Gules width="20px" height="20px" color="none" />
             </div>
             <span className={styles.settings_list_label}>Conjugador Gules</span>
+          </div>
+        </Link>
+        <Link
+          href="/dashboard/tools/wiktionary"
+          data-active={
+            isActive("/dashboard/tools/wiktionary") ? "true" : undefined
+          }
+          aria-current={
+            isActive("/dashboard/tools/wiktionary") ? "page" : undefined
+          }
+          className={styles.settings_list_button}
+          onClick={onNavigate}
+        >
+          <div className={styles.settings_list_button_start}>
+            <div className={styles.settings_list_icon}>
+              <WiktionarySmall width="18px" height="18px" />
+            </div>
+            <span className={styles.settings_list_label}>Wikcionário</span>
           </div>
         </Link>
       </nav>

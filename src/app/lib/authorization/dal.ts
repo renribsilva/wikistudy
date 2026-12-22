@@ -3,11 +3,14 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
-import { users } from "@/app/lib/databases/mediawiki-database/schema";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
+import {
+  gulesPreferences,
+  userPreferences,
+  users,
+} from "@/app/lib/databases/wikistudy-database/schema";
 import { decrypt, SESSION_COOKIE_NAME } from "@/app/lib/session/session-cryto";
 import { decryptEmail } from "@/app/lib/auth/email-crypto";
-import { userPreferences } from "@/app/lib/databases/mediawiki-database/schema";
 import { OPTIONAL_THEMES, OptionalTheme } from "../themes/themes-config";
 
 /**
@@ -233,31 +236,40 @@ export const getOptionalUserPreferences = cache(async () => {
 });
 
 /**
- * Busca o tema opcional do usuário autenticado exigindo sessão válida.
+ * Busca as preferências do Gules do usuário autenticado sem redirecionar
+ * quando anônimo.
  *
- * Chama `verifySession()` (redireciona se a sessão for ausente ou
- * inválida) e retorna o tema opcional (`"tokyonight"` ou `null`)
- * para o usuário logado.
+ * - Sem sessão: retorna `null`.
+ * - Sessão revogada: redireciona para `SESSION_EXPIRED_PATH`.
+ * - Sem preferência cadastrada: retorna o pronome padrão `"ela"`.
  */
-export const getUserPreferences = cache(async () => {
-  const session = await verifySession();
+export const getOptionalGulesPreferences = cache(async () => {
+  const user = await getOptionalUser();
+
+  if (!user) {
+    return null;
+  }
 
   try {
     const [pref] = await db
       .select({
-        theme: userPreferences.theme,
-        updatedAt: userPreferences.updatedAt,
+        pronoun: gulesPreferences.pronoun,
+        updatedAt: gulesPreferences.updatedAt,
       })
-      .from(userPreferences)
-      .where(eq(userPreferences.userId, session.userId))
+      .from(gulesPreferences)
+      .where(eq(gulesPreferences.userId, user.id))
       .limit(1);
 
     return {
-      theme: normalizeOptionalTheme(pref?.theme),
+      pronoun: pref?.pronoun ?? "ela",
       updatedAt: pref?.updatedAt ?? null,
     };
   } catch (error) {
-    console.error("Failed to fetch user preferences", error);
-    return null;
+    console.error("Failed to fetch Gules preferences", error);
+
+    return {
+      pronoun: "ela" as const,
+      updatedAt: null,
+    };
   }
 });

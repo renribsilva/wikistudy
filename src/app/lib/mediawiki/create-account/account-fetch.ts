@@ -1,5 +1,5 @@
-import { mediawikiAccountCreationLocks } from "@/app/lib/databases/mediawiki-database/schema";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { mediawikiAccountCreationLocks } from "@/app/lib/databases/wikistudy-database/schema";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
 import { and, eq, sql } from "drizzle-orm";
 import { LeaseGuard } from "../classes-types";
 import { fetchMediaWikiUserId } from "../auth-account/mw-bureau";

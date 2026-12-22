@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "../../databases/mediawiki-database/db";
-import { mediawikiAccountCreationLocks } from "../../databases/mediawiki-database/schema";
+import { db } from "../../databases/wikistudy-database/db";
+import { mediawikiAccountCreationLocks } from "../../databases/wikistudy-database/schema";
 import {
   RELEASE_OPERATION_TIMEOUT_MS,
   RELEASE_STATEMENT_TIMEOUT_MS,

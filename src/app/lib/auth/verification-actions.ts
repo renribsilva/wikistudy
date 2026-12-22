@@ -3,11 +3,11 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getUser } from "@/app/lib/authorization/dal";
-import { db } from "@/app/lib/databases/mediawiki-database/db";
+import { db } from "@/app/lib/databases/wikistudy-database/db";
 import {
   emailVerificationTokens,
   users,
-} from "@/app/lib/databases/mediawiki-database/schema";
+} from "@/app/lib/databases/wikistudy-database/schema";
 import {
   hashVerificationToken,
   issueEmailVerification,

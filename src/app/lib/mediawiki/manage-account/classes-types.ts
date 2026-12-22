@@ -1,4 +1,4 @@
-import { UserRole } from "../../databases/mediawiki-database/schema";
+import { UserRole } from "../../databases/wikistudy-database/schema";
 
 export type DisconnectResult =
   { ok: true; role: UserRole } | { ok: false; status: number; error: string };

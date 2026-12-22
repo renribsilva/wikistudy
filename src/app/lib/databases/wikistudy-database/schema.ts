@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  check,
   integer,
   pgTable,
   smallint,
@@ -8,7 +9,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { OptionalTheme } from "../themes/themes-config";
+import { OptionalTheme } from "../../themes/themes-config";
 
 /**
  * Lista de papéis de acesso permitidos para usuários na aplicação.
@@ -360,3 +361,37 @@ export const rateLimits = pgTable("rate_limits", {
     .notNull()
     .defaultNow(),
 });
+
+export const GULES_PRONOUNS = ["ela", "elu", "ele"] as const;
+
+export type GulesPronoun = (typeof GULES_PRONOUNS)[number];
+
+/**
+ * Tabela `gules_preferences` no PostgreSQL (via Drizzle ORM).
+ *
+ * Armazena as preferências de utilização do Conjugador Gules
+ * de cada usuário.
+ *
+ * @remarks
+ * - Relação 1:1 com `users` via `userId`.
+ * - O pronome utilizado na conjugação tem padrão `'ela'`.
+ * - Remove em cascata ao excluir o usuário.
+ */
+export const gulesPreferences = pgTable(
+  "gules_preferences",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    pronoun: text("pronoun").$type<GulesPronoun>().default("ela").notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    check(
+      "gules_preferences_pronoun_check",
+      sql`${table.pronoun} IN ('ela', 'elu', 'ele')`,
+    ),
+  ],
+);

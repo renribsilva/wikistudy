@@ -3,6 +3,7 @@
 import { useState } from "react";
 import styles from "./gules.module.css";
 import PrimaryInput from "@/components/tsx/inputs/primary/primary-input";
+import ButtonSpinner from "@/components/tsx/snacks/button-spiner";
 
 type GulesSearchProps = {
   onSearchAction: (value: string) => Promise<void>;
@@ -43,7 +44,8 @@ export default function GulesSearch({
           disabled={loading || !input.trim()}
           className={styles.gules_search_button}
         >
-          {loading ? "Pesquisando..." : "Conjugar"}
+          {loading && <ButtonSpinner />}
+          <span>{loading ? "Conjugando..." : "Conjugar"}</span>
         </button>
       </div>
     </form>

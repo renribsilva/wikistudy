@@ -1,0 +1,1 @@
+ALTER TABLE "gules_preferences" ADD CONSTRAINT "gules_preferences_pronoun_check" CHECK ("pronoun" IN ('ela', 'elu', 'ele'));

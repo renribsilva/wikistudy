@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import styles from "./gules.module.css";
 import { nw } from "gules";
 import { Conjugation } from "@/types/gules-table-types";
+import GulesFooter from "./gules-footer";
 
 type CanonicalType = "canonical1" | "canonical2";
 type CanonicalForms = Conjugation[CanonicalType];
@@ -22,20 +22,6 @@ const pronouns: Record<string, string> = {
   elas: "elas",
   elus: "elus",
 };
-
-const STORAGE_KEY = "activePronoun";
-const EXPIRATION_KEY = "activePronounExpires";
-
-function getInitialPronoun(): string {
-  if (typeof window === "undefined") return "ela";
-
-  const savedPronoun = localStorage.getItem(STORAGE_KEY);
-  const expires = localStorage.getItem(EXPIRATION_KEY);
-
-  if (!savedPronoun || !expires) return "ela";
-
-  return Date.now() < new Date(expires).getTime() ? savedPronoun : "ela";
-}
 
 type C2utilProps = {
   X: Person;
@@ -101,7 +87,7 @@ type C1WrapperProps = {
 
 function C1Wrapper({ X, p, adv }: C1WrapperProps) {
   return (
-    <span className={styles.adv}>
+    <span className={styles.gules_table_adv}>
       {Array.isArray(X[p]) && X[p][0] !== "---" ? adv : ""}
     </span>
   );
@@ -189,7 +175,7 @@ type C3WrapperProps = {
 
 function C3Wrapper({ X, p, q }: C3WrapperProps) {
   return (
-    <span className={styles.pronouns}>
+    <span className={styles.gules_table_pronouns}>
       {Array.isArray(X[p]) && X[p][0] !== "---" ? pronouns[q] : ""}
     </span>
   );
@@ -337,8 +323,8 @@ function Block({
   );
 
   return (
-    <div className={styles.col}>
-      <div className={styles.ten}>{ten}</div>
+    <div className={styles.gules_table_col}>
+      <div className={styles.gules_table_ten}>{ten}</div>
 
       {isNegative ? (
         <>
@@ -389,9 +375,6 @@ export default function GulesTable({
   conj: Conjugation;
   canonical: CanonicalType;
 }) {
-  const [activePronoun, setActivePronoun] = useState<string>(getInitialPronoun);
-  const [isSeManuallyActive, setIsSeManuallyActive] = useState(false);
-
   const conjugations = conj[canonical];
 
   const isOnlyReflexive =
@@ -400,108 +383,14 @@ export default function GulesTable({
 
   const isSeActive = isOnlyReflexive || isSeManuallyActive;
 
-  const handlePronounClick = (pronoun: string) => {
-    setActivePronoun(pronoun);
-
-    localStorage.setItem(STORAGE_KEY, pronoun);
-
-    const expires = new Date();
-    expires.setDate(expires.getDate() + 1);
-
-    localStorage.setItem(EXPIRATION_KEY, expires.toISOString());
-  };
-
-  const handleSeClick = () => {
-    if (!isOnlyReflexive) {
-      setIsSeManuallyActive((prev) => !prev);
-    }
-  };
-
   return (
     <section>
-      <div>
-        <div>
-          <strong>Infinitivo: </strong>
-
-          <span>
-            {Array.isArray(conjugations.inf.p3)
-              ? conjugations.inf.p3
-                  .filter((item) => item !== null)
-                  .map((item) =>
-                    isSeActive && item !== "---" ? `${nw(item)}-se` : nw(item),
-                  )
-                  .join(" / ")
-              : nw(conjugations.inf.p3[0]) +
-                (isSeActive && conjugations.inf.p3[0] !== "---" ? "-se" : "")}
-          </span>
-        </div>
-
-        <div>
-          <strong>Gerúndio: </strong>
-
-          <span>
-            {Array.isArray(conjugations.gd.n)
-              ? conjugations.gd.n
-                  .filter((item) => item !== null)
-                  .map((item) =>
-                    isSeActive && item !== "---" ? `${nw(item)}-se` : nw(item),
-                  )
-                  .join(" / ")
-              : nw(conjugations.gd.n[0]) +
-                (isSeActive && conjugations.inf.p3[0] !== "---" ? "-se" : "")}
-          </span>
-        </div>
-
-        <div>
-          <strong>Particípio: </strong>
-
-          <span>
-            {Array.isArray(conjugations.pa.n)
-              ? conjugations.pa.n
-                  .filter((item) => item !== null)
-                  .map((item) =>
-                    isSeActive && item !== "---" ? `se ${nw(item)}` : nw(item),
-                  )
-                  .join(" / ")
-              : (isSeActive && conjugations.inf.p3[0] !== "---" ? "se " : "") +
-                nw(conjugations.pa.n[0])}
-          </span>
-        </div>
-      </div>
-
-      <div className={styles.table_tabs}>
-        <div className={styles.table_tabs_pronouns_container}>
-          {["ela", "elu", "ele"].map((pronoun) => (
-            <button
-              key={pronoun}
-              className={`${styles.table_tabs_pronouns_button} ${
-                activePronoun === pronoun ? styles.active : styles.inactive
-              }`}
-              onClick={() => handlePronounClick(pronoun)}
-            >
-              {pronoun}
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.table_tabs_se_container}>
-          <button
-            className={`${styles.table_tabs_se_button} ${
-              isSeActive ? styles.active : styles.inactive
-            }`}
-            onClick={handleSeClick}
-          >
-            -se
-          </button>
-        </div>
-      </div>
-
-      <div className={styles.table}>
+      <div className={styles.gules_table_table}>
         {/* Indicativo */}
-        <div className={styles.b1}>
-          <h3 className={styles.mod}>Indicativo</h3>
+        <div className={styles.gules_table_b1}>
+          <h3 className={styles.gules_table_mod}>Indicativo</h3>
 
-          <div className={styles.row}>
+          <div className={styles.gules_table_row}>
             <Block
               adv=""
               ten="Presente"
@@ -533,7 +422,7 @@ export default function GulesTable({
             />
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.gules_table_row}>
             <Block
               adv=""
               ten="Pretérito Mais-que-perfeito"
@@ -567,10 +456,10 @@ export default function GulesTable({
         </div>
 
         {/* Subjuntivo */}
-        <div className={styles.b2}>
-          <h3 className={styles.mod}>Subjuntivo</h3>
+        <div className={styles.gules_table_b2}>
+          <h3 className={styles.gules_table_mod}>Subjuntivo</h3>
 
-          <div className={styles.row}>
+          <div className={styles.gules_table_row}>
             <Block
               adv="que"
               ten="Presente"
@@ -604,11 +493,11 @@ export default function GulesTable({
         </div>
 
         {/* Imperativo */}
-        <div className={styles.b3}>
-          <section className={styles.section1_b3}>
-            <h3 className={styles.mod}>Imperativo</h3>
+        <div className={styles.gules_table_b3}>
+          <section className={styles.gules_table_section1_b3}>
+            <h3 className={styles.gules_table_mod}>Imperativo</h3>
 
-            <div className={styles.row}>
+            <div className={styles.gules_table_row}>
               <Block
                 adv=""
                 ten="Afirmativo"
@@ -631,10 +520,10 @@ export default function GulesTable({
             </div>
           </section>
 
-          <section className={styles.section2_b3}>
-            <h3 className={styles.mod}>Infinitivo</h3>
+          <section className={styles.gules_table_section2_b3}>
+            <h3 className={styles.gules_table_mod}>Infinitivo</h3>
 
-            <div className={styles.row}>
+            <div className={styles.gules_table_row}>
               <Block
                 adv="por"
                 ten="Pessoal"
@@ -647,6 +536,9 @@ export default function GulesTable({
             </div>
           </section>
         </div>
+      </div>
+      <div>
+        <GulesFooter />
       </div>
     </section>
   );
