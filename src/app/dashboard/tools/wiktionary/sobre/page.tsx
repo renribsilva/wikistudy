@@ -45,9 +45,14 @@ export default async function SobreWikcionario() {
         Wikcionário
         <Cite n={2} />. O WikiStudy não guarda uma cópia do dicionário: o
         verbete é consultado no Wikcionário quando você pesquisa a palavra. O
-        texto é de autoria da comunidade e distribuído sob a licença Creative
-        Commons Attribution-ShareAlike
-        <Cite n={3} />.
+        texto é de autoria da comunidade e distribuído sob a licença{" "}
+        <a
+          href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR"
+          {...link}
+        >
+          Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
+        </a>
+        .
       </p>
 
       <h2>Como o verbete é extraído</h2>
