@@ -92,9 +92,10 @@ export default function EstatisticasGules() {
         <p>
           Em seguida, os vocábulos foram conferidos com o Dicionário Houaiss de
           Conjugação de Verbos
-          <Cite n={4} /> e o Vocabulário Ortográfico da Língua Portuguesa (VOLP)
-          <Cite n={5} />. Nessa etapa, 3.568 palavras foram identificadas como
-          não verbos e retiradas da lista.
+          <Cite n={3} /> e o Vocabulário Ortográfico da Língua Portuguesa (VOLP)
+          <Cite n={4} />. Nessa etapa, 3.568 palavras foram identificadas como
+          não verbos e retiradas da lista
+          <Cite n={5} />.
         </p>
 
         <div className={styles.stats_flow}>
@@ -259,16 +260,11 @@ export default function EstatisticasGules() {
           </li>
 
           <li id="ref-3">
-            Critério de classificação: ausência de registro ortográfico nas
-            referências consultadas.
-          </li>
-
-          <li id="ref-4">
             AZEREDO, JC. <em>Dicionário Houaiss de conjugação de verbos</em>. 1.
             ed. Rio de Janeiro: PubliFolha, 2012.
           </li>
 
-          <li id="ref-5">
+          <li id="ref-4">
             ACADEMIA BRASILEIRA DE LETRAS.{" "}
             <em>Vocabulário Ortográfico da Língua Portuguesa (VOLP)</em>{" "}
             [Internet]. Disponível em:{" "}
@@ -279,6 +275,11 @@ export default function EstatisticasGules() {
               academia.org.br
             </a>
             .
+          </li>
+
+          <li id="ref-5">
+            Critério de classificação: ausência de registro ortográfico nas
+            referências consultadas.
           </li>
 
           <li id="ref-6">
