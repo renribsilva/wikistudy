@@ -81,12 +81,25 @@
 
 .item {
   display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-button);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.item_unread {
+  background: var(--background-primary);
+}
+
+.item_main {
+  display: flex;
   align-items: flex-start;
   gap: var(--space-3);
   width: 100%;
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-2);
   border: 0;
-  border-bottom: 1px solid var(--border-button);
   background: transparent;
   color: inherit;
   text-align: left;
@@ -95,22 +108,60 @@
   transition: background 0.15s ease;
 }
 
-.item:last-child {
-  border-bottom: 0;
-}
-
-.item:hover,
-.item:focus-visible {
+.item_main:hover {
   background: var(--background-primary);
 }
 
-.item:focus-visible {
+.item_main:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
-.item_unread {
-  background: var(--background-primary);
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.header_actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.action_button {
+  padding: 5px 10px;
+  border: 1px solid var(--border-button);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.action_button:hover,
+.action_button:focus-visible {
+  color: var(--text-primary);
+}
+
+.action_button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.delete_button:hover,
+.delete_button:focus-visible {
+  border-color: currentColor;
+}
+
+.action_error {
+  margin: 0 0 var(--space-4);
+  font-size: 0.875rem;
 }
 
 .indicator {
@@ -139,7 +190,7 @@
   font-weight: 600;
 }
 
-.content p {
+.message {
   margin: 0;
   color: var(--text-secondary);
   font-size: 0.875rem;
@@ -214,6 +265,10 @@
     flex-direction: column;
   }
 
+  .header_actions {
+    align-items: flex-start;
+  }
+
   .pagination {
     gap: var(--space-2);
   }
@@ -224,7 +279,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item {
+  .item_main {
     transition: none;
   }
 }

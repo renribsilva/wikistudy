@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useNotifications } from "@/providers/notification-provider";
+
 import styles from "./notifications.module.css";
 
 interface Notification {
@@ -24,21 +26,31 @@ interface Pagination {
 
 interface HistoryResponse {
   notifications: Notification[];
+  unreadCount: number;
   pagination: Pagination;
 }
 
 export default function NotificationsPage() {
   const router = useRouter();
+  const { refreshNotifications } = useNotifications();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isPending, setIsPending] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadNotifications = useCallback(
-    async (signal?: AbortSignal) => {
-      setIsLoading(true);
+    async ({
+      signal,
+      silent = false,
+    }: { signal?: AbortSignal; silent?: boolean } = {}) => {
+      // Recargas após uma ação são silenciosas, para a lista não piscar.
+      if (!silent) setIsLoading(true);
       setError(false);
 
       try {
@@ -56,7 +68,16 @@ export default function NotificationsPage() {
 
         const data: HistoryResponse = await response.json();
 
+        // A página atual pode deixar de existir após uma exclusão.
+        const lastPage = Math.max(data.pagination.totalPages, 1);
+
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+
         setNotifications(data.notifications);
+        setUnreadCount(data.unreadCount);
         setPagination(data.pagination);
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
@@ -76,25 +97,55 @@ export default function NotificationsPage() {
   useEffect(() => {
     const controller = new AbortController();
 
-    loadNotifications(controller.signal);
+    loadNotifications({ signal: controller.signal });
 
     return () => controller.abort();
   }, [loadNotifications]);
 
+  async function runAction(url: string, init: RequestInit) {
+    setIsPending(true);
+    setActionError(null);
+    setConfirmDeleteId(null);
+
+    try {
+      const response = await fetch(url, init);
+
+      if (!response.ok) {
+        throw new Error("Falha na ação");
+      }
+
+      // Atualiza o histórico e o contador do sino.
+      await Promise.all([
+        loadNotifications({ silent: true }),
+        refreshNotifications().catch(() => {}),
+      ]);
+    } catch {
+      setActionError("Não foi possível concluir a ação. Tente novamente.");
+    } finally {
+      setIsPending(false);
+    }
+  }
+
+  function setRead(id: string, read: boolean) {
+    return runAction(`/api/notifications/${id}/read`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ read }),
+    });
+  }
+
+  function markAllAsRead() {
+    return runAction("/api/notifications/read-all", { method: "PATCH" });
+  }
+
+  function deleteNotification(id: string) {
+    return runAction(`/api/notifications/${id}`, { method: "DELETE" });
+  }
+
   async function handleNotificationClick(notification: Notification) {
     if (notification.readAt === null) {
-      try {
-        const response = await fetch(
-          `/api/notifications/${notification.id}/read`,
-          { method: "PATCH" },
-        );
-
-        if (response.ok) {
-          await loadNotifications();
-        }
-      } catch {
-        // A navegação não deve depender da atualização da notificação.
-      }
+      // A navegação não depende do resultado: runAction trata os erros.
+      await setRead(notification.id, true);
     }
 
     if (notification.href) {
@@ -107,6 +158,61 @@ export default function NotificationsPage() {
       dateStyle: "short",
       timeStyle: "short",
     });
+  }
+
+  function renderItem(notification: Notification) {
+    const isUnread = notification.readAt === null;
+    const isConfirming = confirmDeleteId === notification.id;
+
+    return (
+      <div
+        key={notification.id}
+        className={`${styles.item} ${isUnread ? styles.item_unread : ""}`}
+      >
+        <button
+          type="button"
+          className={styles.item_main}
+          disabled={isPending}
+          onClick={() => handleNotificationClick(notification)}
+        >
+          <span className={styles.indicator} />
+
+          <span className={styles.content}>
+            <strong>{notification.title}</strong>
+            <span className={styles.message}>{notification.message}</span>
+
+            <time dateTime={notification.createdAt}>
+              {formatDate(notification.createdAt)}
+            </time>
+          </span>
+        </button>
+
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.action_button}
+            disabled={isPending}
+            onClick={() => setRead(notification.id, isUnread)}
+          >
+            {isUnread ? "Marcar como lida" : "Marcar como não lida"}
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.action_button} ${styles.delete_button}`}
+            disabled={isPending}
+            onClick={() =>
+              isConfirming
+                ? deleteNotification(notification.id)
+                : setConfirmDeleteId(notification.id)
+            }
+            onBlur={() => setConfirmDeleteId(null)}
+          >
+            {isConfirming ? "Confirmar exclusão" : "Excluir"}
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const unreadNotifications = notifications.filter(
@@ -125,10 +231,31 @@ export default function NotificationsPage() {
           <p>Consulte suas notificações recentes e anteriores.</p>
         </div>
 
-        {pagination && (
-          <span className={styles.total}>{pagination.total} notificações</span>
-        )}
+        <div className={styles.header_actions}>
+          {pagination && (
+            <span className={styles.total}>
+              {pagination.total} notificações
+            </span>
+          )}
+
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              className={styles.action_button}
+              disabled={isPending}
+              onClick={markAllAsRead}
+            >
+              Marcar todas como lidas
+            </button>
+          )}
+        </div>
       </header>
+
+      {actionError && (
+        <p role="alert" className={styles.action_error}>
+          {actionError}
+        </p>
+      )}
 
       {isLoading ? (
         <p className={styles.feedback}>Carregando notificações...</p>
@@ -159,25 +286,7 @@ export default function NotificationsPage() {
               </header>
 
               <div className={styles.list}>
-                {unreadNotifications.map((notification) => (
-                  <button
-                    key={notification.id}
-                    type="button"
-                    className={`${styles.item} ${styles.item_unread}`}
-                    onClick={() => handleNotificationClick(notification)}
-                  >
-                    <span className={styles.indicator} />
-
-                    <div className={styles.content}>
-                      <strong>{notification.title}</strong>
-                      <p>{notification.message}</p>
-
-                      <time dateTime={notification.createdAt}>
-                        {formatDate(notification.createdAt)}
-                      </time>
-                    </div>
-                  </button>
-                ))}
+                {unreadNotifications.map(renderItem)}
               </div>
             </section>
           )}
@@ -190,25 +299,7 @@ export default function NotificationsPage() {
               </header>
 
               <div className={styles.list}>
-                {readNotifications.map((notification) => (
-                  <button
-                    key={notification.id}
-                    type="button"
-                    className={styles.item}
-                    onClick={() => handleNotificationClick(notification)}
-                  >
-                    <span className={styles.indicator} />
-
-                    <div className={styles.content}>
-                      <strong>{notification.title}</strong>
-                      <p>{notification.message}</p>
-
-                      <time dateTime={notification.createdAt}>
-                        {formatDate(notification.createdAt)}
-                      </time>
-                    </div>
-                  </button>
-                ))}
+                {readNotifications.map(renderItem)}
               </div>
             </section>
           )}
@@ -220,7 +311,7 @@ export default function NotificationsPage() {
             >
               <button
                 type="button"
-                disabled={page <= 1}
+                disabled={isPending || page <= 1}
                 onClick={() => setPage((current) => current - 1)}
               >
                 Anterior
@@ -232,7 +323,7 @@ export default function NotificationsPage() {
 
               <button
                 type="button"
-                disabled={page >= pagination.totalPages}
+                disabled={isPending || page >= pagination.totalPages}
                 onClick={() => setPage((current) => current + 1)}
               >
                 Próxima

@@ -10,6 +10,7 @@ import { useNotifications } from "@/providers/notification-provider";
 import styles from "./buttons.module.css";
 
 const DROPDOWN_LIMIT = 5;
+const BADGE_LIMIT = 20;
 
 export default function NotificationButton() {
   const router = useRouter();
@@ -19,6 +20,9 @@ export default function NotificationButton() {
 
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const unreadLabel =
+    unreadCount > BADGE_LIMIT ? `${BADGE_LIMIT}+` : String(unreadCount);
 
   const unreadNotifications = notifications
     .filter((notification) => notification.readAt === null)
@@ -64,7 +68,11 @@ export default function NotificationButton() {
     try {
       const response = await fetch(
         `/api/notifications/${notification.id}/read`,
-        { method: "PATCH" },
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ read: true }),
+        },
       );
 
       if (response.ok) {
@@ -93,7 +101,7 @@ export default function NotificationButton() {
         className={styles.notification_button}
         aria-label={
           unreadCount > 0
-            ? `Notificações: ${unreadCount} não lidas`
+            ? `Notificações: ${unreadLabel} não lidas`
             : "Notificações"
         }
         aria-expanded={isOpen}
@@ -103,9 +111,7 @@ export default function NotificationButton() {
         <Notification width="24px" height="24px" />
 
         {unreadCount > 0 && (
-          <span className={styles.notification_badge}>
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </span>
+          <span className={styles.notification_badge}>{unreadLabel}</span>
         )}
       </button>
 
@@ -126,7 +132,7 @@ export default function NotificationButton() {
             <header className={styles.notification_header}>
               <h2>Notificações</h2>
 
-              {unreadCount > 0 && <span>{unreadCount} não lidas</span>}
+              {unreadCount > 0 && <span>{unreadLabel} não lidas</span>}
             </header>
 
             <div className={styles.notification_list}>

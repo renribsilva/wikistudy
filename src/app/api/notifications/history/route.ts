@@ -1,4 +1,4 @@
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 
 import { verifySession } from "@/app/lib/authorization/dal";
 import { db } from "@/app/lib/databases/wikistudy-database/db";
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
 
   const offset = (page - 1) * PAGE_SIZE;
 
-  const [items, [{ total }]] = await Promise.all([
+  const [items, [{ total }], [{ unreadCount }]] = await Promise.all([
     db
       .select({
         id: notifications.id,
@@ -41,6 +41,13 @@ export async function GET(request: Request) {
       .select({ total: count() })
       .from(notifications)
       .where(eq(notifications.userId, userId)),
+
+    db
+      .select({ unreadCount: count() })
+      .from(notifications)
+      .where(
+        and(eq(notifications.userId, userId), isNull(notifications.readAt)),
+      ),
   ]);
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
@@ -48,6 +55,7 @@ export async function GET(request: Request) {
   return Response.json(
     {
       notifications: items,
+      unreadCount,
       pagination: {
         page,
         pageSize: PAGE_SIZE,
