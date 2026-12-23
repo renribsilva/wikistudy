@@ -26,17 +26,22 @@ export default function ProfileButton({
       aria-expanded={isOpen}
       aria-label="Abrir menu do perfil"
       onClick={onClick}
-      className={styles.settings_face}
+      className={styles.settings_profile_button}
     >
-      <div className={styles.settings_face_avatar}>
-        <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
-      </div>
-
-      {showUsername && (
-        <div className={styles.settings_username} title={userName ?? undefined}>
-          {userName}
+      <div className={styles.setting_profile_button_container}>
+        <div className={styles.settings_profile_button_avatar}>
+          <AvatarFace faceId={isAuthenticated ? avatarFace : undefined} />
         </div>
-      )}
+
+        {showUsername && (
+          <div
+            className={styles.settings_profile_button_username}
+            title={userName ?? undefined}
+          >
+            {userName}
+          </div>
+        )}
+      </div>
     </button>
   );
 }

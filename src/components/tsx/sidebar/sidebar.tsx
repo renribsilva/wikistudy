@@ -135,7 +135,6 @@ function AppSidebar() {
                 isProfileOpen ? reset() : push({ name: "profile" })
               }
             />
-
             <NotificationButton />
           </div>
         ) : (

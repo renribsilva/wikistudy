@@ -178,6 +178,7 @@ button.panel_header:hover {
   cursor: pointer;
   box-sizing: border-box;
   border: none;
+  font: inherit;
 }
 
 .settings_list_button_start {
