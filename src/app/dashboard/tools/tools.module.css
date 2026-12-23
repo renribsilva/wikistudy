@@ -1,5 +1,6 @@
 .tools_page_container {
   width: 100%;
+  max-width: 900px;
 }
 
 .tools_page_grid {

@@ -14,7 +14,6 @@
 }
 
 .page_header h1 {
-  margin: 0;
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
   line-height: 1.2;
   font-weight: 700;
