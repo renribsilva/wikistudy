@@ -343,7 +343,14 @@
   text-align: left;
   vertical-align: top;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+}
+
+.wiktionary_content th,
+.wiktionary_content td {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .wiktionary_content table a,
