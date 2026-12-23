@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useNotifications } from "@/providers/notification-provider";
@@ -32,7 +32,17 @@ interface HistoryResponse {
 
 export default function NotificationsPage() {
   const router = useRouter();
-  const { refreshNotifications } = useNotifications();
+  const {
+    notifications: latestNotifications,
+    isLoading: isLoadingLatest,
+    refreshNotifications,
+  } = useNotifications();
+
+  // Muda quando o provider recebe uma notificação nova em tempo real.
+  const latestId = isLoadingLatest
+    ? undefined
+    : (latestNotifications[0]?.id ?? null);
+  const previousLatestIdRef = useRef(latestId);
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
@@ -84,7 +94,8 @@ export default function NotificationsPage() {
           return;
         }
 
-        setError(true);
+        // Uma falha em segundo plano mantém a lista atual na tela.
+        if (!silent) setError(true);
       } finally {
         if (!signal?.aborted) {
           setIsLoading(false);
@@ -101,6 +112,16 @@ export default function NotificationsPage() {
 
     return () => controller.abort();
   }, [loadNotifications]);
+
+  useEffect(() => {
+    const previous = previousLatestIdRef.current;
+    previousLatestIdRef.current = latestId;
+
+    // Ignora a primeira carga do provider.
+    if (previous === undefined || previous === latestId) return;
+
+    loadNotifications({ silent: true });
+  }, [latestId, loadNotifications]);
 
   async function runAction(url: string, init: RequestInit) {
     setIsPending(true);
@@ -282,7 +303,6 @@ export default function NotificationsPage() {
             <section className={styles.section}>
               <header className={styles.section_header}>
                 <h2>Não lidas</h2>
-                <span>{unreadNotifications.length}</span>
               </header>
 
               <div className={styles.list}>
@@ -295,7 +315,6 @@ export default function NotificationsPage() {
             <section className={styles.section}>
               <header className={styles.section_header}>
                 <h2>Lidas</h2>
-                <span>{readNotifications.length}</span>
               </header>
 
               <div className={styles.list}>
