@@ -140,6 +140,7 @@
 
 .sidebar_footer_auth_content {
   /* background-color: green; */
+  padding-inline: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,6 +148,7 @@
   width: 100%;
   height: 100%;
   gap: 5px;
+  box-sizing: border-box;
 }
 
 /* Altura fixa quando não autenticado (texto + botão Entrar) */
