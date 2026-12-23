@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import type { VerbeteCompleto } from "@/app/lib/wiktionary/types";
 import styles from "./wiktionary.module.css";
+import Hide from "@/components/svg/gules/hide";
 
 type WiktionaryResultProps = {
   result: VerbeteCompleto;
@@ -87,7 +88,7 @@ export default function WiktionaryResult({
                       void onHideSectionAction(secao.titulo);
                     }}
                   >
-                    <span aria-hidden="true">🗑</span>
+                    <Hide />
                   </button>
                 )}
               </div>

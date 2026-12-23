@@ -11,6 +11,7 @@ import AppHeader from "@/components/tsx/layout/header/header";
 import { SidebarMain } from "@/components/tsx/sidebar/layout/sidebar-main";
 import { DashboardFooter } from "@/components/tsx/layout/footer/dashboard-footer";
 import { SidebarWrapper } from "@/components/tsx/sidebar/layout/sidebar-wrapper";
+import { NotificationProvider } from "@/providers/notification-provider";
 
 export default async function DashboardLayout({
   children,
@@ -23,19 +24,21 @@ export default async function DashboardLayout({
   return (
     <UserProvider user={user}>
       <PreferencesProvider preferences={preferences}>
-        <div className={styles.layout_container}>
-          <MobileSidebarBackdrop />
-          <SidebarWrapper>
-            <AppSidebar />
-          </SidebarWrapper>
-          <header className={styles.layout_header}>
-            <AppHeader />
-          </header>
-          <SidebarMain>
-            <div className={styles.layout_main}>{children}</div>
-          </SidebarMain>
-          <DashboardFooter />
-        </div>
+        <NotificationProvider>
+          <div className={styles.layout_container}>
+            <MobileSidebarBackdrop />
+            <SidebarWrapper>
+              <AppSidebar />
+            </SidebarWrapper>
+            <header className={styles.layout_header}>
+              <AppHeader />
+            </header>
+            <SidebarMain>
+              <div className={styles.layout_main}>{children}</div>
+            </SidebarMain>
+            <DashboardFooter />
+          </div>
+        </NotificationProvider>
       </PreferencesProvider>
     </UserProvider>
   );

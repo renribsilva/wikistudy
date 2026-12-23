@@ -20,7 +20,7 @@ export async function GET() {
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuer("wikistudy")
-    .setAudience("notificationservice")
+    .setAudience("realtimeservice")
     .setIssuedAt()
     .setExpirationTime("5m")
     .sign(new TextEncoder().encode(secret));

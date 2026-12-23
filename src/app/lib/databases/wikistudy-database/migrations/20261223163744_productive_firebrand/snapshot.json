@@ -1,0 +1,65 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "74e2f489-56ca-4464-87b9-6a43bf731b79",
+  "prevIds": [
+    "17efe380-e282-4efa-8306-b3dfc1df6ed4"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notifications",
+        "read_at"
+      ],
+      "writes": [
+        "s|colprop|public.notifications.read_at.type",
+        "s|colprop|public.notifications.read_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.read_at"
+      ],
+      "sqlHash": "c18d235cd380030a"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notifications",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.notifications.created_at.type",
+        "s|colprop|public.notifications.created_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.created_at"
+      ],
+      "sqlHash": "019b09435525091a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"notifications\",\"read_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"notifications\",\"created_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    }
+  ]
+}

@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
     await createNotificationForUsers({
       userIds: admins.map((admin) => admin.id),
       type: "gules_review",
-      title: "Nova revisão solicitada",
+      title: "Gules: Nova revisão solicitada",
       message: `Foi solicitada uma revisão para o verbo "${verb}".`,
     });
 

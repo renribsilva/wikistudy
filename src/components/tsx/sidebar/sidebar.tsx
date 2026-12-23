@@ -13,6 +13,7 @@ import Theme from "../buttons/theme-button";
 import PrimaryAuthLink from "../links/primary/primary-link";
 import ProfileButton from "../buttons/profile-button";
 import SidebarPanelOutlet from "./panels/panel-outlet";
+import NotificationButton from "../buttons/notification-button";
 
 function AppSidebar() {
   const {
@@ -124,7 +125,7 @@ function AppSidebar() {
         }`}
       >
         {isAuthenticated ? (
-          <>
+          <div className={styles.sidebar_footer_auth_content}>
             <ProfileButton
               isAuthenticated={isAuthenticated}
               userName={user?.name ?? null}
@@ -134,7 +135,9 @@ function AppSidebar() {
                 isProfileOpen ? reset() : push({ name: "profile" })
               }
             />
-          </>
+
+            <NotificationButton />
+          </div>
         ) : (
           <>
             <div className={styles.sidebar_guest_box}>

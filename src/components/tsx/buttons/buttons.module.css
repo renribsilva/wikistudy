@@ -378,3 +378,233 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/************************************************/
+/***************NOTIFICATION BUTTON**************/
+/************************************************/
+
+.notification_root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification_button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.notification_button:hover,
+.notification_button[aria-expanded="true"] {
+  color: var(--text-primary);
+  background-color: var(--background-hover);
+}
+
+.notification_badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid var(--background-sidebar);
+  border-radius: 20px;
+  background: var(--color-danger, #dc3545);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notification_dropdown {
+  position: absolute;
+  z-index: 100;
+  right: auto;
+  left: 60px;
+  bottom: calc(100% + 12px);
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-width: 340px;
+  max-height: min(480px, calc(100vh - 100px));
+  overflow: hidden;
+  border: 1px solid var(--border-button);
+  border-radius: 12px;
+  background: var(--background-primary);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 16%);
+}
+
+.notification_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-button);
+}
+
+.notification_header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.notification_header > span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.notification_list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.notification_item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-button);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.notification_item:last-child {
+  border-bottom: none;
+}
+
+.notification_item:hover {
+  background-color: var(--background-hover);
+}
+
+.notification_item_unread {
+  background-color: var(--background-secondary);
+}
+
+.notification_indicator {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.notification_unread {
+  background: var(--accent-color, #4776e6);
+}
+
+.notification_content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.notification_content strong {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.notification_content p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.notification_content time {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.notification_feedback {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.notification_feedback button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-button);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.notification_backdrop {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .notification_backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: rgb(0 0 0 / 35%);
+  }
+
+  .notification_dropdown {
+    position: fixed;
+    z-index: 100;
+    left: 12px;
+    right: 12px;
+    bottom: 60px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+.notification_item {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.notification_footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.notification_footer a {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}

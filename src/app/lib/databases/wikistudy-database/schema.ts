@@ -434,10 +434,14 @@ export const notifications = pgTable(
     href: text("href"),
 
     /** Data e hora da leitura; null enquanto não lida. */
-    readAt: timestamp("read_at"),
+    readAt: timestamp("read_at", { withTimezone: true }),
 
     /** Data e hora da criação da notificação. */
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
     index("notifications_user_created_at_idx").on(
