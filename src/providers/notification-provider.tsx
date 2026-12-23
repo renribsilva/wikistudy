@@ -82,8 +82,6 @@ export function NotificationProvider({
     let active = true;
 
     function handleRealtimeEvent(event: Event) {
-      console.log("[Realtime] Event received:", (event as MessageEvent).data);
-
       try {
         const payload = JSON.parse((event as MessageEvent).data) as {
           event: string;

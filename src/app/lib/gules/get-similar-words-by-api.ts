@@ -4,7 +4,6 @@ export const getSimilarWordsByAPI = async (verb: string) => {
   try {
     const response = await fetch(`/api/similarWords?verb=${verb}`);
     const res = await response.json();
-    // console.log("getSimilarWords response no cliente:", res)
 
     if (response.ok) {
       return res;

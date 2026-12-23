@@ -38,7 +38,5 @@ export async function publishNotificationEvent(
     delivered: number;
   };
 
-  console.log("[Realtime] Event published:", result);
-
   return result;
 }
