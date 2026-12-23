@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   check,
+  index,
   integer,
   pgTable,
   smallint,
@@ -393,5 +394,56 @@ export const gulesPreferences = pgTable(
       "gules_preferences_pronoun_check",
       sql`${table.pronoun} IN ('ela', 'elu', 'ele')`,
     ),
+  ],
+);
+
+/**
+ * Tabela `notifications` no PostgreSQL.
+ *
+ * Armazena notificações individuais destinadas aos usuários da aplicação.
+ *
+ * @remarks
+ * - Cada registro pertence a um único usuário.
+ * - Notificações destinadas a grupos geram um registro para cada destinatário.
+ * - `readAt` indica se e quando a notificação foi lida.
+ * - `href` permite direcionar o usuário para uma página relacionada.
+ */
+export const notifications = pgTable(
+  "notifications",
+  {
+    /** Identificador único da notificação, gerado pelo Postgres via UUIDv7. */
+    id: uuid("id")
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+
+    /** Usuário destinatário da notificação; remove em cascata. */
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    /** Categoria ou origem do evento que gerou a notificação. */
+    type: text("type").notNull(),
+
+    /** Título exibido na central de notificações. */
+    title: text("title").notNull(),
+
+    /** Conteúdo da notificação. */
+    message: text("message").notNull(),
+
+    /** Caminho interno para a página relacionada, quando aplicável. */
+    href: text("href"),
+
+    /** Data e hora da leitura; null enquanto não lida. */
+    readAt: timestamp("read_at"),
+
+    /** Data e hora da criação da notificação. */
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("notifications_user_created_at_idx").on(
+      table.userId,
+      table.createdAt,
+    ),
+    index("notifications_user_read_at_idx").on(table.userId, table.readAt),
   ],
 );
