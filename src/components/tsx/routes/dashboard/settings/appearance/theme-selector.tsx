@@ -16,6 +16,7 @@ import PrimaryButton from "../../../../buttons/primary/primary-button";
 import ButtonSpinner from "../../../../snacks/button-spiner";
 import { StatusBadge } from "../../../../snacks/status-badge";
 import ThemeSelectorDefault from "./theme-selector-default";
+import { useSelectDefaultTheme } from "@/providers/use-select-default-theme";
 
 interface SaveThemeResult {
   ok: boolean;
@@ -33,8 +34,6 @@ interface ThemeColor {
   variable: string;
   value: string;
 }
-
-type AppliedTheme = OptionalTheme | "system" | "light" | "dark" | null;
 
 export function ThemeSelectorCard({
   initialTheme,
@@ -85,14 +84,15 @@ export function ThemeSelectorCard({
     };
   }, []);
 
-  function applyTheme(themeValue: AppliedTheme) {
-    OPTIONAL_THEMES.forEach((themeName) => {
-      document.documentElement.classList.remove(themeName);
-    });
+  const selectDefaultTheme = useSelectDefaultTheme();
 
-    document.documentElement.removeAttribute("data-theme");
+  async function handleDefaultSelect(value: "system" | "light" | "dark") {
+    setMessage(null);
+    setError(null);
 
-    setTheme(themeValue ?? "system");
+    if (!(await selectDefaultTheme(value))) {
+      setError("Falha ao salvar o tema.");
+    }
   }
 
   async function handleToggle(item: OptionalTheme) {
@@ -109,14 +109,13 @@ export function ThemeSelectorCard({
       const res = await onSave(targetTheme);
 
       if (!res.ok) {
-        applyTheme(currentTheme as AppliedTheme);
         setError(res.error ?? "Não foi possível atualizar o tema.");
         return;
       }
 
       const finalTheme = res.theme !== undefined ? res.theme : targetTheme;
 
-      applyTheme(finalTheme);
+      setTheme(finalTheme ?? "system");
 
       setMessage(
         finalTheme
@@ -124,7 +123,6 @@ export function ThemeSelectorCard({
           : "Tema do sistema aplicado.",
       );
     } catch {
-      applyTheme(currentTheme as AppliedTheme);
       setError("Falha ao atualizar o tema.");
     } finally {
       setSavingTheme(null);
@@ -133,7 +131,10 @@ export function ThemeSelectorCard({
 
   return (
     <>
-      <ThemeSelectorDefault />
+      <ThemeSelectorDefault
+        disabled={Boolean(savingTheme)}
+        onSelect={handleDefaultSelect}
+      />
 
       <section className={styles.theme_selector_section}>
         <div className={styles.theme_selector_section_heading}>

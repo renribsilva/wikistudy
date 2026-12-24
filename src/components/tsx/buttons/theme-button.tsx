@@ -7,6 +7,7 @@ import System from "@/components/svg/theme/system";
 import Light from "@/components/svg/theme/light";
 import Dark from "@/components/svg/theme/dark";
 import { useSyncExternalStore } from "react";
+import { useSelectDefaultTheme } from "@/providers/use-select-default-theme";
 
 interface ThemeProps {
   width?: string;
@@ -19,7 +20,8 @@ function Theme({
   height = "20px",
   compact = false,
 }: ThemeProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
+  const selectTheme = useSelectDefaultTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -45,7 +47,7 @@ function Theme({
     >
       <button
         type="button"
-        onClick={() => setTheme("system")}
+        onClick={() => selectTheme("system")}
         aria-label="Ativar tema do sistema"
         aria-pressed={currentTheme === "system"}
         className={clsx(
@@ -63,7 +65,7 @@ function Theme({
 
       <button
         type="button"
-        onClick={() => setTheme("light")}
+        onClick={() => selectTheme("light")}
         aria-label="Ativar tema claro"
         aria-pressed={currentTheme === "light"}
         className={clsx(
@@ -81,7 +83,7 @@ function Theme({
 
       <button
         type="button"
-        onClick={() => setTheme("dark")}
+        onClick={() => selectTheme("dark")}
         aria-label="Ativar tema escuro"
         aria-pressed={currentTheme === "dark"}
         className={clsx(

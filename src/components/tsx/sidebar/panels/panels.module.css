@@ -164,7 +164,9 @@ button.panel_header:hover {
 }
 
 /* Hover do botão Sair: três itens de navegação */
-.settings_list_items:has(> .settings_logout_form:hover) {
+.settings_list_items:has(
+  > .settings_logout_form > .settings_list_button:hover
+) {
   --indicator-y: 105px;
   --indicator-opacity: 1;
 }

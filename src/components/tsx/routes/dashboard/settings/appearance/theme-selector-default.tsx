@@ -31,8 +31,16 @@ const DEFAULT_THEMES = [
   },
 ] as const;
 
-function ThemeSelectorDefault() {
-  const { theme, setTheme } = useTheme();
+interface ThemeSelectorDefaultProps {
+  disabled: boolean;
+  onSelect: (theme: (typeof DEFAULT_THEMES)[number]["value"]) => void;
+}
+
+function ThemeSelectorDefault({
+  disabled,
+  onSelect,
+}: ThemeSelectorDefaultProps) {
+  const { theme } = useTheme();
 
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -71,7 +79,8 @@ function ThemeSelectorDefault() {
                 styles.theme_default_card,
                 isActive && styles.theme_default_card_active,
               )}
-              onClick={() => setTheme(value)}
+              disabled={disabled}
+              onClick={() => onSelect(value)}
               aria-label={`Ativar tema ${label.toLowerCase()}`}
               aria-pressed={isActive}
             >
