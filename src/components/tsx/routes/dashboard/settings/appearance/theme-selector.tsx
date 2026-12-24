@@ -15,6 +15,7 @@ import {
 import PrimaryButton from "../../../../buttons/primary/primary-button";
 import ButtonSpinner from "../../../../snacks/button-spiner";
 import { StatusBadge } from "../../../../snacks/status-badge";
+import ThemeSelectorDefault from "./theme-selector-default";
 
 interface SaveThemeResult {
   ok: boolean;
@@ -33,15 +34,15 @@ interface ThemeColor {
   value: string;
 }
 
+type AppliedTheme = OptionalTheme | "system" | "light" | "dark" | null;
+
 export function ThemeSelectorCard({
   initialTheme,
   onSave,
 }: ThemeSelectorCardProps) {
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
 
-  const [confirmedTheme, setConfirmedTheme] = useState<OptionalTheme | null>(
-    initialTheme,
-  );
+  const currentTheme = theme ?? initialTheme ?? "system";
 
   const [savingTheme, setSavingTheme] = useState<OptionalTheme | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -51,17 +52,6 @@ export function ThemeSelectorCard({
     Partial<Record<OptionalTheme, ThemeColor[]>>
   >({});
 
-  const [previousInitialTheme, setPreviousInitialTheme] =
-    useState(initialTheme);
-
-  if (initialTheme !== previousInitialTheme) {
-    setPreviousInitialTheme(initialTheme);
-
-    if (!savingTheme) {
-      setConfirmedTheme(initialTheme);
-    }
-  }
-
   useEffect(() => {
     let active = true;
 
@@ -69,9 +59,9 @@ export function ThemeSelectorCard({
       const rootStyles = getComputedStyle(document.documentElement);
 
       const colorsByTheme = Object.fromEntries(
-        OPTIONAL_THEMES.map((theme) => [
-          theme,
-          THEME_CONFIG[theme].colors.map(
+        OPTIONAL_THEMES.map((themeName) => [
+          themeName,
+          THEME_CONFIG[themeName].colors.map(
             (color: ThemeConfig["colors"][number]) => ({
               ...color,
               value:
@@ -95,7 +85,7 @@ export function ThemeSelectorCard({
     };
   }, []);
 
-  function applyTheme(themeValue: OptionalTheme | null) {
+  function applyTheme(themeValue: AppliedTheme) {
     OPTIONAL_THEMES.forEach((themeName) => {
       document.documentElement.classList.remove(themeName);
     });
@@ -109,7 +99,7 @@ export function ThemeSelectorCard({
     if (savingTheme) return;
 
     const targetTheme: OptionalTheme | null =
-      confirmedTheme === item ? null : item;
+      currentTheme === item ? null : item;
 
     setSavingTheme(item);
     setMessage(null);
@@ -119,14 +109,13 @@ export function ThemeSelectorCard({
       const res = await onSave(targetTheme);
 
       if (!res.ok) {
-        applyTheme(confirmedTheme);
+        applyTheme(currentTheme as AppliedTheme);
         setError(res.error ?? "Não foi possível atualizar o tema.");
         return;
       }
 
       const finalTheme = res.theme !== undefined ? res.theme : targetTheme;
 
-      setConfirmedTheme(finalTheme);
       applyTheme(finalTheme);
 
       setMessage(
@@ -135,7 +124,7 @@ export function ThemeSelectorCard({
           : "Tema do sistema aplicado.",
       );
     } catch {
-      applyTheme(confirmedTheme);
+      applyTheme(currentTheme as AppliedTheme);
       setError("Falha ao atualizar o tema.");
     } finally {
       setSavingTheme(null);
@@ -143,141 +132,164 @@ export function ThemeSelectorCard({
   }
 
   return (
-    <article
-      className={styles.theme_selector_list}
-      role="group"
-      aria-label="Temas opcionais"
-    >
-      {OPTIONAL_THEMES.map((item) => {
-        const config = THEME_CONFIG[item];
+    <>
+      <ThemeSelectorDefault />
 
-        if (!config) return null;
+      <section className={styles.theme_selector_section}>
+        <div className={styles.theme_selector_section_heading}>
+          <h2 className={styles.theme_selector_section_title}>
+            Temas personalizados
+          </h2>
 
-        const isActive = confirmedTheme === item;
-        const isThisSaving = savingTheme === item;
+          <p className={styles.theme_selector_section_description}>
+            Explore outras paletas e identidades visuais para o WikiStudy.
+          </p>
+        </div>
 
-        const colors = computedByTheme[item];
+        <article
+          className={styles.theme_selector_list}
+          role="group"
+          aria-label="Temas personalizados"
+        >
+          {OPTIONAL_THEMES.map((item) => {
+            const config = THEME_CONFIG[item];
 
-        if (!colors) return null;
+            if (!config) return null;
 
-        return (
-          <div key={item} className={styles.theme_selector_item}>
-            <div className={styles.theme_selector_content}>
-              <div className={styles.theme_selector_info}>
-                <div className={styles.theme_selector_heading}>
-                  <h2 className={styles.theme_selector_title}>
-                    {config.label}
-                  </h2>
+            const isActive = currentTheme === item;
+            const isThisSaving = savingTheme === item;
 
-                  {isActive && <StatusBadge text="Em uso" color="green" />}
-                </div>
+            const colors = computedByTheme[item];
 
-                <p className={styles.theme_selector_subtitle}>
-                  {config.description}
-                </p>
+            if (!colors) return null;
 
-                <div className={styles.theme_selector_action}>
-                  <PrimaryButton
-                    type="button"
-                    disabled={Boolean(savingTheme)}
-                    aria-pressed={isActive}
-                    onClick={() => handleToggle(item)}
-                  >
-                    {isThisSaving ? (
-                      <>
-                        <ButtonSpinner />
-                        <span>Aplicando...</span>
-                      </>
-                    ) : (
-                      <span>
-                        {isActive ? "Desativar tema" : "Aplicar tema"}
-                      </span>
-                    )}
-                  </PrimaryButton>
-                </div>
-              </div>
+            return (
+              <div key={item} className={styles.theme_selector_item}>
+                <div className={styles.theme_selector_content}>
+                  <div className={styles.theme_selector_info}>
+                    <div className={styles.theme_selector_heading}>
+                      <h2 className={styles.theme_selector_title}>
+                        {config.label}
+                      </h2>
 
-              <div className={styles.theme_preview}>
-                <div
-                  className={styles.theme_preview_surface}
-                  style={{ backgroundColor: colors[0].value }}
-                >
-                  <div
-                    className={styles.theme_preview_window}
-                    style={{
-                      backgroundColor: colors[1].value,
-                      borderColor: colors[4].value,
-                    }}
-                  >
-                    <div className={styles.theme_preview_header}>
-                      <span
-                        className={styles.theme_preview_dot}
-                        style={{ backgroundColor: colors[5].value }}
-                      />
-
-                      <span
-                        className={styles.theme_preview_line}
-                        style={{ backgroundColor: colors[4].value }}
-                      />
+                      {isActive && <StatusBadge text="Em uso" color="green" />}
                     </div>
 
-                    <div className={styles.theme_preview_content}>
-                      <span
-                        className={styles.theme_preview_title}
-                        style={{ color: colors[2].value }}
-                      >
-                        WikiStudy
-                      </span>
-                      <span
-                        className={styles.theme_preview_description}
-                        style={{ color: colors[3].value }}
-                      >
-                        Conhecimento em construção.
-                      </span>
+                    <p className={styles.theme_selector_subtitle}>
+                      {config.description}
+                    </p>
 
-                      <span
-                        className={styles.theme_preview_link}
-                        style={{ color: colors[6].value }}
+                    <div className={styles.theme_selector_action}>
+                      <PrimaryButton
+                        type="button"
+                        disabled={Boolean(savingTheme)}
+                        aria-pressed={isActive}
+                        onClick={() => handleToggle(item)}
                       >
-                        Explorar conteúdo
-                      </span>
+                        {isThisSaving ? (
+                          <>
+                            <ButtonSpinner />
+                            <span>Aplicando...</span>
+                          </>
+                        ) : (
+                          <span>
+                            {isActive ? "Desativar tema" : "Aplicar tema"}
+                          </span>
+                        )}
+                      </PrimaryButton>
+                    </div>
+                  </div>
 
-                      <div className={styles.theme_preview_semantic}>
-                        <span style={{ backgroundColor: colors[7].value }} />
-                        <span style={{ backgroundColor: colors[8].value }} />
-                        <span style={{ backgroundColor: colors[9].value }} />
+                  <div className={styles.theme_preview}>
+                    <div
+                      className={styles.theme_preview_surface}
+                      style={{ backgroundColor: colors[0].value }}
+                    >
+                      <div
+                        className={styles.theme_preview_window}
+                        style={{
+                          backgroundColor: colors[1].value,
+                          borderColor: colors[4].value,
+                        }}
+                      >
+                        <div className={styles.theme_preview_header}>
+                          <span
+                            className={styles.theme_preview_dot}
+                            style={{ backgroundColor: colors[5].value }}
+                          />
+
+                          <span
+                            className={styles.theme_preview_line}
+                            style={{ backgroundColor: colors[4].value }}
+                          />
+                        </div>
+
+                        <div className={styles.theme_preview_content}>
+                          <span
+                            className={styles.theme_preview_title}
+                            style={{ color: colors[2].value }}
+                          >
+                            WikiStudy
+                          </span>
+
+                          <span
+                            className={styles.theme_preview_description}
+                            style={{ color: colors[3].value }}
+                          >
+                            Conhecimento em construção.
+                          </span>
+
+                          <span
+                            className={styles.theme_preview_link}
+                            style={{ color: colors[6].value }}
+                          >
+                            Explorar conteúdo
+                          </span>
+
+                          <div className={styles.theme_preview_semantic}>
+                            <span
+                              style={{ backgroundColor: colors[7].value }}
+                            />
+                            <span
+                              style={{ backgroundColor: colors[8].value }}
+                            />
+                            <span
+                              style={{ backgroundColor: colors[9].value }}
+                            />
+                          </div>
+                        </div>
                       </div>
+                    </div>
+
+                    <div className={styles.theme_preview_caption}>
+                      <span>PALETA DO TEMA</span>
+                      <span>10 CORES</span>
                     </div>
                   </div>
                 </div>
-
-                <div className={styles.theme_preview_caption}>
-                  <span>PALETA DO TEMA</span>
-                  <span>10 CORES</span>
-                </div>
               </div>
-            </div>
-          </div>
-        );
-      })}
+            );
+          })}
 
-      {savingTheme && (
-        <p className={styles.theme_selector_status} role="status">
-          Aplicando tema...
-        </p>
-      )}
+          {savingTheme && (
+            <p className={styles.theme_selector_status} role="status">
+              Aplicando tema...
+            </p>
+          )}
 
-      {!savingTheme && message && (
-        <p className={styles.theme_selector_status} role="status">
-          {message}
-        </p>
-      )}
+          {!savingTheme && message && (
+            <p className={styles.theme_selector_status} role="status">
+              {message}
+            </p>
+          )}
 
-      {!savingTheme && error && (
-        <p className={styles.theme_selector_error} role="alert">
-          {error}
-        </p>
-      )}
-    </article>
+          {!savingTheme && error && (
+            <p className={styles.theme_selector_error} role="alert">
+              {error}
+            </p>
+          )}
+        </article>
+      </section>
+    </>
   );
 }

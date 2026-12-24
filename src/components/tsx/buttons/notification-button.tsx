@@ -83,6 +83,7 @@ export default function NotificationButton() {
     }
 
     if (notification.href) {
+      setIsOpen(false);
       router.push(notification.href);
     }
   }

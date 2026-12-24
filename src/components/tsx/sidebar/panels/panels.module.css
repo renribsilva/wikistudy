@@ -52,6 +52,7 @@ button.panel_header:hover {
   text-overflow: ellipsis;
   padding-bottom: 0.075rem;
 }
+
 /***********************************************/
 /*******************PROFILE*********************/
 /***********************************************/
@@ -79,12 +80,10 @@ button.panel_header:hover {
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   border: 0;
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
-
   padding-block: 10px;
 }
 
@@ -114,7 +113,7 @@ button.panel_header:hover {
   pointer-events: none;
 }
 
-/* Estado ativo padrão (quando nenhum item está em hover) */
+/* Estado ativo padrão */
 .settings_list_items:has(> .settings_list_button[data-active="true"]) {
   --indicator-opacity: 1;
 }
@@ -143,7 +142,7 @@ button.panel_header:hover {
   --indicator-y: 105px;
 }
 
-/* Ao passar o mouse sobre qualquer item, a barrinha desliza até ele */
+/* Hover dos itens de navegação */
 .settings_list_items:has(> .settings_list_button:nth-child(1):hover) {
   --indicator-y: 0px;
   --indicator-opacity: 1;
@@ -161,6 +160,20 @@ button.panel_header:hover {
 
 .settings_list_items:has(> .settings_list_button:nth-child(4):hover) {
   --indicator-y: 105px;
+  --indicator-opacity: 1;
+}
+
+/* Hover do botão Sair: três itens de navegação */
+.settings_list_items:has(> .settings_logout_form:hover) {
+  --indicator-y: 105px;
+  --indicator-opacity: 1;
+}
+
+/* Hover do botão Sair: quatro itens de navegação */
+.settings_list_items:has(
+  > .settings_list_button:nth-child(4) ~ .settings_logout_form:hover
+) {
+  --indicator-y: 140px;
   --indicator-opacity: 1;
 }
 
@@ -208,6 +221,7 @@ button.panel_header:hover {
   justify-content: center;
   flex-shrink: 0;
   padding-right: 5px;
+  gap: 5px;
 }
 
 .settings_list_label {
@@ -224,18 +238,6 @@ button.panel_header:hover {
   margin: 4px 2px;
   border: 0;
   background-color: var(--border-button);
-}
-
-.settings_footer_group {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  width: 100%;
-  margin-top: auto;
-}
-
-.settings_footer_group .settings_list_button {
-  justify-content: space-between;
 }
 
 .settings_logout_form {

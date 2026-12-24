@@ -79,7 +79,11 @@ export function NotificationProvider({
     }
 
     let eventSource: EventSource | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let active = true;
+    let connecting = false;
+
+    const listenerController = new AbortController();
 
     function handleRealtimeEvent(event: Event) {
       try {
@@ -96,7 +100,24 @@ export function NotificationProvider({
       }
     }
 
+    function scheduleReconnect() {
+      if (!active || reconnectTimer !== null) {
+        return;
+      }
+
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connect();
+      }, 3000);
+    }
+
     async function connect() {
+      if (!active || connecting) {
+        return;
+      }
+
+      connecting = true;
+
       try {
         const response = await fetch("/api/notifications/event-token", {
           cache: "no-store",
@@ -124,11 +145,31 @@ export function NotificationProvider({
 
         url.searchParams.set("token", token);
 
-        eventSource = new EventSource(url.toString());
+        const source = new EventSource(url.toString());
 
-        eventSource.addEventListener("realtime", handleRealtimeEvent);
+        eventSource = source;
+
+        source.addEventListener("realtime", handleRealtimeEvent, {
+          signal: listenerController.signal,
+        });
+
+        source.onerror = () => {
+          if (eventSource !== source) {
+            return;
+          }
+
+          source.close();
+          eventSource = null;
+
+          scheduleReconnect();
+        };
       } catch (error) {
-        console.error("Notification connection failed:", error);
+        if (active) {
+          console.error("Notification connection failed:", error);
+          scheduleReconnect();
+        }
+      } finally {
+        connecting = false;
       }
     }
 
@@ -137,9 +178,16 @@ export function NotificationProvider({
     return () => {
       active = false;
 
+      if (reconnectTimer !== null) {
+        clearTimeout(reconnectTimer);
+      }
+
+      listenerController.abort();
+
       if (eventSource) {
-        eventSource.removeEventListener("realtime", handleRealtimeEvent);
+        eventSource.onerror = null;
         eventSource.close();
+        eventSource = null;
       }
     };
   }, [user?.id, refreshNotifications]);
