@@ -108,3 +108,15 @@ export const THEME_CONFIG = {
 export type OptionalTheme = keyof typeof THEME_CONFIG;
 
 export const OPTIONAL_THEMES = Object.keys(THEME_CONFIG) as OptionalTheme[];
+
+export const DEFAULT_THEME_VALUES = ["system", "light", "dark"] as const;
+
+export type DefaultTheme = (typeof DEFAULT_THEME_VALUES)[number];
+
+/** Qualquer tema que pode ser salvo nas preferências do usuário. */
+export type SavedTheme = DefaultTheme | OptionalTheme;
+
+export const SAVED_THEMES: readonly SavedTheme[] = [
+  ...DEFAULT_THEME_VALUES,
+  ...OPTIONAL_THEMES,
+];

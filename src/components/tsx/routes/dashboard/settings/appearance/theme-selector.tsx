@@ -8,6 +8,7 @@ import styles from "./appearance.module.css";
 import {
   OPTIONAL_THEMES,
   OptionalTheme,
+  SavedTheme,
   THEME_CONFIG,
   ThemeConfig,
 } from "@/app/lib/themes/themes-config";
@@ -21,12 +22,12 @@ import { useSelectDefaultTheme } from "@/providers/use-select-default-theme";
 interface SaveThemeResult {
   ok: boolean;
   error?: string;
-  theme?: OptionalTheme | null;
+  theme?: SavedTheme | null;
 }
 
 interface ThemeSelectorCardProps {
-  initialTheme: OptionalTheme | null;
-  onSave: (theme: OptionalTheme | null) => Promise<SaveThemeResult>;
+  initialTheme: SavedTheme | null;
+  onSave: (theme: SavedTheme) => Promise<SaveThemeResult>;
 }
 
 interface ThemeColor {
@@ -98,8 +99,7 @@ export function ThemeSelectorCard({
   async function handleToggle(item: OptionalTheme) {
     if (savingTheme) return;
 
-    const targetTheme: OptionalTheme | null =
-      currentTheme === item ? null : item;
+    const targetTheme: SavedTheme = currentTheme === item ? "system" : item;
 
     setSavingTheme(item);
     setMessage(null);
@@ -113,13 +113,15 @@ export function ThemeSelectorCard({
         return;
       }
 
-      const finalTheme = res.theme !== undefined ? res.theme : targetTheme;
+      const finalTheme = res.theme ?? targetTheme;
 
-      setTheme(finalTheme ?? "system");
+      setTheme(finalTheme);
+
+      const custom = OPTIONAL_THEMES.find((name) => name === finalTheme);
 
       setMessage(
-        finalTheme
-          ? `${THEME_CONFIG[finalTheme].label} ativado.`
+        custom
+          ? `${THEME_CONFIG[custom].label} ativado.`
           : "Tema do sistema aplicado.",
       );
     } catch {

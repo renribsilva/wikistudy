@@ -2,10 +2,10 @@
 
 import { createContext, use, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
-import { OptionalTheme } from "@/app/lib/themes/themes-config";
+import { SavedTheme } from "@/app/lib/themes/themes-config";
 
 export interface ContextPreferences {
-  theme?: OptionalTheme | null;
+  theme?: SavedTheme | null;
 }
 
 const PreferencesContext = createContext<{
@@ -25,13 +25,12 @@ export function PreferencesProvider({
   const initializedRef = useRef(false);
 
   useEffect(() => {
+    // Só na montagem: depois disso, vale a escolha feita na tela.
     if (initializedRef.current) return;
+    initializedRef.current = true;
 
     const serverTheme = preferences?.theme;
-    if (!serverTheme) return;
-
-    initializedRef.current = true;
-    if (theme !== serverTheme) {
+    if (serverTheme && theme !== serverTheme) {
       setTheme(serverTheme);
     }
   }, [preferences?.theme, theme, setTheme]);

@@ -10,7 +10,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { OptionalTheme } from "../../themes/themes-config";
+import { SavedTheme } from "../../themes/themes-config";
 
 /**
  * Lista de papéis de acesso permitidos para usuários na aplicação.
@@ -202,8 +202,8 @@ export const userPreferences = pgTable("user_preferences", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
 
-  /** Tema de interface escolhido pelo usuário; padrão `'tokyonight'`. */
-  theme: text("theme").$type<OptionalTheme | null>(),
+  /** Tema de interface escolhido pelo usuário; `null` se nunca escolhido. */
+  theme: text("theme").$type<SavedTheme | null>(),
 
   /** Data e hora da última atualização da preferência. */
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

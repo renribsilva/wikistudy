@@ -1,7 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { SidebarProvider } from "@/providers/sidebar-provider";
-import { ThemeProvider } from "@/providers/theme-provider";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -56,9 +55,7 @@ function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-br" suppressHydrationWarning>
       <body className={plusJakartaSans.className}>
-        <ThemeProvider>
-          <SidebarProvider>{children}</SidebarProvider>
-        </ThemeProvider>
+        <SidebarProvider>{children}</SidebarProvider>
       </body>
     </html>
   );

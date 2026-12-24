@@ -11,7 +11,7 @@ import {
 } from "@/app/lib/databases/wikistudy-database/schema";
 import { decrypt, SESSION_COOKIE_NAME } from "@/app/lib/session/session-cryto";
 import { decryptEmail } from "@/app/lib/auth/email-crypto";
-import { OPTIONAL_THEMES, OptionalTheme } from "../themes/themes-config";
+import { SAVED_THEMES, SavedTheme } from "../themes/themes-config";
 
 /**
  * Rota que apaga o cookie de uma sessão revogada e redireciona para
@@ -180,20 +180,11 @@ export const getUser = cache(async () => {
   return toUserView(state.user);
 });
 
-/**
- * Normaliza o tema opcional vindo do banco (`user_preferences.theme`).
- *
- * `light`, `dark` e `system` são tratados pelo `next-themes` no cliente
- * e não ficam salvos como tema opcional no banco. Se não houver tema
- * opcional válido (ou for `null`), retorna `null`.
- */
-function normalizeOptionalTheme(
+/** Valida o tema salvo no banco (`user_preferences.theme`). */
+function normalizeSavedTheme(
   value: string | null | undefined,
-): OptionalTheme | null {
-  if (value && (OPTIONAL_THEMES as readonly string[]).includes(value)) {
-    return value as OptionalTheme;
-  }
-  return null;
+): SavedTheme | null {
+  return SAVED_THEMES.find((theme) => theme === value) ?? null;
 }
 
 /**
@@ -223,7 +214,7 @@ export const getOptionalUserPreferences = cache(async () => {
       .limit(1);
 
     return {
-      theme: normalizeOptionalTheme(pref?.theme),
+      theme: normalizeSavedTheme(pref?.theme),
       updatedAt: pref?.updatedAt ?? null,
     };
   } catch (error) {

@@ -3,19 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/app/lib/databases/wikistudy-database/db";
 import { userPreferences } from "@/app/lib/databases/wikistudy-database/schema";
-import { getUser } from "../authorization/dal";
+import { getOptionalUser } from "../authorization/dal";
 import {
   checkRateLimit,
   formatRetryAfter,
 } from "@/app/lib/rate-limit/rate-limit";
-import { OPTIONAL_THEMES, OptionalTheme } from "../themes/themes-config";
+import { SAVED_THEMES, SavedTheme } from "../themes/themes-config";
 
-export async function updateUserTheme(nextTheme: OptionalTheme | null) {
-  if (nextTheme !== null && !OPTIONAL_THEMES.includes(nextTheme)) {
+export async function updateUserTheme(nextTheme: SavedTheme | null) {
+  if (nextTheme !== null && !SAVED_THEMES.includes(nextTheme)) {
     return { ok: false as const, error: "Tema inválido." };
   }
 
-  const currentUser = await getUser();
+  const currentUser = await getOptionalUser();
   if (!currentUser?.id) {
     return { ok: false as const, error: "Não autenticado." };
   }
@@ -35,7 +35,7 @@ export async function updateUserTheme(nextTheme: OptionalTheme | null) {
     };
   }
 
-  const normalizedTheme: OptionalTheme | null = nextTheme;
+  const normalizedTheme: SavedTheme | null = nextTheme;
 
   const [saved] = await db
     .insert(userPreferences)
