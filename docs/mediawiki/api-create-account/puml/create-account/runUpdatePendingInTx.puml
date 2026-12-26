@@ -1,0 +1,33 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — runUpdatePendingInTx()
+
+start
+
+:Receber tx (transação aberta), userId, lease
+e patch (status e/ou mwUsername);
+
+:Chamar [[assertLeaseTokenActiveInTx()]]
+com tx, userId e lease;
+
+:Atualizar mediawikiAccountPending (UPDATE ... RETURNING userId):
+- campos de patch (status e/ou mwUsername);
+- lastFencingToken = lease.fencingToken;
+- updatedAt = agora;
+Condição (WHERE):
+- userId igual ao informado;
+- lastFencingToken nulo
+ou <= lease.fencingToken;
+
+:updated = lista de linhas retornadas;
+
+:Retornar { ok: true, updated: updated.length > 0 };
+note right
+  updated = false significa que não havia
+  pendência para o usuário ou que outra
+  execução com token mais novo já a assumiu.
+  Nesse caso não é lançado erro.
+end note
+
+stop
+
+@enduml

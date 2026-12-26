@@ -1,0 +1,23 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — setPendingStatus()
+
+start
+
+:Receber userId, status (MediawikiCreationStatus), lease
+e executor (padrão: db; aceita também uma transação);
+
+:Chamar [[updatePendingAccountWithFence()]]
+com userId, lease, patch { status } e executor;
+
+:Retornar o UpdatePendingResult recebido;
+note right
+  Resultados possíveis:
+  - { ok: true, updated: true };
+  - { ok: true, updated: false };
+  - { ok: false, error }.
+  Um DistributedLockLostError é propagado.
+end note
+
+stop
+
+@enduml

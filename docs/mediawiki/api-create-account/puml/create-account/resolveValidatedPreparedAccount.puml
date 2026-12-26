@@ -1,0 +1,107 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — resolveValidatedPreparedAccount()
+
+start
+
+:Receber userId, lease e preparedAccount (opcional);
+
+:Executar lease.throwIfLostLocally();
+:Executar lease.assertActiveInDb();
+
+if (preparedAccount não foi informado?) then (Sim)
+  :prepared = [[preparePendingMediaWikiAccount()]](userId, lease);
+  :Executar lease.assertActiveInDb();
+  :Retornar prepared;
+  stop
+endif
+
+if (preparedAccount.ok == false?) then (Sim)
+  :Executar lease.assertActiveInDb();
+  :Retornar preparedAccount (a própria falha);
+  stop
+endif
+
+partition "try - Validar preparedAccount contra o banco" {
+
+  :pending = [[findPendingAccountByUserId()]](userId);
+  :Executar lease.assertActiveInDb();
+
+  if (pending não existe?) then (Sim)
+    :Registrar aviso no console
+    (preparedAccount sem registro persistido);
+    :prepared = [[preparePendingMediaWikiAccount()]](userId, lease);
+    :Executar lease.assertActiveInDb();
+    :Retornar prepared;
+    stop
+  endif
+
+  :pendingToken = [[toBigIntOrNull()]](pending.lastFencingToken);
+
+  if (pendingToken != null\ne pendingToken > lease.fencingToken?) then (Sim)
+    :Registrar aviso no console
+    (registro superado por fencing token maior);
+    :Executar lease.assertActiveInDb();
+    :Lançar DistributedLockLostError;
+    stop
+  endif
+
+  :persistedPassword = decryptMwPassword(
+  pending.mwPasswordEncrypted);
+  :Executar lease.assertActiveInDb();
+
+  :fenceUpdate = [[updatePendingAccountWithFence()]](
+  userId, lease, patch vazio {});
+
+  if (fenceUpdate.ok == false?) then (Sim)
+    :Lançar PendingStatusPersistenceError
+    "Falha ao atualizar fencing token da pendência";
+    stop
+  endif
+
+  if (fenceUpdate.updated == false?) then (Sim)
+    :Executar lease.assertActiveInDb();
+    :Lançar DistributedLockLostError;
+    stop
+  endif
+
+  :Executar lease.assertActiveInDb();
+
+  if (pending.mwUsername != preparedAccount.username\nou persistedPassword != preparedAccount.password?) then (Sim)
+    :Registrar aviso no console
+    (preparedAccount não corresponde ao persistido);
+    :Retornar sucesso com a credencial persistida:
+    - ok: true;
+    - username: pending.mwUsername;
+    - password: persistedPassword;
+    stop
+  endif
+
+  :Retornar preparedAccount;
+  stop
+
+}
+
+partition "catch - Tratar erro" {
+
+  if (err instanceof DistributedLockLostError\nou PendingStatusPersistenceError?) then (Sim)
+    :Relançar o erro;
+    stop
+  endif
+
+  :Executar lease.assertActiveInDb();
+
+  :Registrar erro no console
+  (userId, fencingToken, err);
+
+  :prepared = [[preparePendingMediaWikiAccount()]](userId, lease);
+  :Executar lease.assertActiveInDb();
+  :Retornar prepared;
+  note right
+    Qualquer outra falha na validação
+    leva a preparar as credenciais de novo.
+  end note
+  stop
+
+}
+
+@enduml

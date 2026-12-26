@@ -1,0 +1,47 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — updatePendingAccountWithFence()
+
+start
+
+:Receber userId, lease, patch e executor
+(padrão: db; aceita também uma transação);
+
+partition "try - Atualizar pendência" {
+
+  if (executor possui "transaction" (é o db)?) then (Sim)
+    :Abrir executor.transaction() e chamar
+    [[runUpdatePendingInTx()]] com tx, userId, lease e patch;
+    :Retornar o resultado da transação;
+    stop
+  else (Não - já é uma transação)
+    :Chamar [[runUpdatePendingInTx()]]
+    diretamente com executor, userId, lease e patch;
+    :Retornar o resultado;
+    stop
+  endif
+
+}
+
+partition "catch - Tratar erro" {
+
+  if (err instanceof DistributedLockLostError?) then (Sim)
+    :Relançar o erro;
+    stop
+  endif
+
+  :message = err.message
+  (ou String(err), se não for Error);
+
+  :Registrar erro no console
+  (userId, patch, fencingToken, err);
+
+  :Retornar { ok: false, error: message };
+  note right
+    Erros de banco não são propagados:
+    viram resultado com ok = false.
+  end note
+  stop
+
+}
+
+@enduml

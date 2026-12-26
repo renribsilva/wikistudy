@@ -1,0 +1,51 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — recordPendingStatusBestEffort()
+
+start
+
+:Receber userId, status (MediawikiCreationStatus), lease e context;
+
+partition "try - Registrar status" {
+
+  :res = [[setPendingStatus()]](userId, status, lease);
+
+  if (res.ok == false?) then (Sim)
+    :Registrar erro no console
+    (userId, status, fencingToken, context, dbError);
+    :Retornar (sem valor);
+    stop
+  endif
+
+  if (res.updated == false?) then (Sim)
+    :Registrar aviso no console
+    (userId, status, fencingToken, context);
+    note right
+      Registro ausente ou fencing token superado.
+      Nenhum erro é lançado.
+    end note
+  endif
+
+  :Retornar (sem valor);
+  stop
+
+}
+
+partition "catch - Tratar erro" {
+
+  if (err instanceof DistributedLockLostError?) then (Sim)
+    :Registrar aviso no console
+    (lease inativo ou superado);
+    :Retornar (sem valor);
+    stop
+  endif
+
+  :Relançar o erro;
+  note right
+    Somente erros inesperados são propagados.
+    Falhas de banco e lock perdido são ignorados.
+  end note
+  stop
+
+}
+
+@enduml

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="456px" preserveAspectRatio="none" style="width:772px;height:456px;" version="1.1" viewBox="0 0 772 456" width="772px" zoomAndPan="magnify"><defs><filter height="300%" id="f15sr2wbvhc2g2" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="748" x="12" y="29.2419">app/lib/mediawiki/create-account/account-pending.ts — findPendingAccountByUserId()</text><ellipse cx="304" cy="44.5158" fill="#000000" filter="url(#f15sr2wbvhc2g2)" rx="10" ry="10" style="stroke: none; stroke-width: 1.0;"/><rect fill="#FEFECE" filter="url(#f15sr2wbvhc2g2)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="105" x="251.5" y="74.5158"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="85" x="261.5" y="97.3439">Receber userId</text><rect fill="#FEFECE" filter="url(#f15sr2wbvhc2g2)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="289" x="159.5" y="130.86"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="269" x="169.5" y="153.6881">Consultar mediawikiAccountPending (SELECT *):</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="151" x="169.5" y="170.0322">- userId igual ao informado</text><rect fill="#FEFECE" filter="url(#f15sr2wbvhc2g2)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="68" x="270" y="203.5482"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="45" x="283" y="226.3763">LIMIT 1;</text><rect fill="#FEFECE" filter="url(#f15sr2wbvhc2g2)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="223" x="192.5" y="259.8923"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="203" x="202.5" y="282.7204">pending = primeira linha encontrada</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="166" x="202.5" y="299.0645">(ou undefined, se não houver)</text><path d="M382.5,322.5805 L382.5,358.9926 L362.5,362.9926 L382.5,366.9926 L382.5,403.4046 A0,0 0 0 0 382.5,403.4046 L612.5,403.4046 A0,0 0 0 0 612.5,403.4046 L612.5,332.5805 L602.5,322.5805 L382.5,322.5805 A0,0 0 0 0 382.5,322.5805 " fill="#FBFB77" filter="url(#f15sr2wbvhc2g2)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M602.5,322.5805 L602.5,332.5805 L612.5,332.5805 L602.5,322.5805 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="209" x="388.5" y="341.4775">Sem transação e sem FOR UPDATE:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="198" x="388.5" y="359.1836">é uma leitura simples, usada para</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="194" x="388.5" y="376.8896">decidir o fluxo. O tipo de retorno</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="204" x="388.5" y="394.5956">define PendingMediaWikiAccount.</text><rect fill="#FEFECE" filter="url(#f15sr2wbvhc2g2)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="117" x="245.5" y="344.8205"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="97" x="255.5" y="367.6486">Retornar pending</text><ellipse cx="304" cy="434.4046" fill="#FFFFFF" filter="url(#f15sr2wbvhc2g2)" rx="11" ry="11" style="stroke: #000000; stroke-width: 1.0;"/><ellipse cx="304" cy="434.4046" fill="#000000" rx="6" ry="6" style="stroke: #7F7F7F; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="304" x2="304" y1="54.5158" y2="74.5158"/><polygon fill="#A80036" points="300,64.5158,304,74.5158,308,64.5158,304,68.5158" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="304" x2="304" y1="110.86" y2="130.86"/><polygon fill="#A80036" points="300,120.86,304,130.86,308,120.86,304,124.86" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="304" x2="304" y1="183.5482" y2="203.5482"/><polygon fill="#A80036" points="300,193.5482,304,203.5482,308,193.5482,304,197.5482" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="304" x2="304" y1="239.8923" y2="259.8923"/><polygon fill="#A80036" points="300,249.8923,304,259.8923,308,249.8923,304,253.8923" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="304" x2="304" y1="312.5805" y2="344.8205"/><polygon fill="#A80036" points="300,334.8205,304,344.8205,308,334.8205,304,338.8205" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="304" x2="304" y1="381.1646" y2="423.4046"/><polygon fill="#A80036" points="300,413.4046,304,423.4046,308,413.4046,304,417.4046" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[a5bd96007564068a262ab28af5c147e4]
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — findPendingAccountByUserId()
+
+start
+
+:Receber userId;
+
+:Consultar mediawikiAccountPending (SELECT *):
+- userId igual ao informado;
+- LIMIT 1;
+
+:pending = primeira linha encontrada
+(ou undefined, se não houver);
+
+:Retornar pending;
+note right
+  Sem transação e sem FOR UPDATE:
+  é uma leitura simples, usada para
+  decidir o fluxo. O tipo de retorno
+  define PendingMediaWikiAccount.
+end note
+
+stop
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>

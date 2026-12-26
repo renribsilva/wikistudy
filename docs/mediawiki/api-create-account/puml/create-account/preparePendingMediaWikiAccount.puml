@@ -1,0 +1,180 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — preparePendingMediaWikiAccount()
+
+start
+
+:Receber userId e lease;
+
+:Executar lease.throwIfLostLocally();
+:Executar lease.assertActiveInDb();
+
+:fencingToken = lease.fencingToken;
+
+partition "try - Consultar pendência existente" {
+  :existingPending = [[findPendingAccountByUserId()]](userId);
+  :Executar lease.assertActiveInDb();
+}
+
+partition "catch - Falha na consulta" {
+  if (err instanceof DistributedLockLostError?) then (Sim)
+    :Relançar o erro;
+    stop
+  endif
+
+  :Registrar erro no console;
+  :Retornar falha:
+  - ok: false;
+  - status: 500;
+  - error: falha ao preparar credenciais;
+  stop
+}
+
+if (existingPending existe?) then (Sim)
+
+  :existingToken = [[toBigIntOrNull()]](
+  existingPending.lastFencingToken);
+
+  if (existingToken != null\ne existingToken > fencingToken?) then (Sim)
+    :Executar lease.assertActiveInDb();
+    :Retornar falha:
+    - ok: false;
+    - status: 409;
+    - error: registro pendente já gerenciado
+    por execução mais recente;
+    stop
+  endif
+
+  partition "try - Reaproveitar credencial pendente" {
+
+    :password = decryptMwPassword(
+    existingPending.mwPasswordEncrypted);
+
+    :fenceRes = [[updatePendingAccountWithFence()]](
+    userId, lease, patch vazio {});
+
+    if (fenceRes.ok == false?) then (Sim)
+      :Retornar falha com status 500;
+      stop
+    endif
+
+    if (fenceRes.updated == false?) then (Sim)
+      :Retornar falha com status 409
+      (já gerenciado por execução mais recente);
+      stop
+    endif
+
+    :Executar lease.assertActiveInDb();
+
+    :Retornar sucesso:
+    - ok: true;
+    - username: existingPending.mwUsername;
+    - password;
+    stop
+
+  }
+
+  partition "catch - Falha ao descriptografar" {
+    if (err instanceof DistributedLockLostError?) then (Sim)
+      :Relançar o erro;
+      stop
+    endif
+
+    :Registrar erro no console;
+    :Retornar falha com status 500;
+    stop
+  }
+
+endif
+
+partition "Gerar credenciais novas" {
+  :candidateUsername = toValidMwUsername(userId);
+  :candidatePassword = generateMwPassword();
+  :candidateEncrypted = encryptMwPassword(candidatePassword);
+}
+
+partition "try - Persistir pendência" {
+
+  partition "db.transaction" {
+    :Chamar [[assertLeaseTokenActiveInTx()]]
+    com tx, userId e lease;
+
+    :Chamar [[insertPendingAccountIfAbsent()]]
+    com userId, candidateUsername, candidateEncrypted,
+    lease.fencingToken e tx;
+
+    :fenceRes = [[runUpdatePendingInTx()]](
+    tx, userId, lease, patch vazio {});
+  }
+
+  if (fenceRes.ok == false?) then (Sim)
+    :Retornar falha com status 500;
+    stop
+  endif
+
+  if (fenceRes.updated == false?) then (Sim)
+    :Retornar falha com status 409
+    (já gerenciado por execução mais recente);
+    stop
+  endif
+
+}
+
+partition "catch - Falha ao persistir" {
+  if (err instanceof DistributedLockLostError?) then (Sim)
+    :Relançar o erro;
+    stop
+  endif
+
+  :Registrar erro no console;
+  :Retornar falha com status 500;
+  stop
+}
+
+partition "try - Reler pendência persistida" {
+  :persistedPending = [[findPendingAccountByUserId()]](userId);
+  :Executar lease.assertActiveInDb();
+}
+
+partition "catch - Falha na releitura" {
+  if (err instanceof DistributedLockLostError?) then (Sim)
+    :Relançar o erro;
+    stop
+  endif
+
+  :Registrar erro no console;
+  :Retornar falha com status 500;
+  stop
+}
+
+if (persistedPending não existe?) then (Sim)
+  :Retornar falha com status 500;
+  stop
+endif
+
+:persistedToken = [[toBigIntOrNull()]](
+persistedPending.lastFencingToken);
+
+if (persistedToken != null\ne persistedToken > fencingToken?) then (Sim)
+  :Retornar falha com status 409
+  (já gerenciado por execução mais recente);
+  stop
+endif
+
+partition "try - Descriptografar credencial persistida" {
+  :password = decryptMwPassword(
+  persistedPending.mwPasswordEncrypted);
+
+  :Retornar sucesso:
+  - ok: true;
+  - username: persistedPending.mwUsername;
+  - password;
+  stop
+}
+
+partition "catch - Falha ao descriptografar" {
+  :Registrar erro no console;
+  :Retornar falha com status 500;
+  stop
+}
+
+@enduml

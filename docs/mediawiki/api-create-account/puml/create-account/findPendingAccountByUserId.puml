@@ -1,0 +1,25 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — findPendingAccountByUserId()
+
+start
+
+:Receber userId;
+
+:Consultar mediawikiAccountPending (SELECT *):
+- userId igual ao informado;
+- LIMIT 1;
+
+:pending = primeira linha encontrada
+(ou undefined, se não houver);
+
+:Retornar pending;
+note right
+  Sem transação e sem FOR UPDATE:
+  é uma leitura simples, usada para
+  decidir o fluxo. O tipo de retorno
+  define PendingMediaWikiAccount.
+end note
+
+stop
+
+@enduml

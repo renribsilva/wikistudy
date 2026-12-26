@@ -1,0 +1,38 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — persistPendingStatusOrThrow()
+
+start
+
+:Receber userId, status (MediawikiCreationStatus) e lease;
+
+:Executar lease.throwIfLostLocally();
+
+:res = [[setPendingStatus()]](userId, status, lease);
+
+if (res.ok == false?) then (Sim)
+  :Lançar PendingStatusPersistenceError
+  "Falha ao persistir status ... para userId=...: res.error";
+  stop
+endif
+
+if (res.updated == false?) then (Sim)
+
+  :Executar lease.assertActiveInDb();
+  note right
+    Se a lease foi perdida no banco,
+    este passo lança DistributedLockLostError
+    antes do erro abaixo.
+  end note
+
+  :Lançar PendingStatusPersistenceError
+  "Nenhum registro pendente foi atualizado
+  para o status ... (userId=...)";
+  stop
+
+endif
+
+:Retornar (sem valor);
+
+stop
+
+@enduml

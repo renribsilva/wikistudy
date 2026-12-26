@@ -1,0 +1,47 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — updatePendingAccountUsernameInDb()
+
+start
+
+:Receber userId, mwUsername e lease;
+
+:Executar lease.throwIfLostLocally();
+
+:res = [[updatePendingAccountWithFence()]](
+userId, lease, patch { mwUsername });
+
+if (res.ok == false?) then (Sim)
+
+  :Registrar erro no console
+  (userId, mwUsername, fencingToken, dbError);
+
+  :Executar lease.assertActiveInDb();
+  note right
+    Se a lease foi perdida no banco,
+    lança DistributedLockLostError antes
+    do erro abaixo.
+  end note
+
+  :Lançar PendingStatusPersistenceError
+  "Falha ao sincronizar username canônico ...
+  para userId=...: res.error";
+  stop
+
+endif
+
+if (res.updated == false?) then (Sim)
+
+  :Executar lease.assertActiveInDb();
+
+  :Lançar PendingStatusPersistenceError
+  "Nenhum registro pendente encontrado ou
+  elegível para sincronizar o username ...";
+  stop
+
+endif
+
+:Retornar (sem valor);
+
+stop
+
+@enduml

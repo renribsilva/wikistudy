@@ -1,0 +1,34 @@
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — insertPendingAccountIfAbsent()
+
+start
+
+:Receber userId, mwUsername, mwPasswordEncrypted,
+fencingToken (opcional) e executor
+(padrão: db; aceita também uma transação);
+
+:Montar os valores do INSERT:
+- userId;
+- mwUsername;
+- mwPasswordEncrypted;
+- status = "PREPARED";
+
+if (fencingToken foi informado?) then (Sim)
+  :Incluir lastFencingToken = fencingToken;
+else (Não)
+  :Não definir lastFencingToken;
+endif
+
+:Executar INSERT em mediawikiAccountPending
+com ON CONFLICT (userId) DO NOTHING;
+note right
+  Se já existir pendência para o usuário,
+  nada é alterado e nenhum erro é lançado.
+  A função não informa se inseriu ou não.
+end note
+
+:Retornar (sem valor);
+
+stop
+
+@enduml

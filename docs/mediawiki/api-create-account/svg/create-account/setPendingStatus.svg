@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="361px" preserveAspectRatio="none" style="width:672px;height:361px;" version="1.1" viewBox="0 0 672 361" width="672px" zoomAndPan="magnify"><defs><filter height="300%" id="fg76bgfvqm7pg" width="300%" x="-1" y="-1"><feGaussianBlur result="blurOut" stdDeviation="2.0"/><feColorMatrix in="blurOut" result="blurOut2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .4 0"/><feOffset dx="4.0" dy="4.0" in="blurOut2" result="blurOut3"/><feBlend in="SourceGraphic" in2="blurOut3" mode="normal"/></filter></defs><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="648" x="12" y="29.2419">app/lib/mediawiki/create-account/account-pending.ts — setPendingStatus()</text><ellipse cx="205.25" cy="44.5158" fill="#000000" filter="url(#fg76bgfvqm7pg)" rx="10" ry="10" style="stroke: none; stroke-width: 1.0;"/><rect fill="#FEFECE" filter="url(#fg76bgfvqm7pg)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="331" x="39.75" y="74.5158"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="311" x="49.75" y="97.3439">Receber userId, status (MediawikiCreationStatus), lease</text><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="307" x="49.75" y="113.6881">e executor (padrão: db; aceita também uma transação)</text><rect fill="#FEFECE" filter="url(#fg76bgfvqm7pg)" height="52.6882" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="271" x="69.75" y="147.2041"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="45" x="79.75" y="170.0322">Chamar</text><a href="updatePendingAccountWithFence()" target="_top" title="updatePendingAccountWithFence()" xlink:actuate="onRequest" xlink:href="updatePendingAccountWithFence()" xlink:show="new" xlink:title="updatePendingAccountWithFence()" xlink:type="simple"><text fill="#0000FF" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" text-decoration="underline" textLength="195" x="127.75" y="170.0322">updatePendingAccountWithFence()</text></a><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="251" x="79.75" y="186.3763">com userId, lease, patch { status } e executor</text><path d="M352.25,209.8923 L352.25,255.1573 L332.25,259.1573 L352.25,263.1573 L352.25,308.4224 A0,0 0 0 0 352.25,308.4224 L632.25,308.4224 A0,0 0 0 0 632.25,308.4224 L632.25,219.8923 L622.25,209.8923 L352.25,209.8923 A0,0 0 0 0 352.25,209.8923 " fill="#FBFB77" filter="url(#fg76bgfvqm7pg)" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M622.25,209.8923 L622.25,219.8923 L632.25,219.8923 L622.25,209.8923 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="126" x="358.25" y="228.7893">Resultados possíveis:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="160" x="358.25" y="246.4953">- { ok: true, updated: true };</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="162" x="358.25" y="264.2013">- { ok: true, updated: false };</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="110" x="358.25" y="281.9074">- { ok: false, error }.</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="259" x="358.25" y="299.6134">Um DistributedLockLostError é propagado.</text><rect fill="#FEFECE" filter="url(#fg76bgfvqm7pg)" height="36.3441" rx="12.5" ry="12.5" style="stroke: #A80036; stroke-width: 1.5;" width="254" x="78.25" y="240.9853"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="234" x="88.25" y="263.8134">Retornar o UpdatePendingResult recebido</text><ellipse cx="205.25" cy="339.4224" fill="#FFFFFF" filter="url(#fg76bgfvqm7pg)" rx="11" ry="11" style="stroke: #000000; stroke-width: 1.0;"/><ellipse cx="205.25" cy="339.4224" fill="#000000" rx="6" ry="6" style="stroke: #7F7F7F; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="205.25" x2="205.25" y1="54.5158" y2="74.5158"/><polygon fill="#A80036" points="201.25,64.5158,205.25,74.5158,209.25,64.5158,205.25,68.5158" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="205.25" x2="205.25" y1="127.2041" y2="147.2041"/><polygon fill="#A80036" points="201.25,137.2041,205.25,147.2041,209.25,137.2041,205.25,141.2041" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="205.25" x2="205.25" y1="199.8923" y2="240.9853"/><polygon fill="#A80036" points="201.25,230.9853,205.25,240.9853,209.25,230.9853,205.25,234.9853" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.5;" x1="205.25" x2="205.25" y1="277.3294" y2="328.4224"/><polygon fill="#A80036" points="201.25,318.4224,205.25,328.4224,209.25,318.4224,205.25,322.4224" style="stroke: #A80036; stroke-width: 1.0;"/><!--MD5=[5e60f91d828b2da4cdb751f681cfcd02]
+@startuml
+title app/lib/mediawiki/create-account/account-pending.ts — setPendingStatus()
+
+start
+
+:Receber userId, status (MediawikiCreationStatus), lease
+e executor (padrão: db; aceita também uma transação);
+
+:Chamar [[updatePendingAccountWithFence()]]
+com userId, lease, patch { status } e executor;
+
+:Retornar o UpdatePendingResult recebido;
+note right
+  Resultados possíveis:
+  - { ok: true, updated: true };
+  - { ok: true, updated: false };
+  - { ok: false, error }.
+  Um DistributedLockLostError é propagado.
+end note
+
+stop
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 07:22:07 GMT-03:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.5.1+2-1-26.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: pt
+Country: BR
+--></g></svg>
