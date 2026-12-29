@@ -4,7 +4,7 @@ import type { AnyNode } from "domhandler";
 export type El = cheerio.Cheerio<AnyNode>;
 
 export const SELETORES_RUIDO_HTML =
-  "style, link, script, noscript, .mw-editsection, sup.reference";
+  "style, link, script, noscript, .mw-editsection, sup.reference, .mw-empty-elt";
 
 export function limparTexto(txt: string): string {
   return txt.replace(/\s+/g, " ").trim();

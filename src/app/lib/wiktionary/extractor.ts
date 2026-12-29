@@ -1,21 +1,20 @@
 import * as cheerio from "cheerio";
+import type { AnyNode } from "domhandler";
 
-import type { ExtratorOpcoes, VerbeteCompleto } from "./types";
-
-import { normalizar, sanitizarHtml } from "./text";
+import type {
+  ExtratorOpcoes,
+  SectionApi,
+  SecaoWiktionary,
+  VerbeteCompleto,
+} from "./types";
 
 import { USER_AGENT_PADRAO, buscarPagina } from "./wiktionary-api";
 
-import { montarSecoes } from "./sections";
-import { getHiddenSections } from "./hidden-sections-cache";
+import { construirArvoreSecoes, mapearHeadings } from "./sections";
 
-function normalizarSecao(nome: string): string {
-  return normalizar(nome)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLowerCase();
-}
+import { limparTexto, normalizar, sanitizarHtml } from "./text";
+
+import { getHiddenSections } from "./hidden-sections-cache";
 
 function criarResultadoVazio(
   palavra: string,
@@ -29,6 +28,138 @@ function criarResultadoVazio(
     secoes: [],
     ...(erro ? { erro } : {}),
   };
+}
+
+/**
+ * Localiza o elemento HTML correspondente a uma seção da API.
+ */
+function localizarHeading(
+  $: cheerio.CheerioAPI,
+  wrapper: cheerio.Cheerio<AnyNode>,
+  secao: SectionApi,
+): cheerio.Cheerio<AnyNode> | null {
+  let encontrado: cheerio.Cheerio<AnyNode> | null = null;
+
+  wrapper.find(".mw-heading").each((_, elemento) => {
+    if (encontrado) return;
+
+    const heading = $(elemento).find("h1,h2,h3,h4,h5,h6").first();
+
+    if (heading.attr("id") === secao.anchor) {
+      encontrado = $(elemento);
+    }
+  });
+
+  return encontrado;
+}
+
+/**
+ * Extrai somente o conteúdo pertencente diretamente a uma seção.
+ *
+ * O conteúdo termina ao encontrar o próximo heading, independentemente
+ * do nível. Assim, o HTML das subseções não é duplicado no HTML da seção pai.
+ */
+function extrairHtmlSecao(
+  $: cheerio.CheerioAPI,
+  heading: cheerio.Cheerio<AnyNode>,
+): string {
+  const blocos: string[] = [];
+
+  heading.nextAll().each((_, elemento) => {
+    const el = $(elemento);
+
+    // Um novo heading encerra o conteúdo da seção atual.
+    if (el.hasClass("mw-heading") || el.find(".mw-heading").length > 0) {
+      return false;
+    }
+
+    const html = $.html(elemento);
+
+    if (html) {
+      blocos.push(html);
+    }
+  });
+
+  return blocos.join("");
+}
+
+/**
+ * Monta a lista plana de seções respeitando a ordem e os índices da API.
+ *
+ * A árvore é recebida para garantir que a estrutura hierárquica da API
+ * seja utilizada como referência durante a montagem.
+ */
+function montarSecoes(
+  $: cheerio.CheerioAPI,
+  arvoreSecoes: ReturnType<typeof construirArvoreSecoes>,
+  headingsMapeados: Map<string, SectionApi>,
+): SecaoWiktionary[] {
+  const wrapper = $(".mw-parser-output").first();
+
+  if (!wrapper.length) return [];
+
+  const secoes: SecaoWiktionary[] = [];
+
+  function obterTitulo(no: SectionApi): string | null {
+    const secaoApi = headingsMapeados.get(no.index);
+
+    if (!secaoApi) return null;
+
+    const heading = localizarHeading($, wrapper, secaoApi);
+
+    if (!heading) return null;
+
+    const elementoTitulo = heading.find("h1,h2,h3,h4,h5,h6").first().clone();
+
+    elementoTitulo
+      .find("style, link, script, noscript, .mw-editsection, sup.reference")
+      .remove();
+
+    return limparTexto(elementoTitulo.text());
+  }
+
+  function percorrerArvore(
+    nos: ReturnType<typeof construirArvoreSecoes>,
+  ): void {
+    for (const no of nos) {
+      const secaoApi = headingsMapeados.get(no.index);
+
+      if (secaoApi) {
+        const titulo = obterTitulo(no);
+
+        if (titulo) {
+          const heading = localizarHeading($, wrapper, secaoApi);
+
+          if (heading) {
+            const html = extrairHtmlSecao($, heading);
+
+            secoes.push({
+              titulo,
+              nivel: Number(secaoApi.level),
+              indice: secaoApi.index,
+              ancora: secaoApi.anchor,
+              html,
+            });
+          }
+        }
+      }
+
+      percorrerArvore(no.children);
+    }
+  }
+
+  // Localiza exclusivamente a raiz do idioma Português.
+  const raizPortugues = arvoreSecoes.find(
+    (no) => normalizar(obterTitulo(no) ?? "") === "portugues",
+  );
+
+  // Sem a raiz de Português, não retorna seções de outros idiomas.
+  if (!raizPortugues) return [];
+
+  // A raiz Português não é exibida; somente suas subseções.
+  percorrerArvore(raizPortugues.children);
+
+  return secoes;
 }
 
 export async function extrairVerbetePT(
@@ -106,12 +237,34 @@ export async function extrairVerbetePT(
 
   const $ = cheerio.load(htmlBruto);
 
-  const secoesMontadas = montarSecoes($, sectionsApi);
+  const wrapper = $(".mw-parser-output").first();
 
+  if (!wrapper.length) {
+    return criarResultadoVazio(
+      tituloPagina,
+      "Não foi possível localizar o conteúdo principal do verbete.",
+      redirecionamento,
+    );
+  }
+
+  // Remove elementos que não fazem parte do conteúdo do verbete.
+  wrapper.find("#toc, .toc").remove();
+
+  // 1. Reconstrói a hierarquia com os níveis fornecidos pela API.
+  const arvoreSecoes = construirArvoreSecoes(sectionsApi);
+
+  // 2. Associa os headings HTML aos índices da API.
+  const headingsMapeados = mapearHeadings($, sectionsApi);
+
+  // 3. Monta todas as seções, inclusive as que estão ocultas no banco.
+  const secoesMontadas = montarSecoes($, arvoreSecoes, headingsMapeados);
+
+  // 4. Consulta as seções ocultas somente depois da montagem completa.
   const secoesOcultas = await getHiddenSections();
 
+  // 5. Filtra as seções ocultas e sanitiza o HTML das restantes.
   const secoes = secoesMontadas
-    .filter((secao) => !secoesOcultas.has(normalizarSecao(secao.titulo)))
+    .filter((secao) => !secoesOcultas.has(normalizar(secao.titulo)))
     .map((secao) => ({
       ...secao,
       html: sanitizarHtml(secao.html),
