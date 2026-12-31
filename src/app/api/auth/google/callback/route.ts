@@ -137,7 +137,7 @@ export async function GET(req: NextRequest) {
         .update(users)
         .set({
           password: null,
-          emailVerifiedAt: new Date(),
+          emailVerifiedAt: sql`now()`,
           sessionVersion: sql`${users.sessionVersion} + 1`,
         })
         .where(and(eq(users.id, sessionUser.id), isNull(users.emailVerifiedAt)))
@@ -172,7 +172,7 @@ export async function GET(req: NextRequest) {
             emailBlindIndex,
             emailEncrypted,
             password: null,
-            emailVerifiedAt: new Date(),
+            emailVerifiedAt: sql`now()`,
           })
           .returning({ id: users.id, sessionVersion: users.sessionVersion });
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getUser } from "@/app/lib/authorization/dal";
 import { db } from "@/app/lib/databases/wikistudy-database/db";
@@ -101,12 +101,10 @@ export async function confirmEmailVerification(
   let ok = false;
 
   if (typeof rawToken === "string" && rawToken.trim()) {
-    const now = new Date();
-
     try {
       const [consumed] = await db
         .update(emailVerificationTokens)
-        .set({ usedAt: now })
+        .set({ usedAt: sql`now()` })
         .where(
           and(
             eq(
@@ -114,7 +112,7 @@ export async function confirmEmailVerification(
               hashVerificationToken(rawToken.trim()),
             ),
             isNull(emailVerificationTokens.usedAt),
-            gt(emailVerificationTokens.expiresAt, now),
+            gt(emailVerificationTokens.expiresAt, sql`now()`),
           ),
         )
         .returning({ userId: emailVerificationTokens.userId });
@@ -122,7 +120,7 @@ export async function confirmEmailVerification(
       if (consumed) {
         await db
           .update(users)
-          .set({ emailVerifiedAt: now })
+          .set({ emailVerifiedAt: sql`now()` })
           .where(
             and(eq(users.id, consumed.userId), isNull(users.emailVerifiedAt)),
           );

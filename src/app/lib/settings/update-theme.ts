@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sql } from "drizzle-orm";
 import { db } from "@/app/lib/databases/wikistudy-database/db";
 import { userPreferences } from "@/app/lib/databases/wikistudy-database/schema";
 import { getOptionalUser } from "../authorization/dal";
@@ -42,13 +43,12 @@ export async function updateUserTheme(nextTheme: SavedTheme | null) {
     .values({
       userId: currentUser.id,
       theme: normalizedTheme,
-      updatedAt: new Date(),
     })
     .onConflictDoUpdate({
       target: userPreferences.userId,
       set: {
         theme: normalizedTheme,
-        updatedAt: new Date(),
+        updatedAt: sql`now()`,
       },
     })
     .returning({ theme: userPreferences.theme });

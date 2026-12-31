@@ -119,7 +119,7 @@ export async function reconcilePendingAccountAsCreatedInTx(
         mwUsername: username,
         status: "CREATED",
         lastFencingToken: lease.fencingToken,
-        updatedAt: new Date(),
+        updatedAt: sql`now()`,
       })
       .where(
         and(
@@ -145,7 +145,8 @@ export async function reconcilePendingAccountAsCreatedInTx(
 
 export function isStaleCreatingSnapshot(
   snapshot: unknown,
-  currentFencingToken?: bigint,
+  currentFencingToken: bigint | undefined,
+  dbNowMs: number,
 ): boolean {
   if (!snapshot || typeof snapshot !== "object") {
     return false;
@@ -184,7 +185,7 @@ export function isStaleCreatingSnapshot(
     return false;
   }
 
-  return Date.now() - timestamp >= STALE_CREATING_MS;
+  return dbNowMs - timestamp >= STALE_CREATING_MS;
 }
 
 export function hasMissingLocalCredentialsSnapshot(snapshot: unknown): boolean {

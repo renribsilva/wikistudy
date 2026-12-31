@@ -82,7 +82,8 @@ export async function updatePassword(input: {
       .select({
         password: users.password,
         attempts: users.passwordAttempts,
-        windowStart: users.passwordAttemptsWindowStart,
+        // Calculado no banco: o relógio da aplicação não entra na conta.
+        windowActive: sql<boolean>`coalesce(${users.passwordAttemptsWindowStart} > now() - (${ATTEMPT_WINDOW_MS} * interval '1 millisecond'), false)`,
       })
       .from(users)
       .where(eq(users.id, currentUser.id))
@@ -91,12 +92,7 @@ export async function updatePassword(input: {
     if (!row) return { ok: false, error: "Usuário não encontrado." };
 
     if (row.password) {
-      const now = Date.now();
-      const windowActive =
-        row.windowStart !== null &&
-        now - row.windowStart.getTime() < ATTEMPT_WINDOW_MS;
-
-      if (windowActive && row.attempts >= MAX_FAILED_ATTEMPTS) {
+      if (row.windowActive && row.attempts >= MAX_FAILED_ATTEMPTS) {
         return {
           ok: false,
           error: "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
@@ -106,16 +102,14 @@ export async function updatePassword(input: {
       const matches = await bcrypt.compare(currentPassword, row.password);
 
       if (!matches) {
-        const nowIso = new Date(now).toISOString();
-        const cutoffIso = new Date(now - ATTEMPT_WINDOW_MS).toISOString();
-        const expired = sql`(${users.passwordAttemptsWindowStart} IS NULL OR ${users.passwordAttemptsWindowStart} < ${cutoffIso}::timestamp)`;
+        const expired = sql`(${users.passwordAttemptsWindowStart} IS NULL OR ${users.passwordAttemptsWindowStart} <= now() - (${ATTEMPT_WINDOW_MS} * interval '1 millisecond'))`;
 
         // Contagem atômica: reinicia a janela se ela já expirou.
         await db
           .update(users)
           .set({
             passwordAttempts: sql`CASE WHEN ${expired} THEN 1 ELSE ${users.passwordAttempts} + 1 END`,
-            passwordAttemptsWindowStart: sql`CASE WHEN ${expired} THEN ${nowIso}::timestamp ELSE ${users.passwordAttemptsWindowStart} END`,
+            passwordAttemptsWindowStart: sql`CASE WHEN ${expired} THEN now() ELSE ${users.passwordAttemptsWindowStart} END`,
           })
           .where(eq(users.id, currentUser.id));
 

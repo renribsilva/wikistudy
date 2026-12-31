@@ -11,7 +11,8 @@ interface SchedulePanelProps {
 
 export default function SchedulePanel({ onNavigate }: SchedulePanelProps) {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href;
+  const href = "/dashboard/schedule/today";
+  const isActive = pathname === href;
 
   return (
     <div className={styles.settings_list}>
@@ -20,7 +21,7 @@ export default function SchedulePanel({ onNavigate }: SchedulePanelProps) {
         className={styles.settings_list_items}
       >
         <Link
-          href="/dashboard/schedule/today"
+          href={href}
           data-active={isActive ? "true" : undefined}
           aria-current={isActive ? "page" : undefined}
           className={styles.settings_list_button}

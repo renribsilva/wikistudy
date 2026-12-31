@@ -52,7 +52,7 @@ export async function issueEmailVerification(
 
   const rawToken = crypto.randomBytes(32).toString("hex");
   const tokenHash = hashVerificationToken(rawToken);
-  const expiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+  const expiresAt = sql`now() + (${VERIFICATION_TTL_MS} * interval '1 millisecond')`;
 
   const issued = await db
     .insert(emailVerificationTokens)
@@ -60,7 +60,6 @@ export async function issueEmailVerification(
       userId,
       tokenHash,
       expiresAt,
-      createdAt: new Date(),
     })
     .onConflictDoUpdate({
       target: emailVerificationTokens.userId,
@@ -68,7 +67,7 @@ export async function issueEmailVerification(
         tokenHash,
         expiresAt,
         usedAt: null,
-        createdAt: new Date(),
+        createdAt: sql`now()`,
       },
       setWhere: sql`
         ${emailVerificationTokens.createdAt}

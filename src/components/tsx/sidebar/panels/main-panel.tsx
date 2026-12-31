@@ -38,8 +38,8 @@ export default function MainPanel({ onNavigate }: MainPanelProps) {
           </Link>
           <Link
             href="/dashboard/schedule"
-            data-active={isActive("/dashboard/tools") ? "true" : undefined}
-            aria-current={isActive("/dashboard/tools") ? "page" : undefined}
+            data-active={isActive("/dashboard/schedule") ? "true" : undefined}
+            aria-current={isActive("/dashboard/schedule") ? "page" : undefined}
             className={styles.settings_list_button}
             onClick={() => {
               push({ name: "schedule" });

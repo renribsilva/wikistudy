@@ -40,7 +40,7 @@ import {
   isStaleCreatingSnapshot,
   normalizeMediaWikiUsernameForComparison,
 } from "./helpers/account-creation-helpers";
-import { fetchMediaWikiUserIdBestEffort } from "./account-fetch";
+import { fetchMediaWikiUserIdBestEffort, postgresClock } from "./account-fetch";
 import { runWithLease } from "./helpers/account-flow-helpers";
 import { MediaWikiAccountCreationResult } from "../auth-account/helpers/classes-types";
 
@@ -67,7 +67,11 @@ export async function executeMediaWikiAccountCreation(
     Boolean(pendingSnapshot) &&
     (pendingSnapshot?.status === "UNKNOWN" ||
       pendingSnapshot?.status === "CREATED" ||
-      isStaleCreatingSnapshot(pendingSnapshot, lease.fencingToken));
+      isStaleCreatingSnapshot(
+        pendingSnapshot,
+        lease.fencingToken,
+        await postgresClock.nowMs(),
+      ));
 
   let requestedUsername = "";
   let password = "";

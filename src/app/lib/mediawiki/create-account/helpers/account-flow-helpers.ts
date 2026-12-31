@@ -22,7 +22,10 @@ import {
   hasSysopGroupInMediaWiki,
   lookupMediaWikiUser,
 } from "../../auth-account/mw-bureau";
-import { fetchMediaWikiUserIdBestEffort } from "../account-fetch";
+import {
+  fetchMediaWikiUserIdBestEffort,
+  postgresClock,
+} from "../account-fetch";
 import { persistAccountAndSyncRole } from "../account-persistence";
 import { awaitWithAbortSignal } from "../../lock-lease/helpers/await-with-abort-signal";
 
@@ -86,6 +89,7 @@ function extractPendingFencingToken(
 
 function hasExpiredSnapshotAge(
   pendingAccount: Record<string, unknown>,
+  dbNowMs: number,
 ): boolean {
   const rawDate = pendingAccount.updatedAt ?? pendingAccount.createdAt;
   if (!rawDate) {
@@ -103,7 +107,7 @@ function hasExpiredSnapshotAge(
     return false;
   }
 
-  return Date.now() - timestamp >= STALE_CREATING_MS;
+  return dbNowMs - timestamp >= STALE_CREATING_MS;
 }
 
 function extractPendingMwUserId(
@@ -199,6 +203,9 @@ export async function isCreatingStaleWithLease(
     PENDING_STALE_CHECK_OPERATION_TIMEOUT_MS,
   );
 
+  // Lido antes da transação para não pedir uma segunda conexão dentro dela.
+  const dbNowMs = await postgresClock.nowMs();
+
   const txPromise = db.transaction(async (tx) => {
     lease.throwIfLostLocally();
 
@@ -235,7 +242,7 @@ export async function isCreatingStaleWithLease(
     if (pendingToken === null) {
       return (
         dbLockToken === lease.fencingToken &&
-        hasExpiredSnapshotAge(pendingAccount)
+        hasExpiredSnapshotAge(pendingAccount, dbNowMs)
       );
     }
 
@@ -260,7 +267,7 @@ export async function isCreatingStaleWithLease(
     }
 
     // Não existe lock ativo. A recuperação depende da idade do registro.
-    return hasExpiredSnapshotAge(pendingAccount);
+    return hasExpiredSnapshotAge(pendingAccount, dbNowMs);
   });
 
   // Evita rejeição não tratada caso o timeout operacional ocorra primeiro.

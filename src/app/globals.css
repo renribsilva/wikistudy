@@ -293,3 +293,81 @@ body a {
 .references a {
   overflow-wrap: anywhere;
 }
+
+:root,
+.light,
+.dark,
+.tokyonight,
+.cafeteria,
+.savana,
+.terracota {
+  /* Primary */
+  --fc-pulse-primary: var(--accent);
+  --fc-pulse-primary-over: color-mix(
+    in srgb,
+    var(--accent),
+    var(--text-primary) 10%
+  );
+  --fc-pulse-primary-down: color-mix(
+    in srgb,
+    var(--accent),
+    var(--text-primary) 20%
+  );
+  --fc-pulse-primary-foreground: var(--on-error);
+
+  /* Secondary */
+  --fc-pulse-secondary: var(--background-secondary);
+  --fc-pulse-secondary-over: var(--background-primary);
+  --fc-pulse-secondary-down: var(--border-button);
+  --fc-pulse-secondary-foreground: var(--text-primary);
+  --fc-pulse-secondary-icon: var(--text-secondary);
+  --fc-pulse-secondary-icon-over: var(--text-primary);
+
+  /* Tertiary */
+  --fc-pulse-tertiary: var(--accent);
+  --fc-pulse-tertiary-over: color-mix(
+    in srgb,
+    var(--accent),
+    var(--text-primary) 10%
+  );
+  --fc-pulse-tertiary-down: color-mix(
+    in srgb,
+    var(--accent),
+    var(--text-primary) 20%
+  );
+  --fc-pulse-tertiary-foreground: var(--on-error);
+
+  /* Calendar content */
+  --fc-pulse-event: var(--accent);
+  --fc-pulse-event-contrast: var(--on-error);
+  --fc-pulse-background-event: var(--warning);
+  --fc-pulse-highlight: color-mix(in srgb, var(--accent) 15%, transparent);
+  --fc-pulse-now: var(--error);
+
+  /* Controls */
+  --fc-pulse-unselected: var(--background-secondary);
+  --fc-pulse-unselected-foreground: var(--text-primary);
+  --fc-pulse-selected: var(--accent);
+  --fc-pulse-selected-foreground: var(--on-error);
+
+  /* Neutral backgrounds */
+  --fc-pulse-background: var(--background-secondary);
+  --fc-pulse-faint: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  --fc-pulse-muted: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  --fc-pulse-strong: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --fc-pulse-stronger: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  --fc-pulse-strongest: color-mix(
+    in srgb,
+    var(--text-primary) 20%,
+    transparent
+  );
+
+  /* Neutral foregrounds */
+  --fc-pulse-foreground: var(--text-primary);
+  --fc-pulse-faint-foreground: var(--text-secondary);
+  --fc-pulse-muted-foreground: var(--text-secondary);
+
+  /* Neutral borders */
+  --fc-pulse-border: var(--border-button);
+  --fc-pulse-strong-border: var(--border-button);
+}

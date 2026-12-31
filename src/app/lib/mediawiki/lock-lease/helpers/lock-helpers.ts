@@ -6,19 +6,17 @@ export async function allocateNextFencingToken(
   userId: string,
   executor: Pick<typeof db, "insert"> = db,
 ): Promise<bigint> {
-  const now = new Date();
   const rows = await executor
     .insert(mediawikiAccountFencingCounters)
     .values({
       userId,
       lastFencingToken: BigInt(1),
-      updatedAt: now,
     })
     .onConflictDoUpdate({
       target: mediawikiAccountFencingCounters.userId,
       set: {
         lastFencingToken: sql`${mediawikiAccountFencingCounters.lastFencingToken} + 1`,
-        updatedAt: now,
+        updatedAt: sql`now()`,
       },
     })
     .returning({

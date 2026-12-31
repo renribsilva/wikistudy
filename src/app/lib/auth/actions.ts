@@ -432,7 +432,7 @@ export async function requestPasswordReset(
     if (user) {
       const rawToken = crypto.randomBytes(32).toString("hex");
       const tokenHash = hashResetToken(rawToken);
-      const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+      const expiresAt = sql`now() + interval '30 minutes'`;
 
       // Um token por usuário: grava ou substitui de forma atômica, para que
       // duas solicitações simultâneas não criem linhas duplicadas.
@@ -442,7 +442,6 @@ export async function requestPasswordReset(
           userId: user.id,
           tokenHash,
           expiresAt,
-          createdAt: new Date(),
         })
         .onConflictDoUpdate({
           target: passwordResetTokens.userId,
@@ -450,7 +449,7 @@ export async function requestPasswordReset(
             tokenHash,
             expiresAt,
             usedAt: null,
-            createdAt: new Date(),
+            createdAt: sql`now()`,
           },
         });
 
@@ -510,7 +509,6 @@ export async function resetPassword(
   }
 
   const tokenHash = hashResetToken(validatedFields.data.token);
-  const now = new Date();
 
   try {
     // Consulta barata antes do bcrypt, para não gastar CPU com links inválidos.
@@ -521,7 +519,7 @@ export async function resetPassword(
         and(
           eq(passwordResetTokens.tokenHash, tokenHash),
           isNull(passwordResetTokens.usedAt),
-          gt(passwordResetTokens.expiresAt, now),
+          gt(passwordResetTokens.expiresAt, sql`now()`),
         ),
       )
       .limit(1);
@@ -539,12 +537,12 @@ export async function resetPassword(
     const consumed = await db.transaction(async (tx) => {
       const [claimed] = await tx
         .update(passwordResetTokens)
-        .set({ usedAt: now })
+        .set({ usedAt: sql`now()` })
         .where(
           and(
             eq(passwordResetTokens.tokenHash, tokenHash),
             isNull(passwordResetTokens.usedAt),
-            gt(passwordResetTokens.expiresAt, now),
+            gt(passwordResetTokens.expiresAt, sql`now()`),
           ),
         )
         .returning({ userId: passwordResetTokens.userId });

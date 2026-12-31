@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNull, lte, or } from "drizzle-orm";
+import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { db } from "@/app/lib/databases/wikistudy-database/db";
 import {
   type MediawikiCreationStatus,
@@ -112,7 +112,7 @@ async function runUpdatePendingInTx(
     .set({
       ...patch,
       lastFencingToken: lease.fencingToken,
-      updatedAt: new Date(),
+      updatedAt: sql`now()`,
     })
     .where(
       and(

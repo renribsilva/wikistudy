@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sql } from "drizzle-orm";
 import { db } from "@/app/lib/databases/wikistudy-database/db";
 import { gulesPreferences } from "@/app/lib/databases/wikistudy-database/schema";
 import { getSessionState } from "@/app/lib/authorization/dal";
@@ -69,7 +70,7 @@ export async function PATCH(request: NextRequest) {
         target: gulesPreferences.userId,
         set: {
           pronoun,
-          updatedAt: new Date(),
+          updatedAt: sql`now()`,
         },
       })
       .returning({
