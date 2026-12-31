@@ -7,6 +7,7 @@ import Dashboard from "@/components/svg/sidebar/dashboard";
 import GardenCart from "@/components/svg/sidebar/garden-cart";
 import ChevronRight from "@/components/svg/sidebar/chevron-right";
 import { useSidebarNav } from "@/providers/sidebar-provider";
+import CalendarToday from "@/components/svg/sidebar/calendar-today";
 
 interface MainPanelProps {
   onNavigate: () => void;
@@ -35,6 +36,27 @@ export default function MainPanel({ onNavigate }: MainPanelProps) {
               <span className={styles.settings_list_label}>Início</span>
             </div>
           </Link>
+          <Link
+            href="/dashboard/schedule"
+            data-active={isActive("/dashboard/tools") ? "true" : undefined}
+            aria-current={isActive("/dashboard/tools") ? "page" : undefined}
+            className={styles.settings_list_button}
+            onClick={() => {
+              push({ name: "schedule" });
+              onNavigate();
+            }}
+          >
+            <div className={styles.settings_list_button_start}>
+              <div className={styles.settings_list_icon}>
+                <CalendarToday width="20px" height="20px" />
+              </div>
+              <span className={styles.settings_list_label}>Cronograma</span>
+            </div>
+            <div>
+              <ChevronRight />
+            </div>
+          </Link>
+
           <Link
             href="/dashboard/tools"
             data-active={isActive("/dashboard/tools") ? "true" : undefined}

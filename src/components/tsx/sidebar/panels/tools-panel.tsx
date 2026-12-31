@@ -14,7 +14,6 @@ interface ProfilePanelProps {
 
 export default function ToolsPanel({ onNavigate }: ProfilePanelProps) {
   const pathname = usePathname();
-
   const isActive = (href: string) => pathname === href;
 
   return (

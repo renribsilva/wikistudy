@@ -9,14 +9,10 @@ import ChevronLeft from "@/components/svg/sidebar/chevron-left";
 import SidebarSearch from "../search/sidebar-search";
 import SettingsPanel from "./settings-panel";
 import ToolsPanel from "./tools-panel";
+import { VIEW_TITLES } from "../search/sidebar-paths";
+import SchedulePanel from "./schedule-panel";
 
 const PRIVATE_VIEWS: ReadonlySet<SidebarView["name"]> = new Set(["profile"]);
-
-const VIEW_TITLES: Record<SidebarView["name"], string> = {
-  main: "Início",
-  profile: "Configurações",
-  tools: "Ferramentas",
-};
 
 interface SidebarPanelOutletProps {
   userEmail?: string | null;
@@ -57,6 +53,10 @@ export default function SidebarPanelOutlet({
 
     case "tools":
       panel = <ToolsPanel onNavigate={onNavigate} />;
+      break;
+
+    case "schedule":
+      panel = <SchedulePanel onNavigate={onNavigate} />;
       break;
   }
 
