@@ -5,15 +5,22 @@ import {
   getThematicUnitTopicById,
 } from "wikistudy-enem-trails";
 
-import { buildScheduleRequest, LANGUAGE } from "./request";
+import { buildScheduleRequest, type ScheduleSettings } from "./request";
 import type { DescribeUnit } from "./result";
 
-/** Pedido com o conteúdo atual do pacote. */
-export function buildCatalogRequest(now: Date) {
+/** Pedido com o conteúdo atual do pacote, sem o que já foi concluído. */
+export function buildCatalogRequest(
+  now: Date,
+  settings: ScheduleSettings,
+  doneIds: string[],
+) {
+  const { language } = settings;
+
   return buildScheduleRequest(
     now,
-    getMetadata(LANGUAGE).version,
-    getSchedulableUnits({ language: LANGUAGE }),
+    getMetadata(language).version,
+    getSchedulableUnits({ language, doneIds }),
+    settings,
   );
 }
 

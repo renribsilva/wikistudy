@@ -26,18 +26,48 @@ const POLL_INTERVAL_IN_MS = 3_000;
 const MAX_POLLS = 40;
 
 /**
- * Faz a requisição e devolve o JSON;
+ * Faz a requisição e devolve a resposta;
  * lança a mensagem de erro da API.
  */
-async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+async function request(url: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(url, init);
-  const data = await response.json().catch(() => null);
 
-  if (!response.ok || !data) {
-    throw new Error(data?.error ?? "Não foi possível gerar o cronograma.");
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+
+    throw new Error(data?.error ?? "Não foi possível acessar o cronograma.");
   }
 
-  return data as T;
+  return response;
+}
+
+async function loadSchedule(): Promise<ScheduleStatusResponse> {
+  return (await request("/api/schedule")).json();
+}
+
+/** Consulta até o cálculo sair de `solving` ou o tempo acabar. */
+async function waitForSchedule(
+  first: ScheduleStatusResponse,
+  isCancelled: () => boolean = () => false,
+): Promise<ScheduleStatusResponse> {
+  let schedule = first;
+
+  for (let poll = 0; poll < MAX_POLLS; poll++) {
+    if (schedule.status !== "solving" || isCancelled()) {
+      break;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_IN_MS));
+    schedule = await loadSchedule();
+  }
+
+  return schedule;
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error
+    ? err.message
+    : "Não foi possível acessar o cronograma.";
 }
 
 /**
@@ -125,6 +155,62 @@ export default function ScheduleTodayPage() {
   }, []);
 
   /**
+   * Abre o calendário com o que já está gravado e retoma um cálculo que
+   * tenha ficado pendente.
+   */
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSaved() {
+      try {
+        const first = await loadSchedule();
+
+        if (cancelled) {
+          return;
+        }
+
+        setScheduleEvents(first.events);
+
+        if (first.status !== "solving") {
+          if (first.status === "failed") {
+            setFeedback("Não foi possível gerar o cronograma.");
+          }
+
+          return;
+        }
+
+        setIsGenerating(true);
+        setFeedback("Gerando cronograma...");
+
+        const schedule = await waitForSchedule(first, () => cancelled);
+
+        if (cancelled) {
+          return;
+        }
+
+        setScheduleEvents(schedule.events);
+        setFeedback(
+          schedule.status === "completed"
+            ? "Cronograma atualizado."
+            : "Não foi possível gerar o cronograma.",
+        );
+        setIsGenerating(false);
+      } catch (err) {
+        if (!cancelled) {
+          setFeedback(errorMessage(err));
+          setIsGenerating(false);
+        }
+      }
+    }
+
+    loadSaved();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /**
    * A grade abre na primeira sessão,
    * para ela não ficar fora da tela.
    */
@@ -159,53 +245,37 @@ export default function ScheduleTodayPage() {
     setFeedback("Gerando cronograma...");
 
     try {
-      const { id } = await requestJson<{ id: string }>("/api/schedule", {
-        method: "POST",
-      });
+      await request("/api/schedule", { method: "POST" });
 
-      for (let poll = 0; poll < MAX_POLLS; poll++) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, POLL_INTERVAL_IN_MS),
-        );
+      const { status, events, summary } = await waitForSchedule(
+        await loadSchedule(),
+      );
 
-        const schedule = await requestJson<ScheduleStatusResponse>(
-          `/api/schedule/${id}`,
-        );
+      setScheduleEvents(events);
 
-        if (schedule.status === "failed") {
-          break;
-        }
-
-        if (schedule.status === "completed") {
-          const { events, summary } = schedule;
-
-          setScheduleEvents(events);
-
-          if (events.length > 0) {
-            const date = parseEventDate(events[0].start);
-
-            if (date) {
-              handleNavigate(date);
-            }
-          }
-
-          setFeedback(
-            `${summary.scheduledUnits} de ${summary.totalUnits} unidades ` +
-              `programadas, ${summary.missedReviews} revisão(ões) sem ` +
-              `horário e ${summary.freeMinutes} min livres.`,
-          );
-
-          return;
-        }
+      if (status !== "completed") {
+        setFeedback("Não foi possível gerar o cronograma.");
+        return;
       }
 
-      setFeedback("Não foi possível gerar o cronograma.");
-    } catch (err) {
+      // Vai para a primeira sessão futura: as anteriores ficam gravadas.
+      const next = events
+        .map((event) => parseEventDate(event.start))
+        .find((date) => date && date > new Date());
+
+      if (next) {
+        handleNavigate(next);
+      }
+
       setFeedback(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível gerar o cronograma.",
+        summary
+          ? `${summary.scheduledUnits} de ${summary.totalUnits} unidades ` +
+              `programadas, ${summary.missedReviews} revisão(ões) sem ` +
+              `horário e ${summary.freeMinutes} min livres.`
+          : "Cronograma atualizado.",
       );
+    } catch (err) {
+      setFeedback(errorMessage(err));
     } finally {
       setIsGenerating(false);
     }

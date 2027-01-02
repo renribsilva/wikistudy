@@ -3,8 +3,12 @@ import { describe, it } from "node:test";
 import {
   buildAvailability,
   buildScheduleRequest,
+  DEFAULT_SETTINGS,
 } from "../../src/app/lib/schedule/request";
-import { toScheduleStatus } from "../../src/app/lib/schedule/result";
+import {
+  toScheduleEvent,
+  toSolverResult,
+} from "../../src/app/lib/schedule/result";
 
 // Sexta-feira, 01/01/2027, 23h em São Paulo (já é sábado em UTC).
 const NOW = new Date("2027-01-02T02:00:00Z");
@@ -31,7 +35,7 @@ const describeUnit = () => ({ title: "Título", category: "Tópico" });
 
 describe("buildScheduleRequest", () => {
   it("usa os dias úteis das duas semanas seguintes", () => {
-    const days = buildAvailability(NOW);
+    const days = buildAvailability(NOW, DEFAULT_SETTINGS);
 
     assert.equal(days.length, 10);
     assert.equal(days[0].startDateTime, "2027-01-04T19:00:00-03:00");
@@ -39,7 +43,12 @@ describe("buildScheduleRequest", () => {
   });
 
   it("envia as unidades com prioridade igual", () => {
-    const { modelInput } = buildScheduleRequest(NOW, "1.0.0", [UNIT]);
+    const { modelInput } = buildScheduleRequest(
+      NOW,
+      "1.0.0",
+      [UNIT],
+      DEFAULT_SETTINGS,
+    );
 
     assert.deepEqual(modelInput.units, [
       {
@@ -54,10 +63,10 @@ describe("buildScheduleRequest", () => {
   });
 });
 
-describe("toScheduleStatus", () => {
+describe("toSolverResult", () => {
   it("acompanha a situação do solver", () => {
     const status = (solverStatus: string) =>
-      toScheduleStatus({ metadata: { solverStatus } }, describeUnit).status;
+      toSolverResult({ metadata: { solverStatus } }, describeUnit).status;
 
     assert.equal(status("SOLVING_ACTIVE"), "solving");
     assert.equal(status("SOLVING_FAILED"), "failed");
@@ -87,17 +96,29 @@ describe("toScheduleStatus", () => {
       },
     };
 
-    const result = toScheduleStatus(schedule, describeUnit);
+    const result = toSolverResult(schedule, describeUnit);
 
     assert.ok(result.status === "completed");
-    assert.equal(result.events[0].title, "Revisão espaçada");
-    assert.equal(result.events[1].title, "Título");
-    assert.equal(result.events[1].end, "2027-01-04T23:00:00.000Z");
+    assert.deepEqual(
+      result.sessions.map((session) => [session.kind, session.unitId]),
+      [
+        ["study", UNIT.id],
+        ["review", null],
+      ],
+    );
     assert.deepEqual(result.summary, {
       scheduledUnits: 1,
       totalUnits: 2,
       missedReviews: 1,
       freeMinutes: 60,
     });
+
+    const event = toScheduleEvent(
+      { id: "s", ...result.sessions[0] },
+      describeUnit,
+    );
+
+    assert.equal(event.title, "Título");
+    assert.equal(event.end, "2027-01-04T23:00:00.000Z");
   });
 });

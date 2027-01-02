@@ -21,11 +21,10 @@ export interface ScheduleSummary {
   freeMinutes: number;
 }
 
-export type ScheduleStatusResponse =
-  | { status: "solving" }
-  | { status: "failed" }
-  | {
-      status: "completed";
-      events: ScheduleEvent[];
-      summary: ScheduleSummary;
-    };
+/** Resposta de `/api/schedule`: o que está gravado e a situação do cálculo. */
+export interface ScheduleStatusResponse {
+  status: "empty" | "solving" | "failed" | "completed";
+  events: ScheduleEvent[];
+  /** Só na consulta que acabou de gravar um cálculo novo. */
+  summary?: ScheduleSummary;
+}

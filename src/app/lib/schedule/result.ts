@@ -1,4 +1,4 @@
-import type { ScheduleEvent, ScheduleStatusResponse } from "./types";
+import type { ScheduleEvent, ScheduleSummary } from "./types";
 
 /** Campos usados da resposta de `GET /v1/schedules/{id}`. */
 export interface TimefoldSchedule {
@@ -18,20 +18,34 @@ export interface TimefoldSchedule {
   };
 }
 
-function endOf(start: string, minutes: number): string {
-  return new Date(Date.parse(start) + minutes * 60_000).toISOString();
-}
-
 export type DescribeUnit = (id: string) => {
   title: string;
   description?: string;
   category: string;
 };
 
-export function toScheduleStatus(
+/** Sessão como é gravada no banco. */
+export interface PlannedSession {
+  unitId: string | null;
+  kind: "study" | "review" | "custom";
+  title: string;
+  startsAt: Date;
+  durationMinutes: number;
+}
+
+export type SolverResult =
+  | { status: "solving" }
+  | { status: "failed" }
+  | {
+      status: "completed";
+      sessions: PlannedSession[];
+      summary: ScheduleSummary;
+    };
+
+export function toSolverResult(
   schedule: TimefoldSchedule,
   describeUnit: DescribeUnit,
-): ScheduleStatusResponse {
+): SolverResult {
   const { solverStatus = "", score = "" } = schedule.metadata ?? {};
 
   if (/FAILED|INVALID/.test(solverStatus)) {
@@ -49,7 +63,7 @@ export function toScheduleStatus(
     return { status: "failed" };
   }
 
-  const events: ScheduleEvent[] = [];
+  const sessions: PlannedSession[] = [];
 
   for (const unit of output.units) {
     const { startDateTime, allocatedDurationInMinutes: minutes } = unit;
@@ -58,18 +72,16 @@ export function toScheduleStatus(
       continue;
     }
 
-    const { title, ...extendedProps } = describeUnit(unit.id);
-
-    events.push({
-      id: unit.id,
-      title,
-      start: startDateTime,
-      end: endOf(startDateTime, minutes),
-      extendedProps,
+    sessions.push({
+      unitId: unit.id,
+      kind: "study",
+      title: describeUnit(unit.id).title,
+      startsAt: new Date(startDateTime),
+      durationMinutes: minutes,
     });
   }
 
-  const scheduledUnits = events.length;
+  const scheduledUnits = sessions.length;
   let missedReviews = 0;
 
   for (const review of output.reviews ?? []) {
@@ -78,28 +90,45 @@ export function toScheduleStatus(
       continue;
     }
 
-    events.push({
-      id: `review-${review.date}`,
+    sessions.push({
+      unitId: null,
+      kind: "review",
       title: "Revisão espaçada",
-      start: review.startDateTime,
-      end: endOf(review.startDateTime, review.durationInMinutes),
-      extendedProps: { category: "Revisão" },
+      startsAt: new Date(review.startDateTime),
+      durationMinutes: review.durationInMinutes,
     });
   }
 
-  events.sort(
-    (first, second) =>
-      Date.parse(String(first.start)) - Date.parse(String(second.start)),
-  );
-
   return {
     status: "completed",
-    events,
+    sessions,
     summary: {
       scheduledUnits,
       totalUnits: output.units.length,
       missedReviews,
       freeMinutes: output.freeMinutes ?? 0,
     },
+  };
+}
+
+/** Sessão gravada, no formato do calendário. */
+export function toScheduleEvent(
+  session: PlannedSession & { id: string },
+  describeUnit: DescribeUnit,
+): ScheduleEvent {
+  const { id, unitId, kind, title, startsAt, durationMinutes } = session;
+  const { description, category } = unitId
+    ? describeUnit(unitId)
+    : {
+        description: undefined,
+        category: kind === "review" ? "Revisão" : "Atividade",
+      };
+
+  return {
+    id,
+    title,
+    start: startsAt.toISOString(),
+    end: new Date(startsAt.getTime() + durationMinutes * 60_000).toISOString(),
+    extendedProps: { description, category },
   };
 }

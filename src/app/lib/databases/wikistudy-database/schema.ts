@@ -1,13 +1,16 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   smallint,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import { SavedTheme } from "../../themes/themes-config";
@@ -449,5 +452,102 @@ export const notifications = pgTable(
       table.createdAt,
     ),
     index("notifications_user_read_at_idx").on(table.userId, table.readAt),
+  ],
+);
+
+/** Janela semanal de estudo; `weekday` vai de 0 (domingo) a 6. */
+export type WeeklyWindow = { weekday: number; start: string; end: string };
+
+export const SESSION_KINDS = ["study", "review", "custom"] as const;
+export const SESSION_STATUSES = ["planned", "done", "skipped"] as const;
+
+export type SessionKind = (typeof SESSION_KINDS)[number];
+export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
+/**
+ * Tabela `schedules`: o cronograma de cada estudante (um por usuário) e as
+ * escolhas usadas para calculá-lo.
+ */
+export const schedules = pgTable(
+  "schedules",
+  {
+    id: uuid("id")
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    /** Versão do `enem-trails` usada no último pedido. */
+    contentVersion: text("content_version").notNull(),
+
+    /** Língua estrangeira escolhida (`en` ou `es`). */
+    language: text("language").$type<"en" | "es">().notNull(),
+
+    timeZone: text("time_zone").notNull(),
+    availability: jsonb("availability").$type<WeeklyWindow[]>().notNull(),
+
+    reviewEveryDays: integer("review_every_days").notNull(),
+    reviewMinutes: integer("review_minutes").notNull(),
+
+    /** `HH:MM`; `null` deixa a revisão no começo da janela. */
+    reviewStartTime: text("review_start_time"),
+
+    /** Id no Timefold enquanto o resultado ainda não foi gravado. */
+    pendingJobId: text("pending_job_id"),
+
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [unique("schedules_user_id_unique").on(table.userId)],
+);
+
+/** Tabela `schedule_sessions`: um registro por horário do cronograma. */
+export const scheduleSessions = pgTable(
+  "schedule_sessions",
+  {
+    id: uuid("id")
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+
+    scheduleId: uuid("schedule_id")
+      .notNull()
+      .references(() => schedules.id, { onDelete: "cascade" }),
+
+    /** Tópico ou pré-requisito do pacote; `null` em revisão e atividade. */
+    unitId: text("unit_id"),
+
+    kind: text("kind").$type<SessionKind>().notNull(),
+
+    /** Guardado para não mudar quando o conteúdo mudar. */
+    title: text("title").notNull(),
+
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    durationMinutes: integer("duration_minutes").notNull(),
+
+    status: text("status").$type<SessionStatus>().default("planned").notNull(),
+
+    /** Sessão fixa: o recálculo não a apaga. */
+    locked: boolean("locked").default(false).notNull(),
+  },
+  (table) => [
+    index("schedule_sessions_schedule_starts_at_idx").on(
+      table.scheduleId,
+      table.startsAt,
+    ),
+    check(
+      "schedule_sessions_kind_check",
+      sql`${table.kind} IN ('study', 'review', 'custom')`,
+    ),
+    check(
+      "schedule_sessions_status_check",
+      sql`${table.status} IN ('planned', 'done', 'skipped')`,
+    ),
   ],
 );
