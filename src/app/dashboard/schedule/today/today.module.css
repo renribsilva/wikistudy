@@ -1,52 +1,3 @@
-.schedule_calendar {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  overflow-x: auto;
-}
-
-.schedule-calendar .fc {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "title title"
-    "start end";
-  gap: var(--space-6);
-  align-items: center;
-}
-
-.toolbar_start,
-.toolbar_center,
-.toolbar_end {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.toolbar_start {
-  grid-area: start;
-  justify-content: flex-start;
-}
-
-.toolbar_center {
-  grid-area: title;
-  justify-content: center;
-}
-
-.toolbar_end {
-  grid-area: end;
-  justify-content: flex-end;
-}
-
 .schedule_page {
   display: flex;
   flex-direction: column;
@@ -58,60 +9,54 @@
 /* SEARCH */
 
 .search_section {
-  position: relative;
-  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.search_controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
 
 .search_form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
 }
 
 .search_label {
+  display: block;
+  margin-bottom: var(--space-2);
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
 }
 
-.search_controls {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-2);
+.search_input {
   width: 100%;
   min-width: 0;
-}
-
-.search_input {
-  flex: 1;
-  min-width: 0;
   min-height: 42px;
-  box-sizing: border-box;
-  padding: 0 13px;
+  padding: 0 12px;
   border: 1px solid var(--border-button);
   border-radius: 8px;
-  outline: none;
-  background: var(--background-secondary);
+  background: var(--background-primary);
   color: var(--text-primary);
   font: inherit;
   font-size: 14px;
+  box-sizing: border-box;
 }
 
-.search_input::placeholder {
-  color: var(--text-secondary);
-  opacity: 0.75;
-}
-
-.search_input:focus-visible {
-  border-color: var(--text-secondary);
+.search_input:focus {
   outline: 2px solid var(--border-button);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .search_button {
-  flex-shrink: 0;
   min-height: 42px;
   padding: 0 18px;
   border: 1px solid var(--border-button);
@@ -122,70 +67,181 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease;
 }
 
 .search_button:hover {
   background: var(--background-secondary);
 }
 
-/* RESULTS */
-
 .search_results {
   display: flex;
   flex-direction: column;
-  max-height: 260px;
-  margin-top: var(--space-2);
-  padding: 4px;
-  overflow: auto;
-  border: 1px solid var(--border-button);
-  border-radius: 8px;
-  background: var(--background-primary);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  gap: var(--space-2);
 }
 
 .search_result {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-width: 0;
-  padding: 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
+  padding: 12px;
+  border: 1px solid var(--border-button);
+  border-radius: 8px;
+  background: var(--background-primary);
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease;
 }
 
-.search_result:hover,
-.search_result:focus-visible {
+.search_result:hover {
   background: var(--background-secondary);
 }
 
 .search_result_title {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .search_result_date {
-  flex-shrink: 0;
+  font-size: 13px;
   color: var(--text-secondary);
-  font-size: 12px;
+  white-space: nowrap;
 }
 
 .search_feedback {
   margin: 0;
-  padding: 10px 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* DATE PICKER */
+
+.date_picker {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.date_picker_trigger {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-button);
+  border-radius: 8px;
+  background: var(--background-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.date_picker_trigger:hover {
+  background: var(--background-secondary);
+}
+
+.date_picker_popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: 280px;
+  padding: 12px;
+  border: 1px solid var(--border-button);
+  border-radius: 12px;
+  background: var(--background-primary);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.date_picker_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.date_picker_header button,
+.date_picker_footer button {
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.date_picker_weekdays,
+.date_picker_days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.date_picker_weekdays {
+  margin-bottom: 6px;
   color: var(--text-secondary);
   font-size: 12px;
+}
+
+.date_picker_day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.date_picker_day:hover {
+  background: var(--background-secondary);
+}
+
+.date_picker_outside {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.date_picker_today {
+  outline: 1px solid var(--border-button);
+}
+
+.date_picker_selected {
+  background: var(--background-secondary);
+  font-weight: 700;
+}
+
+.date_picker_footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-button);
+}
+
+/* GENERATE */
+
+.generate_button {
+  min-height: 42px;
+  margin-top: var(--space-2);
+  padding: 0 18px;
+  border: 1px solid var(--border-button);
+  border-radius: 8px;
+  background: var(--background-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.generate_button:hover:enabled {
+  background: var(--background-secondary);
+}
+
+.generate_button:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 /* CALENDAR */
@@ -204,8 +260,6 @@
   min-width: 0;
   box-sizing: border-box;
 }
-
-/* FULLCALENDAR TOOLBAR */
 
 .toolbar {
   display: grid;
@@ -243,13 +297,26 @@
 
 /* RESPONSIVE */
 
-@media (max-width: 520px) {
+@media (max-width: 600px) {
   .search_controls {
-    flex-direction: column;
+    flex-wrap: wrap;
+  }
+
+  .search_form {
+    flex-basis: 100%;
+  }
+
+  .search_form .search_controls {
+    flex-wrap: nowrap;
   }
 
   .search_button {
-    width: 100%;
+    padding: 0 12px;
+  }
+
+  .date_picker_popover {
+    right: 0;
+    width: min(280px, calc(100vw - 32px));
   }
 
   .search_result {
@@ -257,29 +324,4 @@
     flex-direction: column;
     gap: 4px;
   }
-}
-
-/* GENERATE */
-
-.generate_button {
-  min-height: 42px;
-  margin-top: var(--space-2);
-  padding: 0 18px;
-  border: 1px solid var(--border-button);
-  border-radius: 8px;
-  background: var(--background-primary);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.generate_button:hover:enabled {
-  background: var(--background-secondary);
-}
-
-.generate_button:disabled {
-  cursor: default;
-  opacity: 0.6;
 }
