@@ -14,6 +14,7 @@ const authRoutes: string[] = ["/login", "/signup"];
 const protectedRoutes: string[] = [
   "/dashboard/settings",
   "/dashboard/notifications",
+  "/dashboard/schedule",
 ];
 
 /**
