@@ -46,3 +46,215 @@
   grid-area: end;
   justify-content: flex-end;
 }
+
+.schedule_page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  min-width: 0;
+}
+
+/* SEARCH */
+
+.search_section {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  min-width: 0;
+}
+
+.search_form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.search_label {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.search_controls {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.search_input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  border: 1px solid var(--border-button);
+  border-radius: 8px;
+  outline: none;
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+}
+
+.search_input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+
+.search_input:focus-visible {
+  border-color: var(--text-secondary);
+  outline: 2px solid var(--border-button);
+  outline-offset: 1px;
+}
+
+.search_button {
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--border-button);
+  border-radius: 8px;
+  background: var(--background-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.search_button:hover {
+  background: var(--background-secondary);
+}
+
+/* RESULTS */
+
+.search_results {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  margin-top: var(--space-2);
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--border-button);
+  border-radius: 8px;
+  background: var(--background-primary);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+}
+
+.search_result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.search_result:hover,
+.search_result:focus-visible {
+  background: var(--background-secondary);
+}
+
+.search_result_title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search_result_date {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.search_feedback {
+  margin: 0;
+  padding: 10px 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* CALENDAR */
+
+.schedule_calendar {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.schedule_calendar :global(.fc) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* FULLCALENDAR TOOLBAR */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "title title"
+    "start end";
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.toolbar_start,
+.toolbar_center,
+.toolbar_end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.toolbar_start {
+  grid-area: start;
+  justify-content: flex-start;
+}
+
+.toolbar_center {
+  grid-area: title;
+  justify-content: center;
+}
+
+.toolbar_end {
+  grid-area: end;
+  justify-content: flex-end;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 520px) {
+  .search_controls {
+    flex-direction: column;
+  }
+
+  .search_button {
+    width: 100%;
+  }
+
+  .search_result {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
