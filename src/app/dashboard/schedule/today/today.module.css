@@ -6,7 +6,7 @@
   min-width: 0;
 }
 
-/* SEARCH */
+/* SEARCH SECTION */
 
 .search_section {
   display: flex;
@@ -16,207 +16,10 @@
   min-width: 0;
 }
 
-.search_controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-width: 0;
-}
-
-.search_form {
-  flex: 1;
-  min-width: 0;
-}
-
-.search_label {
-  display: block;
-  margin-bottom: var(--space-2);
-  color: var(--text-primary);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.search_input {
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--border-button);
-  border-radius: 8px;
-  background: var(--background-primary);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 14px;
-  box-sizing: border-box;
-}
-
-.search_input:focus {
-  outline: 2px solid var(--border-button);
-  outline-offset: 2px;
-}
-
-.search_button {
-  min-height: 42px;
-  padding: 0 18px;
-  border: 1px solid var(--border-button);
-  border-radius: 8px;
-  background: var(--background-primary);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.search_button:hover {
-  background: var(--background-secondary);
-}
-
-.search_results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.search_result {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--border-button);
-  border-radius: 8px;
-  background: var(--background-primary);
-  color: var(--text-primary);
-  text-align: left;
-  cursor: pointer;
-}
-
-.search_result:hover {
-  background: var(--background-secondary);
-}
-
-.search_result_title {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.search_result_date {
-  font-size: 13px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
 .search_feedback {
   margin: 0;
   color: var(--text-secondary);
   font-size: 13px;
-}
-
-/* DATE PICKER */
-
-.date_picker {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.date_picker_trigger {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--border-button);
-  border-radius: 8px;
-  background: var(--background-primary);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.date_picker_trigger:hover {
-  background: var(--background-secondary);
-}
-
-.date_picker_popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 20;
-  width: 280px;
-  padding: 12px;
-  border: 1px solid var(--border-button);
-  border-radius: 12px;
-  background: var(--background-primary);
-  color: var(--text-primary);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
-}
-
-.date_picker_header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.date_picker_header button,
-.date_picker_footer button {
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
-.date_picker_weekdays,
-.date_picker_days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  text-align: center;
-}
-
-.date_picker_weekdays {
-  margin-bottom: 6px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.date_picker_day {
-  aspect-ratio: 1;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.date_picker_day:hover {
-  background: var(--background-secondary);
-}
-
-.date_picker_outside {
-  color: var(--text-secondary);
-  opacity: 0.5;
-}
-
-.date_picker_today {
-  outline: 1px solid var(--border-button);
-}
-
-.date_picker_selected {
-  background: var(--background-secondary);
-  font-weight: 700;
-}
-
-.date_picker_footer {
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-button);
 }
 
 /* GENERATE */
@@ -261,6 +64,8 @@
   box-sizing: border-box;
 }
 
+/* TOOLBAR */
+
 .toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -293,35 +98,4 @@
 .toolbar_end {
   grid-area: end;
   justify-content: flex-end;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 600px) {
-  .search_controls {
-    flex-wrap: wrap;
-  }
-
-  .search_form {
-    flex-basis: 100%;
-  }
-
-  .search_form .search_controls {
-    flex-wrap: nowrap;
-  }
-
-  .search_button {
-    padding: 0 12px;
-  }
-
-  .date_picker_popover {
-    right: 0;
-    width: min(280px, calc(100vw - 32px));
-  }
-
-  .search_result {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
 }

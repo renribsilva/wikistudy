@@ -16,7 +16,7 @@
   height: 44px;
   flex-shrink: 0;
   border: 1px solid var(--border-button);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--background-primary);
   color: var(--text-primary);
   cursor: pointer;
@@ -36,14 +36,15 @@
 
 .date_picker_popover {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + var(--space-2));
   right: 0;
   z-index: 100;
   width: 290px;
+  max-width: calc(100vw - var(--space-8));
   box-sizing: border-box;
-  padding: 16px;
+  padding: var(--space-4);
   border: 1px solid var(--border-button);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--background-primary);
   color: var(--text-primary);
   box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
@@ -53,8 +54,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
   text-transform: capitalize;
 }
 
@@ -71,15 +72,21 @@
   height: 32px;
   flex-shrink: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font-size: 24px;
   cursor: pointer;
+  transition: background-color 150ms ease;
 }
 
 .date_picker_header button:hover {
   background: var(--background-secondary);
+}
+
+.date_picker_header button:focus-visible {
+  outline: 2px solid var(--border-button);
+  outline-offset: 2px;
 }
 
 .date_picker_weekdays,
@@ -91,11 +98,11 @@
 }
 
 .date_picker_weekdays {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .date_picker_weekdays span {
-  padding: 4px 0;
+  padding: var(--space-1) 0;
   color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
@@ -108,7 +115,7 @@
   width: 100%;
   aspect-ratio: 1;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
   font-size: 13px;
@@ -148,24 +155,30 @@
 .date_picker_footer {
   display: flex;
   justify-content: center;
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border-button);
 }
 
 .date_picker_footer button {
-  padding: 6px 12px;
+  padding: var(--space-2) var(--space-3);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 150ms ease;
 }
 
 .date_picker_footer button:hover {
   background: var(--background-secondary);
+}
+
+.date_picker_footer button:focus-visible {
+  outline: 2px solid var(--border-button);
+  outline-offset: 2px;
 }
 
 /**********************************************/
@@ -205,14 +218,17 @@
   min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
-  padding: 0 13px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--border-button);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   outline: none;
   background: var(--background-secondary);
   color: var(--text-primary);
   font: inherit;
   font-size: 14px;
+  transition:
+    border-color 150ms ease,
+    outline-color 150ms ease;
 }
 
 .search_input::placeholder {
@@ -227,11 +243,14 @@
 }
 
 .search_button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--border-button);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--background-primary);
   color: var(--text-primary);
   font: inherit;
@@ -257,10 +276,11 @@
   flex-direction: column;
   max-height: 260px;
   margin-top: var(--space-2);
-  padding: 4px;
-  overflow: auto;
+  padding: var(--space-1);
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid var(--border-button);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--background-primary);
   box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
 }
@@ -272,9 +292,9 @@
   gap: var(--space-3);
   width: 100%;
   min-width: 0;
-  padding: 10px;
+  padding: var(--space-3);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-primary);
   text-align: left;
@@ -285,6 +305,11 @@
 .search_result:hover,
 .search_result:focus-visible {
   background: var(--background-secondary);
+}
+
+.search_result:focus-visible {
+  outline: 2px solid var(--border-button);
+  outline-offset: -2px;
 }
 
 .search_result_title {
@@ -304,7 +329,7 @@
 
 .search_feedback {
   margin: 0;
-  padding: 10px 4px;
+  padding: var(--space-3) var(--space-1);
   color: var(--text-secondary);
   font-size: 12px;
 }
@@ -315,7 +340,7 @@
 
 @media (max-width: 480px) {
   .search_controls {
-    gap: 6px;
+    gap: var(--space-1);
   }
 
   .search_input {
@@ -323,7 +348,7 @@
   }
 
   .search_button {
-    padding: 0 12px;
+    padding: 0 var(--space-3);
     font-size: 13px;
   }
 
@@ -333,13 +358,29 @@
   }
 
   .date_picker_popover {
-    right: -48px;
-    width: min(290px, calc(100vw - 32px));
+    right: calc(-1 * var(--space-6));
+    width: min(290px, calc(100vw - var(--space-8)));
   }
 
   .search_result {
     align-items: flex-start;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
+  }
+}
+
+/**********************************************/
+/*************** ACCESSIBILITY ****************/
+/**********************************************/
+
+@media (prefers-reduced-motion: reduce) {
+  .date_picker_trigger,
+  .date_picker_header button,
+  .date_picker_day,
+  .date_picker_footer button,
+  .search_input,
+  .search_button,
+  .search_result {
+    transition: none;
   }
 }

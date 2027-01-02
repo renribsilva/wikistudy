@@ -14,13 +14,13 @@ import type {
   ScheduleStatusResponse,
 } from "@/app/lib/schedule/types";
 
+import Search from "@/components/tsx/routes/dashboard/schedule/today/search-topics";
 import DatePicker from "@/components/tsx/routes/dashboard/schedule/today/date-picker";
 
 import styles from "./today.module.css";
 
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/pulse/theme.css";
-import Search from "@/components/svg/sidebar/search";
 
 const POLL_INTERVAL_IN_MS = 3_000;
 const MAX_POLLS = 40;
@@ -217,19 +217,17 @@ export default function ScheduleTodayPage() {
         className={styles.search_section}
         aria-label="Pesquisa do cronograma"
       >
-        <div className={styles.search_controls}>
-          <Search
-            events={scheduleEvents}
-            onNavigate={handleNavigate}
-            onFeedback={setFeedback}
-          />
-
+        <Search
+          events={scheduleEvents}
+          onNavigate={handleNavigate}
+          onFeedback={setFeedback}
+        >
           <DatePicker
             today={today}
             selectedDate={selectedDate}
             onSelect={handleDateSelection}
           />
-        </div>
+        </Search>
 
         <button
           type="button"

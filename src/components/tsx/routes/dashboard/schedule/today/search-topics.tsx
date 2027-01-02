@@ -14,11 +14,6 @@ interface ScheduleSearchResult {
   dateLabel: string;
 }
 
-interface DateRange {
-  start: Date;
-  end: Date;
-}
-
 interface SearchProps {
   events: ScheduleEvent[];
   onNavigate: (date: Date) => void;
@@ -36,40 +31,6 @@ function normalizeText(value: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-BR")
     .trim();
-}
-
-/**
- * Converte uma data para Date.
- *
- * Formatos aceitos:
- * DD/MM/AAAA
- * AAAA-MM-DD
- */
-function parseDateQuery(value: string): Date | null {
-  const query = value.trim();
-
-  const brazilianDate = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(query);
-  const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(query);
-
-  if (!brazilianDate && !isoDate) {
-    return null;
-  }
-
-  const day = Number(brazilianDate ? brazilianDate[1] : isoDate![3]);
-  const month = Number(brazilianDate ? brazilianDate[2] : isoDate![2]);
-  const year = Number(brazilianDate ? brazilianDate[3] : isoDate![1]);
-
-  const date = new Date(year, month - 1, day);
-
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
-    return null;
-  }
-
-  return date;
 }
 
 /**
@@ -112,38 +73,6 @@ function parseEventDate(value: Date | string | undefined): Date | null {
 }
 
 /**
- * Identifica pesquisas por intervalo:
- *
- * 01/03/2027 até 15/03/2027
- * 01/03/2027 a 15/03/2027
- */
-function parseDateRange(value: string): DateRange | null | undefined {
-  const match = /^(.+?)\s+(?:até|a)\s+(.+)$/i.exec(value.trim());
-
-  if (!match) {
-    return undefined;
-  }
-
-  const start = parseDateQuery(match[1]);
-  const end = parseDateQuery(match[2]);
-
-  if (!start || !end || start > end) {
-    return null;
-  }
-
-  end.setHours(23, 59, 59, 999);
-
-  return { start, end };
-}
-
-/**
- * Verifica se a pesquisa corresponde a uma data específica.
- */
-function isDateQuery(value: string): boolean {
-  return /^(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})$/.test(value.trim());
-}
-
-/**
  * Formata a data de um evento.
  */
 function formatEventDate(date: Date | null, allDay: boolean): string {
@@ -183,13 +112,8 @@ function getSearchableContent(event: ScheduleEvent): string {
     ? extendedProps.keywords.join(" ")
     : String(extendedProps.keywords ?? "");
 
-  const start = parseEventDate(event.start);
-
   const searchableContent = [
     event.title,
-    event.start,
-    event.end,
-    start?.toLocaleDateString("pt-BR"),
     extendedProps.description,
     extendedProps.location,
     extendedProps.category,
@@ -208,7 +132,6 @@ export default function Search({
   children,
 }: SearchProps) {
   const [query, setQuery] = useState("");
-
   const [results, setResults] = useState<ScheduleSearchResult[]>([]);
 
   /**
@@ -220,7 +143,7 @@ export default function Search({
   }
 
   /**
-   * Pesquisa datas, intervalos e eventos.
+   * Pesquisa exclusivamente eventos do FullCalendar.
    */
   function handleSearch(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -229,72 +152,10 @@ export default function Search({
 
     if (!searchTerm) {
       setResults([]);
-      onFeedback("Digite um evento ou uma data para pesquisar.");
+      onFeedback("Digite o nome ou uma informação do evento para pesquisar.");
       return;
     }
 
-    /*
-     * Pesquisa por intervalo de datas.
-     */
-    if (/\s+(?:até|a)\s+/i.test(searchTerm)) {
-      const range = parseDateRange(searchTerm);
-
-      if (!range) {
-        setResults([]);
-        onFeedback("Intervalo de datas inválido.");
-        return;
-      }
-
-      onNavigate(range.start);
-
-      const matchingEvents = events.filter((calendarEvent) => {
-        const eventStart = parseEventDate(calendarEvent.start);
-
-        if (!eventStart) {
-          return false;
-        }
-
-        const eventEnd = parseEventDate(calendarEvent.end) ?? eventStart;
-
-        return eventStart <= range.end && eventEnd >= range.start;
-      });
-
-      const formattedResults = matchingEvents.map(formatSearchResult);
-
-      setResults(formattedResults);
-
-      onFeedback(
-        `${formattedResults.length} evento(s) encontrado(s) no período.`,
-      );
-
-      return;
-    }
-
-    /*
-     * Pesquisa por uma data específica.
-     */
-    if (isDateQuery(searchTerm)) {
-      const date = parseDateQuery(searchTerm);
-
-      if (!date) {
-        setResults([]);
-        onFeedback("Data inválida. Utilize DD/MM/AAAA.");
-        return;
-      }
-
-      onNavigate(date);
-      setResults([]);
-
-      onFeedback(
-        `Calendário direcionado para ${date.toLocaleDateString("pt-BR")}.`,
-      );
-
-      return;
-    }
-
-    /*
-     * Pesquisa textual nos eventos.
-     */
     const normalizedQuery = normalizeText(searchTerm);
 
     const matchingEvents = events.filter((calendarEvent) =>
@@ -340,7 +201,7 @@ export default function Search({
         onSubmit={handleSearch}
       >
         <label className={styles.search_label} htmlFor="schedule-search">
-          Pesquisar datas e eventos
+          Pesquisar eventos
         </label>
 
         <div className={styles.search_controls}>
@@ -353,9 +214,9 @@ export default function Search({
               setQuery(event.target.value);
               clearSearch();
             }}
-            placeholder="Ex.: Matemática, ENEM ou 15/03/2027"
+            placeholder="Ex.: Matemática, ENEM ou revisão"
             autoComplete="off"
-            aria-label="Pesquisar eventos ou datas"
+            aria-label="Pesquisar eventos do calendário"
           />
 
           {children}

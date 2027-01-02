@@ -51,13 +51,14 @@ export default function DatePicker({
   );
 
   const datePickerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   /**
    * Fecha o seletor quando o usuário clica fora dele
    * ou pressiona Escape.
    */
   useEffect(() => {
-    function handleOutsideClick(event: MouseEvent) {
+    function handleOutsideClick(event: MouseEvent): void {
       if (
         datePickerRef.current &&
         !datePickerRef.current.contains(event.target as Node)
@@ -66,9 +67,10 @@ export default function DatePicker({
       }
     }
 
-    function handleEscape(event: KeyboardEvent) {
+    function handleEscape(event: KeyboardEvent): void {
       if (event.key === "Escape") {
         setIsOpen(false);
+        triggerRef.current?.focus();
       }
     }
 
@@ -110,6 +112,7 @@ export default function DatePicker({
   function handleDateSelection(date: Date): void {
     setIsOpen(false);
     onSelect(date);
+    triggerRef.current?.focus();
   }
 
   /**
@@ -124,6 +127,7 @@ export default function DatePicker({
   return (
     <div className={styles.date_picker} ref={datePickerRef}>
       <button
+        ref={triggerRef}
         type="button"
         className={styles.date_picker_trigger}
         aria-label="Abrir seletor de datas"
@@ -163,7 +167,7 @@ export default function DatePicker({
               ‹
             </button>
 
-            <strong>
+            <strong aria-live="polite">
               {visibleMonth.toLocaleDateString("pt-BR", {
                 month: "long",
                 year: "numeric",
